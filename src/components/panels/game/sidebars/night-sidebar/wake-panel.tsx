@@ -4,7 +4,6 @@ import { AnswerLogic } from '../../../../../logic/answer-logic.ts';
 import { Button } from '../../../../controls/button.tsx';
 import { Callout } from '../../../../controls/callout.tsx';
 import { CharacterLogic } from '../../../../../logic/character-logic.ts';
-import { Divider } from '../../../../controls/divider.tsx';
 import { Expander } from '../../../../controls/expander.tsx';
 import type { Game } from '../../../../../models/game.ts';
 import { Group } from '../../../../controls/group.tsx';
@@ -193,7 +192,7 @@ export const WakePanel = (props: Props) => {
 				{
 					hasAnythingToShow ?
 						<>
-							<Button type='primary' label={shown ? 'Show again' : 'Show'} onClick={() => props.onShow(stage)} />
+							<Button type={started ? 'default' : 'primary'} label={shown ? 'Show again' : 'Show'} onClick={() => props.onShow(stage)} />
 							<Button label={started && !shown ? 'Ignored' : 'Ignore'} disabled={started && !shown} onClick={() => props.onIgnore(stage)} />
 						</>
 						: <Button label='Done' disabled={complete} onClick={() => props.onShow(stage)} />
@@ -281,18 +280,12 @@ export const WakePanel = (props: Props) => {
 
 	return (
 		<div {...stylex.props(styles.wakePanel)}>
-			{
-				props.wake.character ?
-					<>
-						<Text>{props.wake.character.name}: {props.wake.character.ability}</Text>
-						<Divider />
-					</>
-					: null
-			}
 			<div {...stylex.props(styles.header)}>
-				<Text type='h3'>{props.wake.title}: {props.wake.players.map(p => p.name).join(', ')}</Text>
+				<Text type='h3'>{props.wake.title}</Text>
+				{props.wake.players.length > 0 ? <Text type='dimmed'>{props.wake.players.map(p => p.name).join(', ')}</Text> : null}
 				{allComplete ? <Tag>{allShown ? 'Shown' : 'Done'}</Tag> : null}
 			</div>
+			{props.wake.character ? <Text>{props.wake.character.ability}</Text> : null}
 			<Spacer>
 				{
 					props.wake.players

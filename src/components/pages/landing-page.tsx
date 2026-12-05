@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { BookOpen, CircleHelp, Play, Plus, Settings } from 'lucide-react';
 import { MIN_SCREEN_HEIGHT, MIN_SCREEN_WIDTH, useScreenFit } from '../../hooks/use-screen-fit';
-import { font, palette, radius, shadow, space } from '../../tokens.stylex';
+import { font, palette, radius, shadow, size, space } from '../../tokens.stylex';
 import { Button } from '../controls/button';
 import { Callout } from '../controls/callout';
 import { ClockMechanism } from '../panels/clock-mechanism/clock-mechanism';
@@ -37,7 +37,7 @@ const styles = stylex.create({
 		display: 'flex',
 		flexDirection: 'column',
 		overflow: 'hidden',
-		padding: `${space.lg} ${space.xl} ${space.xl} ${space.xl}`,
+		padding: `${space.lg} ${space.xl}`,
 		gap: space.lg,
 		backgroundColor: palette.background,
 		color: palette.text
@@ -67,7 +67,7 @@ const styles = stylex.create({
 		flex: '0 0 400px',
 		display: 'flex',
 		flexDirection: 'column',
-		alignItems: 'center',
+		alignItems: 'stretch',
 		justifyContent: 'center'
 	},
 	savedGame: {
@@ -159,8 +159,31 @@ const styles = stylex.create({
 		fontWeight: '600',
 		fontSize: font.base
 	},
+	// The legal disclaimer, mirroring the page header at the other end of the page
+	footer: {
+		flexShrink: 0,
+		display: 'flex',
+		alignItems: 'center',
+		gap: space.lg,
+		minHeight: size.control,
+		padding: `${space.xs} ${space.xs} ${space.xs} ${space.md}`,
+		backgroundColor: palette.backgroundDark,
+		borderRadius: radius.medium
+	},
+	disclaimer: {
+		flex: '1 1 auto',
+		minWidth: 0,
+		margin: 0,
+		color: palette.textDimmed,
+		fontSize: font.sm
+	},
 	disclaimerLink: {
-		color: palette.textHighlight
+		color: 'inherit'
+	},
+	badge: {
+		flexShrink: 0,
+		height: '50px',
+		width: 'auto'
 	}
 });
 
@@ -169,32 +192,18 @@ export const LandingPage = (props: Props) => {
 	const [ showSettings, setShowSettings ] = useState(false);
 	const screenFit = useScreenFit();
 
-	const getCallouts = () => {
-		const list = [
-			<Callout key='legal' type='information'>
-				<Spacer>
-					<Text>Grimwright is a community-made app and is not affiliated with, endorsed by, or sponsored by The Pandemonium Institute or Blood on the Clocktower.</Text>
-					<Text>Visit the official website: <a href='https://www.bloodontheclocktower.com' target='_blank' rel='noopener noreferrer' {...stylex.props(styles.disclaimerLink)}>bloodontheclocktower.com</a>.</Text>
-				</Spacer>
-				<img src={ccc} style={{ marginTop: '20px', height: '50px' }} />
-			</Callout>
-		];
-
+	const getScreenFitCallout = () => {
 		switch (screenFit) {
 			case 'portrait':
-				list.push(
-					<Callout key='portrait' type='warning'>Grimwright is laid out for a screen held sideways. Turn it to landscape before you start.</Callout>
-				);
-				break;
+				return <Callout type='warning'>Grimwright is laid out for a screen held sideways. Turn it to landscape before you start.</Callout>;
 			case 'small':
-				list.push(
-					<Callout key='small' type='warning'>This screen is smaller than Grimwright is designed for ({MIN_SCREEN_WIDTH} × {MIN_SCREEN_HEIGHT} or larger), so some parts of a game may be cramped or cut off.</Callout>
-				);
-				break;
+				return <Callout type='warning'>This screen is smaller than Grimwright is designed for ({MIN_SCREEN_WIDTH} × {MIN_SCREEN_HEIGHT} or larger), so some parts of a game may be cramped or cut off.</Callout>;
+			default:
+				return null;
 		}
-
-		return list;
 	};
+
+	const screenFitCallout = getScreenFitCallout();
 
 	return (
 		<div {...stylex.props(styles.landingPage)}>
@@ -245,7 +254,7 @@ export const LandingPage = (props: Props) => {
 								<div {...stylex.props(styles.cardText)}>
 									<div>
 										<div {...stylex.props(styles.phase)}>{PhaseLogic.getLabel(game.phase)}</div>
-										<Text type='dimmed'>{game.script.name} · {GameLogic.getAlivePlayers(game).length} of {game.players.length} alive</Text>
+										<Text type='dimmed'>{game.script.name} · {GameLogic.getPlayerSummary(game)}</Text>
 									</div>
 									<span {...stylex.props(styles.resume)}><Play size={18} aria-hidden='true' />Resume</span>
 								</div>
@@ -262,11 +271,24 @@ export const LandingPage = (props: Props) => {
 				<div {...stylex.props(styles.rightColumn)}>
 					<Spacer>
 						<Button type={game === null ? 'primary' : 'default'} block={true} icon={Plus} label='Start A New Game' onClick={() => props.onSetPage('setup')} />
-						<Divider />
-						{getCallouts()}
+						{
+							screenFitCallout ?
+								<>
+									<Divider />
+									{screenFitCallout}
+								</>
+								: null
+						}
 					</Spacer>
 				</div>
 			</div>
+			<footer {...stylex.props(styles.footer)}>
+				<p {...stylex.props(styles.disclaimer)}>
+					Grimwright is a community-made app and is not affiliated with, endorsed by, or sponsored by The Pandemonium Institute or Blood on the Clocktower.
+					Visit the official website: <a href='https://www.bloodontheclocktower.com' target='_blank' rel='noopener noreferrer' {...stylex.props(styles.disclaimerLink)}>bloodontheclocktower.com</a>.
+				</p>
+				<img src={ccc} alt='Community Created Content' {...stylex.props(styles.badge)} />
+			</footer>
 			{showSettings ? <Sheet title='Settings' onClose={() => setShowSettings(false)}><SettingsPanel /></Sheet> : null}
 		</div>
 	);

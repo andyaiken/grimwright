@@ -161,7 +161,7 @@ export const HelpPage = (props: Props) => {
 
 	return (
 		<div {...stylex.props(styles.page)}>
-			<PageHeader title='Help' leading={{ label: 'Back', icon: ChevronLeft, onClick: props.onBack }} />
+			<PageHeader title='Help' leading={{ label: '', icon: ChevronLeft, onClick: props.onBack }} />
 			<div {...stylex.props(styles.body)}>
 				<nav aria-label='Help sections' {...stylex.props(styles.nav)}>
 					{

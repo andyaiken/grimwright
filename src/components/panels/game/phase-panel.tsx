@@ -153,7 +153,7 @@ export const PhasePanel = (props: Props) => {
 												<Button type='primary' label={`Execute ${block.player.name}`} onClick={() => props.onChange(DayLogic.execute(props.game, block.player.id))} />
 											</>
 											:
-											<Callout type='warning'>{day && DayLogic.isTied(props.game, day) ? 'Tied: nobody is on the block' : 'Nobody is on the block'}</Callout>
+											<Callout type='information'>{day && DayLogic.isTied(props.game, day) ? 'Tied: nobody is on the block' : 'Nobody is on the block'}</Callout>
 									)
 							}
 						</div>
@@ -169,7 +169,7 @@ export const PhasePanel = (props: Props) => {
 				}
 				{
 					suggestion ?
-						<Button type='primary' block={true} label='Finish the game' onClick={() => props.onChange(DebriefLogic.finishGame(props.game, suggestion.winner))} />
+						<Button type='primary' block={true} label='Finish Game' onClick={() => props.onChange(DebriefLogic.finishGame(props.game, suggestion.winner))} />
 						: null
 				}
 				{
@@ -182,7 +182,7 @@ export const PhasePanel = (props: Props) => {
 							onOpenRevealBuilder={props.onOpenRevealBuilder}
 						/>
 						:
-						<Button type={suggestion ? 'default' : 'primary'} block={true} label={`End Day ${number}`} onClick={() => props.onChange(PhaseLogic.endDay(props.game))} />
+						<Button type={suggestion || block ? 'default' : 'primary'} block={true} label={`End Day ${number}`} onClick={() => props.onChange(PhaseLogic.endDay(props.game))} />
 				}
 			</div>
 		);

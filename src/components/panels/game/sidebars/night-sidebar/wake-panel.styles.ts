@@ -5,19 +5,14 @@ export const styles = stylex.create({
 	wakePanel: {
 		display: 'flex',
 		flexDirection: 'column',
-		gap: space.md,
-		padding: space.md,
-		borderWidth: '1px',
-		borderStyle: 'solid',
-		borderColor: palette.controlBorder,
-		borderRadius: radius.large,
-		backgroundColor: palette.controlFace
+		gap: space.md
 	},
 	header: {
 		display: 'flex',
-		alignItems: 'center',
+		alignItems: 'baseline',
 		flexWrap: 'wrap',
-		gap: space.xs
+		columnGap: space.sm,
+		rowGap: space.xs
 	},
 	stage: {
 		display: 'flex',

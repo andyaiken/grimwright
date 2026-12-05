@@ -399,7 +399,7 @@ export const HelpContent: HelpSection[] = [
 				title: 'Telling the story',
 				summary: 'Finishing the game shows who won, and lets you step through it phase by phase: the circle shows each phase as it ended, with every character face up, beside what happened in it.',
 				steps: [
-					'When a win looks likely, tap Finish the game below the suggestion; or choose Finish Game from the ⋯ menu at any time.',
+					'When a win looks likely, tap Finish Game below the suggestion; or choose Finish Game from the ⋯ menu at any time.',
 					'Check the winner at the top of the panel; tap Good or Evil to change it.',
 					'Step through Setup, each night and each day with the arrows, or tap a phase to jump to it.',
 					'Setup lists who was what, the reminders placed (eg who the Drunk thought they were) and the bluffs. Nights list each wake and what it was shown; days list the nominations, the votes and the executions. Each phase also lists the deaths, new characters and reminders that changed.',

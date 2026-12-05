@@ -105,7 +105,7 @@ export const CharacterPanel = (props: Props) => {
 			{
 				c.modifiers.length > 0 ?
 					<Spacer>
-						<Text type='label'>Modifiers</Text>
+						<Text type='label'>Setup</Text>
 						{c.modifiers.map(m => <ModifierPanel key={m.id} modifier={m} />)}
 					</Spacer>
 					: null

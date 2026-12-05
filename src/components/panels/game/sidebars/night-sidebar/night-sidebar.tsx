@@ -265,7 +265,7 @@ export const NightSidebar = (props: Props) => {
 			<div {...stylex.props(styles.navigation)}>
 				<Button icon={ChevronLeft} label='Back' disabled={selectedIndex <= 0} onClick={() => goTo(-1)} />
 				<Button
-					type='primary'
+					type={selected && isComplete(selected) && wakes.some(w => !isComplete(w)) ? 'primary' : 'default'}
 					icon={ChevronRight}
 					label='Next'
 					disabled={(selectedIndex < 0) || (selectedIndex >= wakes.length - 1)}

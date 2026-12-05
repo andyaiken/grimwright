@@ -8,6 +8,7 @@ import { CharacterLogic } from './character-logic';
 import { EffectType } from '../enums/effect-type';
 import { GameMode } from '../enums/game-mode';
 import { ModifierType } from '../enums/modifier-type';
+import { PhaseType } from '../enums/phase-type';
 import type { Player } from '../models/player';
 import { PlayerState } from '../enums/player-state';
 import { RoleType } from '../enums/role-type';
@@ -225,6 +226,15 @@ export class GameLogic {
 
 	static getAlivePlayers = (game: Game) => {
 		return game.players.filter(p => p.state === PlayerState.Alive);
+	};
+
+	// How a game's players are summed up beside its phase: a plain count while it's being set up, who's left once it's under way
+	static getPlayerSummary = (game: Game) => {
+		if (game.phase.type === PhaseType.Setup) {
+			return `${game.players.length} ${game.players.length === 1 ? 'player' : 'players'}`;
+		}
+
+		return `${GameLogic.getAlivePlayers(game).length} of ${game.players.length} alive`;
 	};
 
 	// The nearest living player on each side of this one (one player if there's only one other alive, none if nobody else is)

@@ -72,7 +72,7 @@ export const ModifierPanel = (props: Props) => {
 		<div {...stylex.props(styles.modifierPanel)}>
 			<div {...stylex.props(styles.header)}>
 				{name ? <span {...stylex.props(styles.name)}>{name}</span> : null}
-				<Tag>{modifier.type}</Tag>
+				{display === 'full' ? <Tag>{DescriptionLogic.getModifierTypeLabel(modifier)}</Tag> : null}
 				{setupTag ? <Tag>{setupTag}</Tag> : null}
 			</div>
 			{showText ? <Text>{modifier.data.text}</Text> : null}

@@ -105,8 +105,6 @@ export const TopBar = (props: Props) => {
 	});
 	useEffect(() => onPanelRequest(), [ props.panelRequest?.n ]);
 
-	const alive = GameLogic.getAlivePlayers(props.game).length;
-
 	const openPanel = (id: GameSidebarPanel) => {
 		setMenuOpen(false);
 		props.onShowPanel(id);
@@ -157,7 +155,7 @@ export const TopBar = (props: Props) => {
 							{props.game.phase.type === PhaseType.Night ? <Moon size={22} aria-hidden='true' /> : (props.game.phase.type === PhaseType.Day ? <Sun size={22} aria-hidden='true' /> : (props.game.phase.type === PhaseType.Finished ? <Flag size={22} aria-hidden='true' /> : <ClipboardList size={22} aria-hidden='true' />))}
 							<div>
 								<div {...stylex.props(styles.phaseName)}>{PhaseLogic.getLabel(props.game.phase)}</div>
-								<div {...stylex.props(styles.phaseDetail)}>{props.game.script.name} · {alive} of {props.game.players.length} alive</div>
+								<div {...stylex.props(styles.phaseDetail)}>{props.game.script.name} · {GameLogic.getPlayerSummary(props.game)}</div>
 							</div>
 						</div>
 						<Toolbar label='Game tools'>
@@ -214,7 +212,7 @@ export const TopBar = (props: Props) => {
 											<ConfirmButton block={true} label='Re-Rack' confirmLabel='Re-rack the game' message='This ends the game and sets up a new one with the same players and script.' onConfirm={props.onReRack} />
 											{
 												(props.game.phase.type === PhaseType.Night) || (props.game.phase.type === PhaseType.Day) ?
-													<ConfirmButton block={true} label='Finish Game' confirmLabel='Finish the game' message='This stops the game so you can step back through it with the table. It can be undone.' onConfirm={() => { setMenuOpen(false); props.onFinishGame(); }} />
+													<ConfirmButton block={true} label='Finish Game' confirmLabel='Finish Game' message='This stops the game so you can step back through it with the table. It can be undone.' onConfirm={() => { setMenuOpen(false); props.onFinishGame(); }} />
 													:
 													<ConfirmButton block={true} label='End Game' confirmLabel='End the game' onConfirm={props.onEndGame} />
 											}

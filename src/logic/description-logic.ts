@@ -61,6 +61,18 @@ export class DescriptionLogic {
 		return owner ? `${owner}: ${label}` : label;
 	};
 
+	// What kind of modifier this is, in plain words
+	static getModifierTypeLabel = (modifier: Modifier) => {
+		switch (modifier.type) {
+			case ModifierType.BagModifier:
+				return 'Changes the bag';
+			case ModifierType.SeatingModifier:
+				return 'Seating rule';
+			case ModifierType.PlayerModifier:
+				return 'Marks a player';
+		}
+	};
+
 	// Whether a player modifier is placed during setup, as a short tag
 	static getSetupLabel = (modifier: Modifier): string | null => {
 		if (modifier.type !== ModifierType.PlayerModifier) {

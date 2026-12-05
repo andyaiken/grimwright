@@ -114,7 +114,7 @@ const styles = stylex.create({
 	// The three steps share out a rail of modest width, rather than stretching across the whole page
 	steps: {
 		width: '100%',
-		maxWidth: '560px',
+		maxWidth: '760px',
 		margin: '0 auto'
 	},
 	body: {
@@ -404,7 +404,7 @@ export const SetupPage = (props: Props) => {
 						<Text type='dimmed'>You name the players and seat them once the game starts, so names can go round the table as people sit down.</Text>
 						{getModePicker()}
 						<div>
-							<Button type='primary' icon={ChevronRight} label={buffet ? 'Next: pool' : 'Next: script'} onClick={() => setStep('script')} />
+							<Button type='primary' label={buffet ? 'Next: pool' : 'Next: script'} trailingIcon={ChevronRight} onClick={() => setStep('script')} />
 						</div>
 					</>
 			}
@@ -475,7 +475,6 @@ export const SetupPage = (props: Props) => {
 						{getScriptGroups(fullScriptGroups, 'full')}
 						<div {...stylex.props(styles.stepButtons)}>
 							<Button type='quiet' icon={ChevronLeft} label='Back: players' onClick={() => setStep('players')} />
-							{/* Choosing a script moves on by itself, but one chosen already (eg every character, in a buffet game) needs a way on */}
 							{script ? <Button type='primary' icon={ChevronRight} label={`Next: ${steps[ 2 ].title.toLowerCase()}`} onClick={() => setStep(buffet ? 'types' : 'bag')} /> : null}
 						</div>
 					</>
@@ -754,7 +753,7 @@ export const SetupPage = (props: Props) => {
 						/>
 					</div>
 					{script ? <RuleListPanel script={script} labelled={true} /> : null}
-					{counts.modifiers.map(m => <Callout key={`${m.characterID}-${m.modifier.id}`}><ModifierPanel modifier={m.modifier} owner={CharacterLogic.getCharacter(m.characterID).name} /></Callout>)}
+					{counts.modifiers.map(m => <Callout key={`${m.characterID}-${m.modifier.id}`}><ModifierPanel modifier={m.modifier} owner={CharacterLogic.getCharacter(m.characterID).name} display='summary' /></Callout>)}
 					<JinxListPanel
 						characters={[
 							...SetupLogic.getSelectedCharacters(scriptCharacters, [ ...bagIDs, ...bluffIDs ]),

@@ -277,7 +277,7 @@ export const BrowsePage = (props: Props) => {
 		>
 			<PageHeader
 				title='Browse'
-				leading={{ label: 'Back', icon: ChevronLeft, onClick: props.onCancel }}
+				leading={{ label: '', icon: ChevronLeft, onClick: props.onCancel }}
 				actions={
 					<>
 						{section === 'scripts' ? <Button icon={Upload} label='Import' onClick={() => fileInput.current?.click()} /> : null}

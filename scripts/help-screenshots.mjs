@@ -45,6 +45,15 @@ const pageHelpers = () => {
 		b.click();
 		await wait(250);
 	};
+	// A confirm button can share its label with the button that opened it; the confirm comes later in the page
+	const confirm = async text => {
+		const b = buttons().filter(x => (x.textContent.trim() === text) || (x.getAttribute('aria-label') === text)).at(-1);
+		if (!b) {
+			throw new Error(`No button: ${text}`);
+		}
+		b.click();
+		await wait(250);
+	};
 	const radio = async text => {
 		const r = [ ...document.querySelectorAll('[role=radio], [role=tab]') ].find(e => e.textContent.trim().startsWith(text) || (e.getAttribute('aria-label') ?? '').startsWith(text));
 		if (!r) {
@@ -87,7 +96,7 @@ const pageHelpers = () => {
 		document.querySelector('[role=dialog][aria-label="Shown to player"]')?.click();
 		await wait(250);
 	};
-	window.help = { wait, buttons, button, click, radio, section, seat, tapSeat, centre, pointer, card, character, closeReveal };
+	window.help = { wait, buttons, button, click, confirm, radio, section, seat, tapSeat, centre, pointer, card, character, closeReveal };
 };
 
 const main = async () => {
@@ -469,7 +478,7 @@ const main = async () => {
 		await run(async () => {
 			await help.click('More');
 			await help.click('Finish Game');
-			await help.click('Finish the game');
+			await help.confirm('Finish Game');
 			await help.radio('Good');
 			await help.radio('N1');
 			[ ...document.querySelectorAll('button[aria-pressed]') ].find(b => b.innerText.includes('(Fortune Teller):'))?.click();

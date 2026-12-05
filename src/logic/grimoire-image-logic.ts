@@ -103,10 +103,9 @@ export class GrimoireImageLogic {
 		ctx.textBaseline = 'alphabetic';
 
 		// The title
-		const alive = game.players.filter(p => p.state === PlayerState.Alive).length;
 		ctx.textAlign = 'left';
 		GrimoireImageLogic.text(ctx, game.script.name, 100, 150, 64, 700, ink, WIDTH - 200);
-		GrimoireImageLogic.text(ctx, `${PhaseLogic.getLabel(game.phase)} · ${alive} of ${game.players.length} alive`, 100, 210, 34, 500, dimmed, WIDTH - 200);
+		GrimoireImageLogic.text(ctx, `${PhaseLogic.getLabel(game.phase)} · ${GameLogic.getPlayerSummary(game)}`, 100, 210, 34, 500, dimmed, WIDTH - 200);
 
 		// The table
 		ctx.beginPath();

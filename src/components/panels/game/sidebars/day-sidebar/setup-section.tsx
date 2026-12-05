@@ -14,7 +14,6 @@ import { Expander } from '../../../../controls/expander.tsx';
 import type { Game } from '../../../../../models/game.ts';
 import { GameLogic } from '../../../../../logic/game-logic.ts';
 import { GameMode } from '../../../../../enums/game-mode.ts';
-import { Group } from '../../../../controls/group.tsx';
 import { ListPickerLabel } from '../../../../controls/list-picker-label.tsx';
 import { ModifierPanel } from '../../../modifier/modifier-panel.tsx';
 import { PhaseLogic } from '../../../../../logic/phase-logic.ts';
@@ -161,7 +160,7 @@ export const SetupSection = (props: Props) => {
 	}));
 
 	const next = steps[ steps.findIndex(s => s.id === step) + 1 ];
-	const nextButton = next ? <Button type={done[ step ] ? 'primary' : 'default'} icon={ChevronRight} label={`Next: ${getTitle(next.id)}`} onClick={() => goTo(next.id)} /> : null;
+	const nextButton = next ? <Button type={done[ step ] && !done.reminders ? 'primary' : 'default'} icon={ChevronRight} label={`Next: ${getTitle(next.id)}`} onClick={() => goTo(next.id)} /> : null;
 
 	const getNames = () => {
 		const duplicates = SetupLogic.getDuplicateNames(props.game);
@@ -502,15 +501,12 @@ export const SetupSection = (props: Props) => {
 		<div {...stylex.props(styles.setup)}>
 			<Text type='h2'>Setup</Text>
 			<NightRail label='Setup steps' fill={true} items={railItems} selectedID={step} onSelect={id => goTo(id as Step)} />
-			<Group>
-				<Spacer>
-					<Text type='h3'>{getTitle(step)}</Text>
-					{step === 'names' ? getNames() : null}
-					{step === 'characters' ? getCharacters() : null}
-					{step === 'reminders' ? getReminders() : null}
-					{nextButton}
-				</Spacer>
-			</Group>
+			<Spacer>
+				{step === 'names' ? getNames() : null}
+				{step === 'characters' ? getCharacters() : null}
+				{step === 'reminders' ? getReminders() : null}
+				{nextButton}
+			</Spacer>
 		</div>
 	);
 };

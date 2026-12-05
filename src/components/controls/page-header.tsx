@@ -49,7 +49,12 @@ const styles = stylex.create({
 export const PageHeader = (props: Props) => {
 	return (
 		<header {...stylex.props(styles.header)}>
-			{props.leading ? <Button type='quiet' icon={props.leading.icon} label={props.leading.label} onClick={props.leading.onClick} /> : null}
+			{
+				props.leading ?
+					<Button type='quiet' icon={props.leading.icon} label={props.leading.label} onClick={props.leading.onClick} />
+					:
+					<div />
+			}
 			<h1 {...stylex.props(styles.title)}>{props.title}</h1>
 			<div {...stylex.props(styles.middle)}>{props.children}</div>
 			{props.actions ? <div {...stylex.props(styles.actions)}>{props.actions}</div> : null}
