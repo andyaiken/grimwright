@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { type Appearance, useSettings } from '../../context/settings-context';
 import { palette, space } from '../../tokens.stylex';
+import { Divider } from '../controls/divider';
 import { ExternalLinkButton } from '../controls/external-link-button';
 import { Mail } from 'lucide-react';
 import { Segmented } from '../controls/segmented';
@@ -100,7 +101,8 @@ export const SettingsPanel = () => {
 					<Text type='dimmed'><b>Blood on the Clocktower</b> created by <b>The Pandemonium Institute</b></Text>
 					<ExternalLinkButton url='https://www.bloodontheclocktower.com' />
 				</div>
-				<img src={ccc} style={{ margin: '0 auto', width: '50%' }} />
+				<Divider />
+				<img src={ccc} style={{ margin: '0 auto', height: '50px' }} />
 			</footer>
 		</div>
 	);
