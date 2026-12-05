@@ -357,7 +357,7 @@ export const SetupSection = (props: Props) => {
 						<>
 							<Text>Select a character, then select a player seat.</Text>
 							<Button
-								label='Assign remaining characters randomly'
+								label='Assign Remaining Characters Randomly'
 								onClick={() => {
 									props.onSetupSelectionChange(null);
 									props.onChange(SetupLogic.finishSeating(props.game, SeatingLogic.assignRandomly(props.game)));

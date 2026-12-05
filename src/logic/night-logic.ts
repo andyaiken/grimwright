@@ -228,7 +228,7 @@ export class NightLogic {
 	// Whale Buffet: on Night 1, evil learns which characters players were asked to reconsider; null if there are none
 	private static getReconsideredStep = (game: Game, night: number) => {
 		return (night === 1) && (game.reconsidered.length > 0)
-			? Factory.createShowPlayerCharacter({ id: NightLogic.reconsideredStepID, text: 'These characters were reconsidered', note: 'Players were asked to pick again instead' })
+			? Factory.createShowPlayerCharacter({ id: NightLogic.reconsideredStepID, text: NightLogic.groupStepTexts[ NightLogic.reconsideredStepID ], note: 'Players were asked to pick again instead' })
 			: null;
 	};
 
@@ -258,8 +258,8 @@ export class NightLogic {
 				playerID: b.player.id,
 				believedCharacterID: b.believed?.id ?? null,
 				steps: [
-					Factory.createShowPlayerMinionsAre({ id: '_believed_demon_info_minions', text: 'These are your Minions', note: 'Real or made-up Minions' }),
-					Factory.createShowPlayerBluffsAre({ id: '_believed_demon_info_bluffs', text: 'These characters are not in play' })
+					Factory.createShowPlayerMinionsAre({ id: '_believed_demon_info_minions', text: NightLogic.groupStepTexts._believed_demon_info_minions, note: 'Real or made-up Minions' }),
+					Factory.createShowPlayerBluffsAre({ id: '_believed_demon_info_bluffs', text: NightLogic.groupStepTexts._believed_demon_info_bluffs })
 				]
 			}));
 
@@ -270,12 +270,12 @@ export class NightLogic {
 		const entry = which === 'minions' ? '_minion_info' : '_demon_info';
 		const info = which === 'minions' ?
 			[
-				Factory.createShowPlayerDemonIs({ id: '_minion_info_demon', text: 'This is your Demon' })
+				Factory.createShowPlayerDemonIs({ id: '_minion_info_demon', text: NightLogic.groupStepTexts._minion_info_demon })
 			]
 			:
 			[
-				Factory.createShowPlayerMinionsAre({ id: '_demon_info_minions', text: 'These are your Minions' }),
-				Factory.createShowPlayerBluffsAre({ id: NightLogic.demonBluffsStepID, text: 'These characters are not in play' })
+				Factory.createShowPlayerMinionsAre({ id: '_demon_info_minions', text: NightLogic.groupStepTexts._demon_info_minions }),
+				Factory.createShowPlayerBluffsAre({ id: NightLogic.demonBluffsStepID, text: NightLogic.groupStepTexts[ NightLogic.demonBluffsStepID ] })
 			];
 		return [ {
 			key: `${night}-${entry}`,
@@ -289,6 +289,32 @@ export class NightLogic {
 	};
 
 	static demonBluffsStepID = '_demon_info_bluffs';
+
+	// What the steps of Minion and Demon info (which aren't any character's) say, so their records can be described later
+	static groupStepTexts: Record<string, string> = {
+		_minion_info_demon: 'This is your Demon',
+		_demon_info_minions: 'These are your Minions',
+		[ NightLogic.demonBluffsStepID ]: 'These characters are not in play',
+		_believed_demon_info_minions: 'These are your Minions',
+		_believed_demon_info_bluffs: 'These characters are not in play',
+		[ NightLogic.reconsideredStepID ]: 'These characters were reconsidered'
+	};
+
+	// Whether a group wake's record (filed against no-one) was shown to this player:
+	// Minion info to the Minions, Demon info to the Demon, and anything else they both learn to either
+	static isGroupRecordFor = (record: NightStepRecord, player: Player) => {
+		if (record.playerID !== null) {
+			return false;
+		}
+		const role = player.character?.role;
+		if (record.stepID.startsWith('_minion_info')) {
+			return role === RoleType.Minion;
+		}
+		if (record.stepID.startsWith('_demon_info')) {
+			return role === RoleType.Demon;
+		}
+		return (role === RoleType.Minion) || (role === RoleType.Demon);
+	};
 
 	// Whether Minion or Demon info was shown or skipped on an earlier night
 	private static hasEvilInfo = (game: Game, night: number) => {
@@ -442,6 +468,20 @@ export class NightLogic {
 				return item.content.playerIDs.length >= item.content.min && item.content.playerIDs.length <= item.content.max;
 			case 'choose_characters':
 				return item.content.characterIDs.length >= item.content.min && item.content.characterIDs.length <= item.content.max;
+			case 'choose_yes_no':
+				return item.content.value !== null;
+			default:
+				return false;
+		}
+	};
+
+	// Whether a choice has as many picks as it can take (or a yes or no), so it's ready to be done
+	static isAnswerFull = (item: RevealItem): boolean => {
+		switch (item.content.type) {
+			case 'choose_players':
+				return item.content.playerIDs.length === item.content.max;
+			case 'choose_characters':
+				return item.content.characterIDs.length === item.content.max;
 			case 'choose_yes_no':
 				return item.content.value !== null;
 			default:
@@ -862,11 +902,11 @@ export class NightLogic {
 	static getOutcomeLabels = (action: ChoiceOutcomeAction, modifier: PlayerModifier) => {
 		switch (action) {
 			case 'kill':
-				return { title: 'Confirm deaths', button: 'Kill selected players' };
+				return { title: 'Confirm deaths', button: 'Kill Selected Players' };
 			case 'revive':
-				return { title: 'Confirm resurrection', button: 'Revive selected players' };
+				return { title: 'Confirm resurrection', button: 'Revive Selected Players' };
 			case 'place':
-				return { title: `Place ${modifier.label} reminder`, button: 'Place reminder' };
+				return { title: `Place ${modifier.label} reminder`, button: 'Place Reminder' };
 		}
 	};
 

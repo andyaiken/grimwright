@@ -41,14 +41,14 @@ export const StepList = (props: Props) => {
 				onOpen={setOpenID}
 				onMove={(index, direction) => props.onChange(Utility.moveAt(props.steps, index, direction))}
 				onRemove={index => props.onChange(Utility.removeAt(props.steps, index))}
-				removeLabel='Remove step'
+				removeLabel='Remove Step'
 				emptyText={props.emptyText}
 			/>
 			<div>
 				<PickerButton
 					icon={Plus}
-					label='Add a step'
-					title='Add a step'
+					label='Add A Step'
+					title='Add A Step'
 					options={HomebrewEditorLogic.stepTypes.map(t => ({ id: t.type, label: t.label }))}
 					selectedID={null}
 					onChange={id => onAdd(id as ShowPlayerType)}

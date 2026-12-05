@@ -1,9 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { AnswerLogic } from '../../../../../logic/answer-logic.ts';
 import { Button } from '../../../../controls/button.tsx';
 import { Callout } from '../../../../controls/callout.tsx';
 import { CharacterLogic } from '../../../../../logic/character-logic.ts';
+import { Divider } from '../../../../controls/divider.tsx';
 import { Expander } from '../../../../controls/expander.tsx';
 import type { Game } from '../../../../../models/game.ts';
 import { Group } from '../../../../controls/group.tsx';
@@ -34,6 +35,9 @@ interface Props {
 	onApplyOutcome: (index: number, playerIDs: string[]) => void;
 	onSkipOutcome: (index: number) => void;
 	onApplyChange: (index: number) => void;
+	// The step whose reminder the sidebar is already offering to place, above the wake;
+	// its own button here is then secondary, and it doesn't scroll itself into view, which would take that offer out of it
+	outcomeOfferedAbove?: number | null;
 }
 
 export const WakePanel = (props: Props) => {
@@ -85,7 +89,7 @@ export const WakePanel = (props: Props) => {
 					{
 						matches ?
 							<Tag>Filled in</Tag>
-							: <Button icon={Sparkles} label='Use this answer' onClick={() => props.onItemsChange(props.items.map((i, n) => (n === index) && i ? AnswerLogic.apply(i, answer) : i))} />
+							: <Button icon={Sparkles} label='Use This Answer' onClick={() => props.onItemsChange(props.items.map((i, n) => (n === index) && i ? AnswerLogic.apply(i, answer) : i))} />
 					}
 				</div>
 				<ul {...stylex.props(styles.working)}>
@@ -102,11 +106,12 @@ export const WakePanel = (props: Props) => {
 		);
 	};
 
+	// One step's content; a stage's steps share one card, since they're shown together
 	const getStep = (index: number, actions: ReactNode) => {
 		const step = props.wake.steps[ index ];
 		const item = props.items[ index ];
 		return (
-			<Group key={step.id}>
+			<Fragment key={step.id}>
 				<Spacer>
 					{step.note ? <Text type='h3'>{step.note}</Text> : null}
 					{
@@ -128,7 +133,7 @@ export const WakePanel = (props: Props) => {
 					{getWorkedAnswer(index)}
 					{actions}
 				</Spacer>
-			</Group>
+			</Fragment>
 		);
 	};
 
@@ -162,11 +167,22 @@ export const WakePanel = (props: Props) => {
 	// A done stage folds away to one line: what it was, and what happened,
 	// eg 'Choose a player · Shown · Ada' or 'The Demon is one of these players · Shown · Ada, Cora'
 	const getStageSummary = (stage: number[], shown: boolean, started: boolean) => {
-		// Named by its question, or else by the first thing it shows (the Sage's 'or' is a continuation, not a name)
+		// Named by its question, or else by everything it shows, eg 'These are your Minions; these characters are not in play'.
+		// When there's more than one part, each is named by its heading if it has one, as its text may be half a sentence
+		// (eg the Washerwoman's 'One of these players is the', then 'these players': 'The Townsfolk; the two players')
 		const questionIndex = stage.find(i => NightLogic.isQuestion(props.items[ i ]));
-		const index = questionIndex ?? stage.find(i => props.items[ i ] !== null) ?? stage[ 0 ];
-		const step = props.wake.steps[ index ];
-		const label = props.items[ index ]?.text || step.text || (step.type === ShowPlayerType.StorytellerAction ? step.data.action : '') || 'Step';
+		const parts = questionIndex !== undefined ? [ questionIndex ] : stage.filter(i => props.items[ i ] !== null);
+		const labelOf = (index: number) => {
+			const step = props.wake.steps[ index ];
+			const text = props.items[ index ]?.text || step.text || (step.type === ShowPlayerType.StorytellerAction ? step.data.action : '') || '';
+			return ((parts.length > 1) && step.note) || text;
+		};
+		const labels = parts
+			.map(labelOf)
+			.filter((text, n, all) => (text !== '') && (all.indexOf(text) === n));
+		const label = labels.length > 0
+			? labels.map((text, n) => n === 0 ? text : text.charAt(0).toLowerCase() + text.slice(1)).join('; ')
+			: (labelOf(stage[ 0 ]) || 'Step');
 
 		// A question's answer; or, if the stage was shown, what it showed (an ignored stage showed nothing)
 		const values = questionIndex !== undefined
@@ -192,7 +208,7 @@ export const WakePanel = (props: Props) => {
 				{
 					hasAnythingToShow ?
 						<>
-							<Button type={started ? 'default' : 'primary'} label={shown ? 'Show again' : 'Show'} onClick={() => props.onShow(stage)} />
+							<Button type={started ? 'default' : 'primary'} label={shown ? 'Show Again' : 'Show'} onClick={() => props.onShow(stage)} />
 							<Button label={started && !shown ? 'Ignored' : 'Ignore'} disabled={started && !shown} onClick={() => props.onIgnore(stage)} />
 						</>
 						: <Button label='Done' disabled={complete} onClick={() => props.onShow(stage)} />
@@ -203,7 +219,16 @@ export const WakePanel = (props: Props) => {
 		// The prompt and the answer to it
 		const body = (
 			<div {...stylex.props(styles.stage)}>
-				{stage.map((index, n) => getStep(index, n === stage.length - 1 ? actions : null))}
+				<Group>
+					<Spacer>
+						{
+							stage.map((index, n) => [
+								n > 0 ? <Divider key={`divider-${index}`} /> : null,
+								getStep(index, n === stage.length - 1 ? actions : null)
+							])
+						}
+					</Spacer>
+				</Group>
 				{
 					started && question && questionIndex !== null ?
 						<Group>
@@ -217,9 +242,9 @@ export const WakePanel = (props: Props) => {
 								/>
 								{
 									started && !shown && !NightLogic.hasAnswer(question) ?
-										<Button label={complete ? 'Done' : 'Done (no answer)'} disabled={complete} onClick={() => props.onAnswerDone(questionIndex, question)} />
+										<Button label={complete ? 'Done' : 'Done (No Answer)'} disabled={complete} onClick={() => props.onAnswerDone(questionIndex, question)} />
 										:
-										<Button label={complete ? 'Done' : 'Done recording answer'} disabled={complete || !NightLogic.isAnswerValid(question)} onClick={() => props.onAnswerDone(questionIndex, question)} />
+										<Button type={!complete && NightLogic.isAnswerValid(question) && NightLogic.isAnswerFull(question) ? 'primary' : 'default'} label={complete ? 'Done' : 'Done Recording Answer'} disabled={complete || !NightLogic.isAnswerValid(question)} onClick={() => props.onAnswerDone(questionIndex, question)} />
 								}
 							</Spacer>
 						</Group>
@@ -250,7 +275,8 @@ export const WakePanel = (props: Props) => {
 					wake={props.wake}
 					index={questionIndex}
 					chosenIDs={NightLogic.getChosenForOutcome(props.game, question)}
-					focus={!NightLogic.isStageDone(props.game, props.wake, stage)}
+					focus={!NightLogic.isStageDone(props.game, props.wake, stage) && (props.outcomeOfferedAbove !== questionIndex)}
+					primary={props.outcomeOfferedAbove !== questionIndex}
 					onApply={ids => props.onApplyOutcome(questionIndex, ids)}
 					onSkip={() => props.onSkipOutcome(questionIndex)}
 				/>

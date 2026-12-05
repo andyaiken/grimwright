@@ -115,17 +115,6 @@ const styles = stylex.create({
 	}
 });
 
-const getShortLabel = (type: PhaseType, number: number) => {
-	switch (type) {
-		case PhaseType.Night:
-			return `N${number}`;
-		case PhaseType.Day:
-			return `D${number}`;
-		default:
-			return type;
-	}
-};
-
 // After the game: who won, and a step through each phase, with the circle showing how things stood
 export const PostgameSidebar = (props: Props) => {
 	const steps = DebriefLogic.getSteps(props.game);
@@ -182,13 +171,6 @@ export const PostgameSidebar = (props: Props) => {
 								</div>
 								<Button type='quiet' icon={ChevronRight} iconOnly={true} label='Next phase' disabled={index === steps.length - 1} onClick={() => goTo(index + 1)} />
 							</div>
-							<Segmented
-								label='Phase'
-								overflow='scroll'
-								options={steps.map((s, n) => ({ id: `${n}`, label: getShortLabel(s.phase.type, s.phase.number) }))}
-								selectedID={`${index}`}
-								onChange={id => goTo(Number(id))}
-							/>
 						</div>
 						{/* Keyed so each step starts scrolled to the top */}
 						<div key={index} {...stylex.props(styles.body)}>
@@ -230,9 +212,9 @@ export const PostgameSidebar = (props: Props) => {
 					</div>
 			}
 			<div {...stylex.props(styles.footer)}>
-				<Button icon={RotateCcw} block={true} label={props.game.result ? `Back to ${PhaseLogic.getLabel(props.game.result.endedIn)}` : 'Back to the game'} onClick={() => props.onChange(DebriefLogic.resumeGame(props.game))} />
-				<Button icon={Repeat} block={true} label='Play again with these players' onClick={props.onPlayAgain} />
-				<ConfirmButton type='primary' block={true} label='End Game' confirmLabel='End the game' message='This closes the game and goes back to the home screen. It can be undone.' onConfirm={props.onEndGame} />
+				<Button icon={RotateCcw} block={true} label={props.game.result ? `Back To ${PhaseLogic.getLabel(props.game.result.endedIn)}` : 'Back To The Game'} onClick={() => props.onChange(DebriefLogic.resumeGame(props.game))} />
+				<Button icon={Repeat} block={true} label='Play Again With These Players' onClick={props.onPlayAgain} />
+				<ConfirmButton type='primary' block={true} label='End Game' confirmLabel='End The Game' message='This closes the game and goes back to the home screen. It can be undone.' onConfirm={props.onEndGame} />
 			</div>
 		</div>
 	);

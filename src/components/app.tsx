@@ -40,13 +40,9 @@ const styles = stylex.create({
 
 export const App = () => {
 	useSyncExternalStore(ThirdPartyDataLogic.subscribe, ThirdPartyDataLogic.getRevision);
-	const [ page, setPage ] = useState<string>('landing');
+	const [ page, setPageState ] = useState<string>('landing');
 	// Where Help goes back to
 	const [ helpReturn, setHelpReturn ] = useState<string>('landing');
-	const openHelp = () => {
-		setHelpReturn(page);
-		setPage('help');
-	};
 	const [ setupInfo, setSetupInfo ] = useState<SetupStart | null>(null);
 	const [ game, setGame ] = usePersistentState<Game | null>('grimwright-game', null);
 	// The players from the last game that ended, so they can play again without typing their names in
@@ -62,6 +58,19 @@ export const App = () => {
 	const settings = { ...defaultSettings, ...storedSettings };
 	// Every change to the game goes through here, so it can be undone
 	const history = useUndoable(game, setGame);
+
+	// Going to another page puts away the toast, which is about the page being left
+	const setPage = (id: string) => {
+		history.dismissToast();
+		setPageState(id);
+	};
+	// For changes that announce themselves and then go to another page, so their toast comes along
+	const setPageKeepingToast = setPageState;
+
+	const openHelp = () => {
+		setHelpReturn(page);
+		setPage('help');
+	};
 
 	// Undo brings back a game that was ended or re-racked, so go back to it
 	const undo = () => {
@@ -122,7 +131,7 @@ export const App = () => {
 		}
 		history.change(null, 'The game has ended');
 		setSetupInfo(null);
-		setPage('landing');
+		setPageKeepingToast('landing');
 	};
 
 	const onReRack = () => {
@@ -132,7 +141,7 @@ export const App = () => {
 
 		setSetupInfo(SetupLogic.getReRackInfo(game));
 		history.change(null, 'The game was re-racked');
-		setPage('setup');
+		setPageKeepingToast('setup');
 	};
 
 	// The same players start a new game, choosing a new script
@@ -144,7 +153,7 @@ export const App = () => {
 		rememberPlayers(game);
 		setSetupInfo(SetupLogic.getRematchInfo(game));
 		history.change(null, 'The game has ended');
-		setPage('setup');
+		setPageKeepingToast('setup');
 	};
 
 	// The players from the last game that ended start a new one

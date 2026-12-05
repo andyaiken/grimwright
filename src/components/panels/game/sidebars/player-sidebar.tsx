@@ -11,6 +11,7 @@ import { Divider } from '../../../controls/divider.tsx';
 import { Expander } from '../../../controls/expander.tsx';
 import type { Game } from '../../../../models/game.ts';
 import { GameLogic } from '../../../../logic/game-logic.ts';
+import { HistoryLogic } from '../../../../logic/history-logic.ts';
 import { PhaseLogic } from '../../../../logic/phase-logic.ts';
 import { PhaseType } from '../../../../enums/phase-type.ts';
 import type { Player } from '../../../../models/player.ts';
@@ -112,7 +113,7 @@ export const PlayerSidebar = (props: Props) => {
 							<Spacer orientation='horizontal'>
 								<Button
 									type='danger'
-									label='Mark dead'
+									label='Mark Dead'
 									onClick={() => {
 										props.onChange(PhaseLogic.setPlayerState(props.game, player.id, pendingDeath.state));
 										setPendingDeath(null);
@@ -124,10 +125,10 @@ export const PlayerSidebar = (props: Props) => {
 						: null
 				}
 				<Text>Seat</Text>
-				<Button icon={ArrowUpToLine} label='Put at top' disabled={props.game.players.indexOf(player) === (props.game.topSeat ?? 0)} onClick={() => props.onChange({ ...props.game, topSeat: props.game.players.indexOf(player) })} />
+				<Button icon={ArrowUpToLine} label='Put At Top' disabled={props.game.players.indexOf(player) === (props.game.topSeat ?? 0)} onClick={() => props.onChange({ ...props.game, topSeat: props.game.players.indexOf(player) })} />
 				<Spacer orientation='horizontal'>
-					<Button icon={RotateCcw} label='Swap left' disabled={props.game.players.length < 2} onClick={() => props.onChange(PhaseLogic.movePlayer(props.game, player.id, 'anticlockwise'))} />
-					<Button icon={RotateCw} label='Swap right' disabled={props.game.players.length < 2} onClick={() => props.onChange(PhaseLogic.movePlayer(props.game, player.id, 'clockwise'))} />
+					<Button icon={RotateCcw} label='Swap Left' disabled={props.game.players.length < 2} onClick={() => props.onChange(PhaseLogic.movePlayer(props.game, player.id, 'anticlockwise'))} />
+					<Button icon={RotateCw} label='Swap Right' disabled={props.game.players.length < 2} onClick={() => props.onChange(PhaseLogic.movePlayer(props.game, player.id, 'clockwise'))} />
 				</Spacer>
 			</Spacer>
 		);
@@ -136,20 +137,13 @@ export const PlayerSidebar = (props: Props) => {
 	// Anyone can be executed, beyond whoever is on the block (eg everyone tied, under custom rules)
 	const day = DayLogic.getDay(props.game);
 	const executedToday = day ? DayLogic.getExecutedPlayerIDs(day).length : 0;
+	const told = HistoryLogic.getPlayerRecords(props.game, player);
 
 	return (
 		<Spacer>
 			{
 				player.character ?
-					<CharacterPanel character={player.character} />
-					: null
-			}
-			{
-				DayLogic.canExecute(props.game, player) ?
-					<>
-						{AlertLogic.getAlerts(props.game, [ 'execution' ], [ player.id ]).map(a => <Callout key={a} type='warning'>{a}</Callout>)}
-						<Button type='danger' label={executedToday > 0 ? `Also execute ${player.name}` : `Execute ${player.name}`} onClick={() => props.onChange(DayLogic.execute(props.game, player.id))} />
-					</>
+					<CharacterPanel character={player.character} wakes={false} />
 					: null
 			}
 			{
@@ -183,8 +177,34 @@ export const PlayerSidebar = (props: Props) => {
 					</>
 					: null
 			}
+			{
+				told.length > 0 ?
+					<>
+						<Divider />
+						<Text type='h3'>What they've been told</Text>
+						{
+							told.map(night => (
+								<Spacer key={night.number}>
+									<Text type='label'>Night {night.number}</Text>
+									{night.lines.map((line, n) => <Text key={n}>{line}</Text>)}
+								</Spacer>
+							))
+						}
+					</>
+					: null
+			}
 			<Divider />
 			<PlayerRemindersPanel game={props.game} player={player} onChange={props.onChange} />
+			{
+				// At the end, away from the character card, so it isn't tapped by mistake
+				DayLogic.canExecute(props.game, player) ?
+					<>
+						<Divider />
+						{AlertLogic.getAlerts(props.game, [ 'execution' ], [ player.id ]).map(a => <Callout key={a} type='warning'>{a}</Callout>)}
+						<Button type='danger' label={executedToday > 0 ? `Also Execute ${player.name}` : `Execute ${player.name}`} onClick={() => props.onChange(DayLogic.execute(props.game, player.id))} />
+					</>
+					: null
+			}
 		</Spacer>
 	);
 };

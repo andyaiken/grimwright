@@ -52,7 +52,10 @@ export const lightColours = stylex.defineConsts({
 	warning: '#a85400',
 	onWarning: '#ffffff',
 	ok: '#1a7a43',
-	onOk: '#ffffff'
+	onOk: '#ffffff',
+	// The undo toast: a dark slab that stands out from the light page
+	toast: '#1c1c1f',
+	onToast: '#f2f2f5'
 });
 
 // Dark appearance
@@ -104,5 +107,8 @@ export const darkColours = stylex.defineConsts({
 	warning: '#ffb04a',
 	onWarning: '#1c1404',
 	ok: '#4fd18b',
-	onOk: '#0b0b0d'
+	onOk: '#0b0b0d',
+	// The undo toast: raised a few steps above controlFace, so it reads as floating, not as a white slab
+	toast: '#36363c',
+	onToast: '#f2f2f5'
 });

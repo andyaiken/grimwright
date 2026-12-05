@@ -25,8 +25,8 @@ const styles = stylex.create({
 		maxWidth: 'calc(100vw - 48px)',
 		padding: `${space.sm} ${space.sm} ${space.sm} ${space.xl}`,
 		borderRadius: radius.large,
-		backgroundColor: palette.text,
-		color: palette.background,
+		backgroundColor: palette.toast,
+		color: palette.onToast,
 		boxShadow: shadow.high,
 		fontSize: font.md,
 		animationName: {
@@ -67,7 +67,7 @@ const styles = stylex.create({
 		cursor: 'pointer',
 		outline: {
 			'default': 'none',
-			':focus-visible': `2px solid ${palette.controlBorderHighlight}`
+			':focus-visible': `2px solid ${palette.onToast}`
 		}
 	}
 });

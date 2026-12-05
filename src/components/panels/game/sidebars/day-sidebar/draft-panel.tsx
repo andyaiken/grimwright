@@ -104,8 +104,8 @@ export const DraftPanel = (props: Props) => {
 								</Text>
 								{redealt ? null : <Text type='dimmed'>Too few seats are left to draft to make that up. Redraft a seat, or keep the types as dealt.</Text>}
 								<div {...stylex.props(styles.buttons)}>
-									{redealt ? <Button type='primary' icon={Dices} label='Re-deal the seats still to draft' onClick={() => props.onChange(redealt)} /> : null}
-									<Button label='Keep the dealt types' onClick={() => props.onChange(DraftLogic.keepDealtCounts(game))} />
+									{redealt ? <Button type='primary' icon={Dices} label='Re-Deal The Seats Still To Draft' onClick={() => props.onChange(redealt)} /> : null}
+									<Button label='Keep The Dealt Types' onClick={() => props.onChange(DraftLogic.keepDealtCounts(game))} />
 								</div>
 							</Spacer>
 						</Callout>
@@ -218,8 +218,8 @@ export const DraftPanel = (props: Props) => {
 										: <Text type='dimmed'>The offer is waiting for {player.name}.</Text>
 								}
 								<div {...stylex.props(styles.buttons)}>
-									<Button type='primary' icon={View} label={offer ? `Show ${player.name} again` : `Show to ${player.name}`} onClick={() => show(player.id)} />
-									{offer ? <Button icon={RotateCcw} label='Withdraw the offer' onClick={() => props.onChange(DraftLogic.redraft(game, player.id))} /> : null}
+									<Button type='primary' icon={View} label={offer ? `Show ${player.name} Again` : `Show To ${player.name}`} onClick={() => show(player.id)} />
+									{offer ? <Button icon={RotateCcw} label='Withdraw The Offer' onClick={() => props.onChange(DraftLogic.redraft(game, player.id))} /> : null}
 									{
 										!offer ?
 											<PickerButton
@@ -247,7 +247,7 @@ export const DraftPanel = (props: Props) => {
 													{
 														!seat.allowRejected ?
 															<Button
-																label='Allow rejected characters'
+																label='Allow Rejected Characters'
 																onClick={() => {
 																	setExhaustedID(null);
 																	props.onChange(DraftLogic.allowRejected(game, player.id));
@@ -256,7 +256,7 @@ export const DraftPanel = (props: Props) => {
 															: null
 													}
 													<Button
-														label='Skip this seat'
+														label='Skip This Seat'
 														onClick={() => {
 															setExhaustedID(null);
 															props.onChange(DraftLogic.setSkipped(game, player.id, true));
@@ -331,7 +331,7 @@ export const DraftPanel = (props: Props) => {
 									selectedIDs={[]}
 									onToggle={playerID => props.onChange(DraftLogic.convert(game, playerID, id))}
 								/>
-								{reserved ? <div><Button type='quiet' icon={Undo2} label={`Release the ${hidden.role} slot`} onClick={() => props.onChange(DraftLogic.release(game, id))} /></div> : null}
+								{reserved ? <div><Button type='quiet' icon={Undo2} label={`Release The ${hidden.role} Slot`} onClick={() => props.onChange(DraftLogic.release(game, id))} /></div> : null}
 							</Spacer>
 						);
 					})
@@ -378,7 +378,7 @@ export const DraftPanel = (props: Props) => {
 			<Spacer>
 				<Text type='h3'>Bluffs</Text>
 				<Text>{game.bluffs.length > 0 ? game.bluffs.map(b => b.name).join(', ') : 'None'}</Text>
-				<div><Button icon={Dices} label='Draw again' onClick={() => props.onChange(DraftLogic.drawBluffs(game))} /></div>
+				<div><Button icon={Dices} label='Draw Again' onClick={() => props.onChange(DraftLogic.drawBluffs(game))} /></div>
 			</Spacer>
 		);
 	};

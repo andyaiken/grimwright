@@ -33,10 +33,9 @@ export const HelpContent: HelpSection[] = [
 				summary: 'Home opens on your saved game, so carrying on is one tap. The thumbnail shows only names, so a glance at the screen gives nothing away.',
 				steps: [
 					'Tap the game card to resume.',
-					'With no game in progress, tap New Game to set one up.',
+					'Tap Start A New Game to set one up.',
 					'After a game ends, Play Again With These Players sets up a new game with the same names, so you only choose the script.',
-					'Browse Scripts opens the script browser and builder.',
-					'Browse Characters opens built-in characters and your homebrew character library.',
+					'Scripts & Characters opens the script and character libraries, where you can also build homebrew ones.',
 					'Settings changes the appearance, which side the game panel is on, and a few preferences.'
 				],
 				screenshot: 'home'
@@ -88,7 +87,7 @@ export const HelpContent: HelpSection[] = [
 				summary: 'Tap a character on the left to put it in the bag; tap one on the right to take it out. Roles that are full dim their remaining characters.',
 				steps: [
 					'Switch to "Add to bluffs" to choose the Demon\'s three bluffs (good characters only). Teensyville games (5 or 6 players) have no bluffs.',
-					'"Fill the rest randomly" completes the bag and the bluffs without putting chosen out-of-play characters in the bag.',
+					'"Fill The Rest Randomly" completes the bag and the bluffs without putting chosen out-of-play characters in the bag.',
 					'To use different numbers of each character type (eg for a script whose custom rules call for one Outsider), turn on "Adjust the counts". Changes go on top of characters like the Baron, and a re-rack keeps them.',
 					'Characters that change the bag, like the Baron, change the rows of dots and say why.',
 					'Open Fabled and Loric at the bottom right to add any to the game. Any the script lists are already chosen.',
@@ -182,14 +181,14 @@ export const HelpContent: HelpSection[] = [
 			{
 				id: 'sushi-offer',
 				title: 'Drafting a character',
-				summary: 'Show to Player puts their offer on screen. They tap a character, then confirm it, or swap the offer for fewer new choices.',
+				summary: 'Show To (their name) puts their offer on screen. They tap a character, then confirm it, or swap the offer for fewer new choices.',
 				steps: [
 					'Each card shows the character\'s ability, so the player can choose without the script. With Tor, it shows only how the ability is used.',
 					'Once they confirm, the screen says to pass the iPad back. Tap it to close, so the next player doesn\'t see the pick.'
 				],
 				tips: [
 					'With the hand-over screen turned on in Settings, the offer starts with a screen naming who to hand the iPad to.',
-					'Press Escape to close the offer without a pick. Show to Player opens the same offer again.'
+					'Press Escape to close the offer without a pick. Show (their name) Again opens the same offer again.'
 				],
 				screenshot: 'draft-offer'
 			},
@@ -199,12 +198,12 @@ export const HelpContent: HelpSection[] = [
 				summary: 'The Draft step in the phase panel goes through the seats in order, clockwise from the top of the grimoire. The seat drafting now is lit up on the circle.',
 				steps: [
 					'Before showing the offer, you can rig it with the pin button: characters you choose are always offered to that seat.',
-					'Once the player has picked, Accept it. Or use the buttons beside it: Redraft (the circular arrow) for a new offer, or Skip the seat to set its character yourself by editing the player.',
+					'Once the player has picked, Accept it. Or use the buttons beside it: Redraft (the circular arrow) for a new offer, or Skip This Seat to set its character yourself by editing the player.',
 					'A character that changes the counts, like the Baron, asks what to do: apply the change, and the seats still to draft are re-dealt to match, changing as few as possible; or skip it.',
 					'Drunk: once a player has drafted a Townsfolk, you can make them the Drunk. They believe they are what they drafted, and their seat takes an Outsider slot.',
 					'Lunatic: mark a seat before it drafts. It\'s offered Demons, and believes it\'s the one it picks.',
 					'Marionette: a Minion slot is held back. Once the Demon has drafted, choose one of the Demon\'s neighbours to be the Marionette, or release the slot for a Minion to draft.',
-					'When every seat has a character, the bluffs are drawn from good characters nobody drafted. Draw again for others.'
+					'When every seat has a character, the bluffs are drawn from good characters nobody drafted. Draw Again for others.'
 				],
 				tips: [
 					'Change the draft order with the arrows beside each seat.',
@@ -249,10 +248,12 @@ export const HelpContent: HelpSection[] = [
 			{
 				id: 'inspector',
 				title: 'A player\'s details',
-				summary: 'Tap a seat to open everything about that player in the panel: their character, editing, reminders, death and showing them things.',
+				summary: 'Tap a seat to open everything about that player in the panel: their character, what they\'ve been told, their reminders, and showing them things.',
 				steps: [
 					'Edit: change their name, character, team or state, or move their seat.',
+					'What they\'ve been told: each night, what they were shown and what they chose, including Minion and Demon info. Steps that were ignored are left out.',
 					'Reminders: see what\'s on them, remove one, or add one.',
+					'By day, Execute is at the bottom of the panel, for anyone beyond whoever is on the block.',
 					'Show to player: tap the presentation icon in the header to open the reveal builder for them.',
 					'Close it with ✕ or Esc.'
 				],
@@ -277,7 +278,7 @@ export const HelpContent: HelpSection[] = [
 				steps: [
 					'Drag round the ring with one finger, or twist with two; it snaps to a seat.',
 					'Or use the ↺ and ↻ buttons at the bottom right, or the [ and ] keys.',
-					'Or choose "Put at top" for a player.'
+					'Or choose "Put At Top" for a player.'
 				],
 				tips: [ 'The rotation is saved with the game.' ]
 			},
@@ -299,7 +300,7 @@ export const HelpContent: HelpSection[] = [
 				summary: 'Hide lowers an opaque curtain: characters, reminders and the panel are covered, and only names show.',
 				steps: [
 					'Tap Hide in the top bar, or press P.',
-					'To lift the curtain, press and hold "Hold to show", so it can\'t be lifted by accident.'
+					'To lift the curtain, press and hold "Hold To Show", so it can\'t be lifted by accident.'
 				],
 				tips: [ 'The curtain comes down by itself whenever the app goes into the background, so opening the iPad at the table never shows the grimoire.' ],
 				screenshot: 'privacy'
@@ -310,7 +311,7 @@ export const HelpContent: HelpSection[] = [
 				summary: 'Open History in the top bar and tap the button beside a phase heading to see the circle as it stood when that phase ended, with what happened, including what each wake was shown.',
 				tips: [
 					'Past phases need a saved snapshot; the current phase shows the live game.',
-					'Looking back is read-only. Tap Back to now or the ✕, or press Esc, to come back to now.'
+					'Looking back is read-only. Tap Back To Now or the ✕, or press Esc, to come back to now.'
 				],
 				screenshot: 'look-back'
 			}
@@ -326,8 +327,9 @@ export const HelpContent: HelpSection[] = [
 				title: 'The night order',
 				summary: 'The rail across the top shows each wake as a monogram, with a tick when it\'s done. The players being woken are outlined on the circle and everyone else dims.',
 				steps: [
+					'Once a wake is done, the panel moves on to the next one that isn\'t, after it in the night order.',
 					'Back and Next step through the wakes; so do the arrow keys, or a sideways swipe across the step.',
-					'Tap a wake on the rail to jump to it.',
+					'Tap a wake on the rail to jump to it. Once it\'s done, the night moves on from there.',
 					'End Night is always at the bottom of the panel.'
 				],
 				screenshot: 'night'
@@ -335,10 +337,12 @@ export const HelpContent: HelpSection[] = [
 			{
 				id: 'night-steps',
 				title: 'Showing, ignoring and answers',
-				summary: 'Each step says what to show the player. Show opens it full screen for them; Ignore skips it. Space shows the current step.',
+				summary: 'Each step says what to show the player. Show opens it full screen for them; Ignore skips it. Space shows the current step. Steps shown together, like Demon info\'s Minions and bluffs, share one card.',
 				steps: [
-					'When a player chooses players, tap their choice on the circle (or use the list in the panel), then mark it done.',
-					'Choices that act on the grimoire, like the Poisoner\'s, end with switches: "Poisoned on Esme" starts on. Apply them with the button.'
+					'When a player chooses players, tap their choice on the circle straight away, without Show if you don\'t need it (or use the list in the panel).',
+					'Once they\'ve chosen as many as they can, the top of the panel says who they chose, with Done. Nothing is marked done until you tap it.',
+					'Choices that place a reminder, like the Poisoner\'s, then offer it in the same place: "Place Poisoned On Ada", or Skip. To place it on someone else, use Change who in the step.',
+					'Kills and character changes are applied from the step itself, beside any warnings.'
 				],
 				tips: [ 'Applying an outcome is a separate game change; undoing its wake does not undo the outcome.' ],
 				screenshot: 'night-choice'
@@ -363,10 +367,10 @@ export const HelpContent: HelpSection[] = [
 			{
 				id: 'nominate',
 				title: 'Nominations',
-				summary: 'Tap New nomination (or press N), then tap the nominator\'s seat and the nominee\'s seat. An arrow joins them; tap Start the vote.',
+				summary: 'Tap New Nomination (or press N), then tap the nominator\'s seat and the nominee\'s seat. An arrow joins them; tap Start The Vote.',
 				tips: [
 					'Seats that can\'t nominate or be nominated dim. Tap a picked seat again to change it.',
-					'With a Traveller in play, "Call for exile" works the same way.'
+					'With a Traveller in play, "Call For Exile" works the same way.'
 				],
 				screenshot: 'day-nominate'
 			},
@@ -377,9 +381,9 @@ export const HelpContent: HelpSection[] = [
 				steps: [
 					'A dead player\'s hand uses their ghost vote; lowering it gives the vote back.',
 					'The panel counts hands against the number needed. Adjust the total for vote modifiers like the Bureaucrat.',
-					'Close the vote when it\'s done; Reopen it to correct it.',
+					'Close The Vote when it\'s done; Reopen The Vote to correct it.',
 					'Whoever has the most votes, over the threshold, is on the block; Execute them from the panel.',
-					'To execute someone else, or more than one player (eg under a script\'s custom rules), tap their seat and choose Execute in their panel.'
+					'To execute someone else, or more than one player (eg under a script\'s custom rules), tap their seat and choose Execute at the bottom of their panel.'
 				],
 				screenshot: 'day-vote'
 			},
@@ -402,15 +406,15 @@ export const HelpContent: HelpSection[] = [
 				steps: [
 					'When a win looks likely, tap Finish Game below the suggestion; or choose Finish Game from the ⋯ menu at any time.',
 					'Check the winner at the top of the panel; tap Good or Evil to change it.',
-					'Step through Setup, each night and each day with the arrows, or tap a phase to jump to it.',
+					'Step through Setup, each night and each day with ‹ and › beside the phase name, or the arrow keys.',
 					'Setup lists who was what, the reminders placed (eg who the Drunk thought they were) and the bluffs. Nights list each wake and what it was shown; days list the nominations, the votes and the executions. Each phase also lists the deaths, new characters and reminders that changed.',
 					'Tap a line to pick out its players on the circle; tap it again to clear them.',
-					'Play again with these players sets up a new game with the same names; you choose the script.',
+					'Play Again With These Players sets up a new game with the same names; you choose the script.',
 					'When you\'re done, tap End Game to go back to Home.'
 				],
 				tips: [
 					'A wake is marked when the player was drunk or poisoned, so its information may not have been true. This is how things stood at the end of that night.',
-					'Finished by mistake? Back to (the phase) picks the game up where you left it.',
+					'Finished by mistake? Back To (the phase) picks the game up where you left it.',
 					'End Game can be undone, like everything else.'
 				],
 				screenshot: 'postgame'
@@ -458,10 +462,9 @@ export const HelpContent: HelpSection[] = [
 				title: 'The ⋯ menu',
 				summary: 'Things you need less often.',
 				steps: [
-					'Almanac: the script\'s almanac, in Safari (when the script has one).',
-					'Characters: Bluffs, Fabled and Loric, and Add a Traveller.',
+					'Characters: Bluffs, Fabled And Loric, and Add A Traveller.',
 					'Share: a game summary (every player, their character and how the game went), a picture of the grimoire, or the script as a PDF, to AirDrop, Messages or Files.',
-					'Keyboard shortcuts and Settings.',
+					'Keyboard Shortcuts, Settings and Help.',
 					'Re-Rack (a new game with the same players and script) and Finish Game, which stops the game so you can step back through it with the table, phase by phase, before ending it. Both ask first, and both can be undone.'
 				],
 				screenshot: 'menu'
@@ -483,7 +486,7 @@ export const HelpContent: HelpSection[] = [
 	{
 		id: 'scripts',
 		title: 'Scripts',
-		intro: 'Browse Scripts, from Home, shows the official and third-party scripts, and your homebrew ones.',
+		intro: 'Scripts & Characters, from Home, shows the official and third-party scripts, and your homebrew ones.',
 		topics: [
 			{
 				id: 'browse',
@@ -493,19 +496,19 @@ export const HelpContent: HelpSection[] = [
 					'Use Scripts and Characters in the header to switch between the two libraries.',
 					'The search box filters the list by script name, author or character: type a character to find every script with them in. Choosing a script for a new game has the same search.',
 					'Share sends the script as a file to AirDrop, Messages or Files. It works in other Clocktower tools too; its homebrew characters come back in full when it\'s imported into Grimwright.',
-					'Copy as homebrew makes an editable copy.',
-					'Play this script sets up a new game with it, ready to choose the number of players.'
+					'Copy As Homebrew makes an editable copy.',
+					'Play This Script sets up a new game with it, ready to choose the number of players.'
 				],
 				screenshot: 'browse'
 			},
 			{
 				id: 'homebrew',
 				title: 'Homebrew scripts',
-				summary: 'New script starts an empty homebrew script. Tap characters on the left to add them and ticked ones on the right to remove them; the counts are compared with what the script type suggests.',
+				summary: 'New Script starts an empty homebrew script. Tap characters on the left to add them and ticked ones on the right to remove them; the counts are compared with what the script type suggests.',
 				tips: [
 					'Fabled and Loric, on the Characters tab, are added to the game when the script is chosen. Script files list them with the other characters, and they\'re kept when you import or share one.',
 					'Custom rules are explained to the players at the start; choosing a script that has them adds the Bootlegger. Likewise, choosing a script with jinxes adds the Djinn.',
-					'Import JSON reads a script file; you can also drop a file onto the page.',
+					'Import reads a script file; you can also drop a file onto the page.',
 					'Delete asks first.'
 				],
 				screenshot: 'editor'
@@ -515,7 +518,7 @@ export const HelpContent: HelpSection[] = [
 	{
 		id: 'characters',
 		title: 'Characters',
-		intro: 'Browse Characters, from Home, shows the built-in characters and your homebrew character library.',
+		intro: 'Scripts & Characters, from Home, also shows the built-in characters and your homebrew character library.',
 		topics: [
 			{
 				id: 'browse-characters',
@@ -524,15 +527,15 @@ export const HelpContent: HelpSection[] = [
 				steps: [
 					'Use Scripts and Characters in the header to switch between the two libraries.',
 					'Search built-in and homebrew characters by name, role or ability.',
-					'Share sends the selected character as a JSON file. Copy as homebrew makes an editable copy in your library.',
-					'Built-in characters are read-only; use Copy as homebrew to edit one.'
+					'Share sends the selected character as a JSON file. Copy As Homebrew makes an editable copy in your library.',
+					'Built-in characters are read-only; use Copy As Homebrew to edit one.'
 				],
 				screenshot: 'browse-characters'
 			},
 			{
 				id: 'homebrew-characters',
 				title: 'Homebrew characters',
-				summary: 'New character adds a character to your library; it can then be added to any homebrew script, or chosen as a Fabled or Loric during setup. Edit it one part at a time, using the tabs.',
+				summary: 'New Character adds a character to your library; it can then be added to any homebrew script, or chosen as a Fabled or Loric during setup. Edit it one part at a time, using the tabs.',
 				steps: [
 					'Character: its name, role, ability, ability style (how the ability is used, eg Each Night*) and almanac link.',
 					'First night and Other nights: whether it wakes, which character it wakes after, and each step when it does: what the player is shown, what they choose, and what happens to who they choose. Some answers can be worked out from the grimoire for you.',

@@ -27,14 +27,14 @@ export const BagAdjustmentList = (props: { character: Character, adjustments: Ba
 					props.onChange(Utility.removeAt(props.adjustments, index));
 					setOpenIndex(null);
 				}}
-				removeLabel='Remove change'
+				removeLabel='Remove Change'
 				emptyText='No bag changes: you adjust the bag by hand.'
 			/>
 			<div>
 				<PickerButton
 					icon={Plus}
-					label='Add a bag change'
-					title='Add a bag change'
+					label='Add A Bag Change'
+					title='Add A Bag Change'
 					options={HomebrewEditorLogic.adjustmentTypes.map(t => ({ id: t.type, label: t.label }))}
 					selectedID={null}
 					onChange={id => {

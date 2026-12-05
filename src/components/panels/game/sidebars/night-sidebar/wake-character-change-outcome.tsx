@@ -46,7 +46,7 @@ export const WakeCharacterChangeOutcome = (props: { game: Game, wake: Wake, inde
 					{demonNote ? <Callout type='warning'><Text>{demonNote}</Text></Callout> : null}
 					<Text type='dimmed'>Wake them to show their new character. Undoing the wake does not undo this.</Text>
 					<Spacer orientation='horizontal'>
-						<Button type='primary' label='Change characters' disabled={closed} onClick={props.onApply} />
+						<Button type='primary' label='Change Characters' disabled={closed} onClick={props.onApply} />
 						<Button label='Skip' disabled={closed} onClick={props.onSkip} />
 					</Spacer>
 				</Spacer>

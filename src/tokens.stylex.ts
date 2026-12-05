@@ -50,7 +50,9 @@ export const palette = stylex.defineVars({
 	warning: { 'default': lightColours.warning, '@media (prefers-color-scheme: dark)': darkColours.warning },
 	onWarning: { 'default': lightColours.onWarning, '@media (prefers-color-scheme: dark)': darkColours.onWarning },
 	ok: { 'default': lightColours.ok, '@media (prefers-color-scheme: dark)': darkColours.ok },
-	onOk: { 'default': lightColours.onOk, '@media (prefers-color-scheme: dark)': darkColours.onOk }
+	onOk: { 'default': lightColours.onOk, '@media (prefers-color-scheme: dark)': darkColours.onOk },
+	toast: { 'default': lightColours.toast, '@media (prefers-color-scheme: dark)': darkColours.toast },
+	onToast: { 'default': lightColours.onToast, '@media (prefers-color-scheme: dark)': darkColours.onToast }
 });
 
 // Corner radii: small for text fields, medium for buttons and rows, large for cards and popovers, xlarge for sheets and big surfaces

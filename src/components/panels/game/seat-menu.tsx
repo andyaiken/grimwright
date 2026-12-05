@@ -63,7 +63,7 @@ export const SeatMenu = (props: Props) => {
 					<Button
 						type='quiet'
 						icon={Skull}
-						label='Mark dead'
+						label='Mark Dead'
 						block={true}
 						alignStart={true}
 						onClick={() => {
@@ -75,13 +75,13 @@ export const SeatMenu = (props: Props) => {
 							}
 						}}
 					/>
-					: <Button type='quiet' icon={HeartPulse} label='Mark alive' block={true} alignStart={true} onClick={() => act(PhaseLogic.setPlayerState(props.game, props.player.id, PlayerState.Alive))} />
+					: <Button type='quiet' icon={HeartPulse} label='Mark Alive' block={true} alignStart={true} onClick={() => act(PhaseLogic.setPlayerState(props.game, props.player.id, PlayerState.Alive))} />
 			}
-			<Button type='quiet' icon={ArrowUpToLine} label='Put at top' block={true} alignStart={true} disabled={index === (props.game.topSeat ?? 0)} onClick={() => act({ ...props.game, topSeat: index })} />
+			<Button type='quiet' icon={ArrowUpToLine} label='Put At Top' block={true} alignStart={true} disabled={index === (props.game.topSeat ?? 0)} onClick={() => act({ ...props.game, topSeat: index })} />
 			<Button
 				type='quiet'
 				icon={Presentation}
-				label='Show to player'
+				label='Show To Player'
 				block={true}
 				alignStart={true}
 				onClick={() => {
@@ -108,7 +108,7 @@ export const SeatMenu = (props: Props) => {
 		<div {...stylex.props(styles.alerts)}>
 			{(alerts ?? []).map(a => <Callout key={a} type='warning'><Text>{a}</Text></Callout>)}
 			<div {...stylex.props(styles.buttons)}>
-				<Button type='danger' icon={Skull} label='Mark dead' onClick={markDead} />
+				<Button type='danger' icon={Skull} label='Mark Dead' onClick={markDead} />
 				<Button label='Cancel' onClick={() => setAlerts(null)} />
 			</div>
 		</div>

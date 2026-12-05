@@ -31,14 +31,14 @@ export const EffectList = (props: { character: Character, effects: Effect[], onC
 				openID={openID}
 				onOpen={setOpenID}
 				onRemove={index => props.onChange(Utility.removeAt(props.effects, index))}
-				removeLabel='Remove effect'
+				removeLabel='Remove Effect'
 				emptyText='Just a marker: it does nothing to the player.'
 			/>
 			<div>
 				<PickerButton
 					icon={Plus}
-					label='Add an effect'
-					title='Add an effect'
+					label='Add An Effect'
+					title='Add An Effect'
 					options={HomebrewEditorLogic.effectTypes.map(t => ({ id: t.type, label: t.label }))}
 					selectedID={null}
 					onChange={id => add(id as EffectType)}

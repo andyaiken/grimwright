@@ -82,7 +82,7 @@ export const LoadingScreen = (props: Props) => {
 						<div role='alert' {...stylex.props(styles.message)}>
 							Grimwright couldn't get the official character data it needs to start, including the night order. Check your connection and try again. Once loaded, the data is cached for offline use.
 						</div>
-						<Button type='primary' label='Try again' icon={RefreshCw} onClick={LoadingLogic.retry} />
+						<Button type='primary' label='Try Again' icon={RefreshCw} onClick={LoadingLogic.retry} />
 					</>
 					:
 					<div role='status' {...stylex.props(styles.message, styles.dimmed)}>

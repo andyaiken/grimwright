@@ -146,7 +146,7 @@ const main = async () => {
 		await run(() => help.click('Start A New Game'));
 		await shot('setup-players');
 		await run(async () => {
-			await help.click('Next: script');
+			await help.click('Next: Script');
 			await help.radio('Trouble Brewing');
 		});
 		await run(async ({ table, bluffs }) => {
@@ -322,7 +322,7 @@ const main = async () => {
 		await page.getByRole('button', { name: 'Reveal', exact: true }).click();
 		await page.keyboard.press('p');
 		assert.equal(await groupBuilder.count(), 0);
-		const unhide = page.getByRole('button', { name: 'Hold to show' });
+		const unhide = page.getByRole('button', { name: 'Hold To Show' });
 		await unhide.hover();
 		await page.mouse.down();
 		await page.waitForTimeout(1100);
@@ -335,18 +335,18 @@ const main = async () => {
 			await help.click('Show');
 			await help.closeReveal();
 			await help.tapSeat('Ada');
-			await help.click('Done recording answer');
-			document.querySelector('[role=switch]')?.scrollIntoView({ block: 'center' });
+			await help.click('Done Recording Answer');
 		});
+		// The reminder to place is offered at the top of the panel, with the rail above it
 		await shot('night-choice');
 		await run(async () => {
-			await help.click('Place reminder');
+			await help.click('Place Reminder');
 			await help.radio('Fortune Teller');
 			await help.click('Show');
 			await help.closeReveal();
 			await help.tapSeat('Gwen');
 			await help.tapSeat('Dev');
-			await help.click('Done recording answer');
+			await help.click('Done Recording Answer');
 			[ ...document.querySelectorAll('div') ].find(d => d.textContent === 'Worked out from the grimoire')?.scrollIntoView({ block: 'center' });
 		});
 		await shot('night-answer');
@@ -367,7 +367,7 @@ const main = async () => {
 			const at = help.centre(finn);
 			help.pointer(finn, 'pointerup', at.x, at.y);
 			await help.wait(100);
-			await help.click('Mark dead');
+			await help.click('Mark Dead');
 		});
 		await shot('grimoire');
 		await run(async () => {
@@ -406,26 +406,26 @@ const main = async () => {
 		await shot('ink');
 		await run(async () => {
 			await help.click('Clear this phase\'s ink');
-			await help.click('New nomination');
+			await help.click('New Nomination');
 			await help.tapSeat('Cora');
 			await help.tapSeat('Esme');
 		});
 		await shot('day-nominate');
 		await run(async () => {
-			await help.click('Start the vote');
+			await help.click('Start The Vote');
 			for (const name of [ 'Ada', 'Dev', 'Gwen', 'Finn' ]) {
 				await help.tapSeat(name);
 			}
 		});
 		await shot('day-vote');
 		await run(async () => {
-			await help.click('Close the vote');
+			await help.click('Close The Vote');
 			await help.click('History');
 			await help.click('Look back at the end of Night 1');
 		});
 		await shot('look-back');
 		await run(async () => {
-			await help.click('Back to now');
+			await help.click('Back To Now');
 			await help.tapSeat('Dev');
 		});
 		const playerSidebar = page.getByRole('region', { name: 'Dev, seat 4' });
@@ -469,7 +469,7 @@ const main = async () => {
 		await page.keyboard.press('Escape');
 		await run(() => help.click('Hide'));
 		await shot('privacy');
-		const hold = page.getByRole('button', { name: 'Hold to show' });
+		const hold = page.getByRole('button', { name: 'Hold To Show' });
 		await hold.hover();
 		await page.mouse.down();
 		await page.waitForTimeout(1100);
@@ -480,27 +480,28 @@ const main = async () => {
 			await help.click('Finish Game');
 			await help.confirm('Finish Game');
 			await help.radio('Good');
-			await help.radio('N1');
+			// Setup comes first, then Night 1
+			await help.click('Next phase');
 			[ ...document.querySelectorAll('button[aria-pressed]') ].find(b => b.innerText.includes('(Fortune Teller):'))?.click();
 			await help.wait(200);
 		});
 		await shot('postgame');
-		await run(() => help.click('Back to Day 1'));
+		await run(() => help.click('Back To Day 1'));
 		await run(() => help.click('Home (the game is saved)'));
 		await shot('home');
 
 		// Game types: a Whale Buffet game with the same players, dealt types and some recorded picks
 		await run(async () => {
 			await help.click('Start A New Game');
+			// The buffets start with every character as the pool, so setup goes straight on to dealing types
 			await help.radio('Whale Buffet');
-			await help.click('Next: pool');
-			await help.click('Next: types');
-			await help.click('Fill randomly');
+			await help.click('Next: Types');
+			await help.click('Fill Randomly');
 		});
 		await shot('setup-types');
 		await run(async () => {
 			await help.click('Start');
-			await help.click('Replace it');
+			await help.click('Replace It');
 		});
 		for (let i = 0; i < TABLE.length; i++) {
 			await page.fill(`#player-name-${i}`, TABLE[ i ][ 0 ]);
@@ -532,14 +533,13 @@ const main = async () => {
 		await run(async () => {
 			await help.click('Start A New Game');
 			await help.radio('Sushi Buffet');
-			await help.click('Next: pool');
-			await help.click('Next: draft');
+			await help.click('Next: Draft');
 		});
 		await page.getByText('Offers', { exact: true }).scrollIntoViewIfNeeded();
 		await shot('setup-draft');
 		await run(async () => {
 			await help.click('Start');
-			await help.click('Replace it');
+			await help.click('Replace It');
 		});
 		for (let i = 0; i < TABLE.length; i++) {
 			await page.fill(`#player-name-${i}`, TABLE[ i ][ 0 ]);
@@ -547,13 +547,13 @@ const main = async () => {
 		await page.locator('body').click({ position: { x: 5, y: 5 } });
 		await run(async () => {
 			await help.radio('Draft');
-			await help.click('Show to Ada');
+			await help.click('Show To Ada');
 			document.querySelector('[role=dialog] button[aria-pressed]').click();
 			await help.wait(250);
 		});
 		await shot('draft-offer');
 		await run(async () => {
-			help.buttons().find(b => b.textContent.trim().startsWith('Confirm the')).click();
+			help.buttons().find(b => b.textContent.trim().startsWith('Confirm The')).click();
 			await help.wait(250);
 			// The pass-back cover needs a tap to close
 			document.querySelector('[role=dialog]').click();
@@ -568,7 +568,7 @@ const main = async () => {
 			await help.radio('Trouble Brewing');
 		});
 		await shot('browse');
-		await run(() => help.click('New script'));
+		await run(() => help.click('New Script'));
 		await page.fill('input[placeholder="Script name"]', 'Lantern Light');
 		await run(async () => {
 			// The editor opens on the script's details; characters are on their own section

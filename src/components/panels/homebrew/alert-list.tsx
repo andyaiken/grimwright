@@ -36,11 +36,11 @@ export const AlertList = (props: Props) => {
 				openID={openID}
 				onOpen={setOpenID}
 				onRemove={index => props.onChange({ ...c, alerts: Utility.removeAt(alerts, index) })}
-				removeLabel='Remove alert'
+				removeLabel='Remove Alert'
 				emptyText='No alerts. Add one for each moment the Storyteller should remember this ability, eg when it would stop a death.'
 			/>
 			<div>
-				<Button icon={Plus} label='Add an alert' onClick={add} />
+				<Button icon={Plus} label='Add An Alert' onClick={add} />
 			</div>
 		</>
 	);

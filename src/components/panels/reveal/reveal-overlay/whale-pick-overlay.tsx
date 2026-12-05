@@ -200,7 +200,7 @@ export const WhalePickOverlay = (props: Props) => {
 				}
 			</div>
 			<div {...stylex.props(styles.actions)}>
-				<Button type='primary' icon={Check} label={chosenID ? `Confirm the ${CharacterLogic.getName(chosenID)}` : 'Choose a character'} disabled={!chosenID} onClick={onConfirm} />
+				<Button type='primary' icon={Check} label={chosenID ? `Confirm The ${CharacterLogic.getName(chosenID)}` : 'Choose A Character'} disabled={!chosenID} onClick={onConfirm} />
 			</div>
 		</div>
 	);

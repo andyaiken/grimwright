@@ -148,7 +148,7 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 						<div>
 							<PickerButton
 								icon={Plus}
-								label='Add a jinx'
+								label='Add A Jinx'
 								title='Jinx with'
 								options={HomebrewCharacterLogic.getJinxOptions(c).map(o => ({ id: o.id, label: `${o.name} (${o.role})` }))}
 								selectedID={null}
@@ -178,7 +178,7 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 			onBack={props.onDone}
 			actions={
 				<>
-					<ConfirmButton key={c.id} label='Delete' confirmLabel='Delete character' disabled={props.uses.length > 0} onConfirm={props.onDelete} />
+					<ConfirmButton key={c.id} label='Delete' confirmLabel='Delete Character' disabled={props.uses.length > 0} onConfirm={props.onDelete} />
 					<Button type='primary' label='Done' onClick={props.onDone} />
 				</>
 			}

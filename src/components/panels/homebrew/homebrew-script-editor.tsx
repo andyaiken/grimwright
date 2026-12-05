@@ -97,7 +97,7 @@ export const HomebrewScriptEditor = (props: Props) => {
 				}
 				{rules.length === 0 ? <Text type='dimmed'>No custom rules.</Text> : null}
 				<div>
-					<Button icon={Plus} label='Add rule' onClick={() => update(ScriptLogic.addRule(s))} />
+					<Button icon={Plus} label='Add Rule' onClick={() => update(ScriptLogic.addRule(s))} />
 				</div>
 			</div>
 		);
@@ -150,7 +150,7 @@ export const HomebrewScriptEditor = (props: Props) => {
 			onBack={props.onDone}
 			actions={
 				<>
-					<ConfirmButton key={s.id} label='Delete' confirmLabel='Delete script' onConfirm={props.onDelete} />
+					<ConfirmButton key={s.id} label='Delete' confirmLabel='Delete Script' onConfirm={props.onDelete} />
 					<Button type='primary' label='Done' onClick={props.onDone} />
 				</>
 			}

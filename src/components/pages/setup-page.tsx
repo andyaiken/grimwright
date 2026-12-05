@@ -411,9 +411,9 @@ export const SetupPage = (props: Props) => {
 						{
 							// With a script already picked (eg from browsing), skip past choosing one
 							script ?
-								<Button type='primary' label={`Next: ${steps[ 2 ].title.toLowerCase()}`} trailingIcon={ChevronRight} onClick={() => setStep(buffet ? 'types' : 'bag')} />
+								<Button type='primary' label={`Next: ${steps[ 2 ].title}`} trailingIcon={ChevronRight} onClick={() => setStep(buffet ? 'types' : 'bag')} />
 								:
-								<Button type='primary' label={buffet ? 'Next: pool' : 'Next: script'} trailingIcon={ChevronRight} onClick={() => setStep('script')} />
+								<Button type='primary' label={buffet ? 'Next: Pool' : 'Next: Script'} trailingIcon={ChevronRight} onClick={() => setStep('script')} />
 						}
 					</div>
 			}
@@ -483,8 +483,8 @@ export const SetupPage = (props: Props) => {
 						}
 						{getScriptGroups(fullScriptGroups, 'full')}
 						<div {...stylex.props(styles.stepButtons)}>
-							<Button type='quiet' icon={ChevronLeft} label='Back: players' onClick={() => setStep('players')} />
-							{script ? <Button type='primary' icon={ChevronRight} label={`Next: ${steps[ 2 ].title.toLowerCase()}`} onClick={() => setStep(buffet ? 'types' : 'bag')} /> : null}
+							<Button type='quiet' icon={ChevronLeft} label='Back: Players' onClick={() => setStep('players')} />
+							{script ? <Button type='primary' icon={ChevronRight} label={`Next: ${steps[ 2 ].title}`} onClick={() => setStep(buffet ? 'types' : 'bag')} /> : null}
 						</div>
 					</>
 			}
@@ -513,7 +513,7 @@ export const SetupPage = (props: Props) => {
 				<Divider />
 				<div {...stylex.props(styles.groupHeading)}>
 					<Text type='h3'>Bluffs: {bluffIDs.length} of {bluffCount}</Text>
-					<Button icon={Dices} label='Fill randomly' disabled={bluffIDs.length >= bluffCount} onClick={() => setBluffIDs(ids => BuffetLogic.fillBluffs(candidates, ids, bluffCount))} />
+					<Button icon={Dices} label='Fill Randomly' disabled={bluffIDs.length >= bluffCount} onClick={() => setBluffIDs(ids => BuffetLogic.fillBluffs(candidates, ids, bluffCount))} />
 				</div>
 				<Text type='dimmed'>Nobody has picked yet, so a bluff might end up in play. You can swap it once the picks are in.</Text>
 				<Expander label='Choose bluffs' secondary={bluffIDs.map(id => CharacterLogic.getName(id)).join(', ') || undefined}>
@@ -752,7 +752,7 @@ export const SetupPage = (props: Props) => {
 						<Text type='h3'>Chosen</Text>
 						<Button
 							icon={Dices}
-							label='Fill the rest randomly'
+							label='Fill The Rest Randomly'
 							disabled={(bagIDs.length >= players) && (bluffIDs.length >= bluffCount)}
 							onClick={() => {
 								const filled = SetupLogic.fillBag(players, scriptCharacters, bagIDs, bluffIDs, others, bagChoices, roleCountChanges);
@@ -918,7 +918,7 @@ export const SetupPage = (props: Props) => {
 							type='primary'
 							icon={Play}
 							label='Start'
-							confirmLabel='Replace it'
+							confirmLabel='Replace It'
 							message='There is a game in progress. Starting this one replaces it.'
 							disabled={!canStart}
 							onConfirm={start}

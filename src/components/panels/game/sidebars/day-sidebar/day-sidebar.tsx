@@ -113,7 +113,7 @@ export const DaySidebar = (props: Props) => {
 						<Button
 							type='primary'
 							icon={Hand}
-							label='Start the vote'
+							label='Start The Vote'
 							disabled={!action.nominatorID || !action.nomineeID}
 							onClick={() => {
 								if (action.nominatorID && action.nomineeID) {
@@ -172,7 +172,7 @@ export const DaySidebar = (props: Props) => {
 						{modified ? <Text type='dimmed'>{nomination.voterIDs.length} hands, total adjusted to {nomination.votes}</Text> : null}
 						<Text type='dimmed'>{handsText}</Text>
 						<div {...stylex.props(styles.buttons)}>
-							<Button icon={LockOpen} label='Reopen the vote' onClick={() => props.onActionChange({ type: 'vote', nominationID: nomination.id })} />
+							<Button icon={LockOpen} label='Reopen The Vote' onClick={() => props.onActionChange({ type: 'vote', nominationID: nomination.id })} />
 							{exile}
 							{remove}
 						</div>
@@ -198,7 +198,7 @@ export const DaySidebar = (props: Props) => {
 					</div>
 					<Text type='dimmed'>{handsText}</Text>
 					<div {...stylex.props(styles.buttons)}>
-						<Button type='primary' label='Close the vote' onClick={() => props.onActionChange(null)} />
+						<Button type='primary' label='Close The Vote' onClick={() => props.onActionChange(null)} />
 						{exile}
 					</div>
 				</Spacer>
@@ -233,8 +233,8 @@ export const DaySidebar = (props: Props) => {
 							null
 							:
 							<div {...stylex.props(styles.buttons)}>
-								<Button icon={Gavel} label='New nomination' onClick={() => props.onActionChange({ type: 'nominate', isExile: false, nominatorID: null, nomineeID: null })} />
-								{hasTravellers ? <Button icon={Megaphone} label='Call for exile' onClick={() => props.onActionChange({ type: 'nominate', isExile: true, nominatorID: null, nomineeID: null })} /> : null}
+								<Button icon={Gavel} label='New Nomination' onClick={() => props.onActionChange({ type: 'nominate', isExile: false, nominatorID: null, nomineeID: null })} />
+								{hasTravellers ? <Button icon={Megaphone} label='Call For Exile' onClick={() => props.onActionChange({ type: 'nominate', isExile: true, nominatorID: null, nomineeID: null })} /> : null}
 							</div>
 					)
 			}

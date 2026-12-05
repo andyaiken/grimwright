@@ -3,6 +3,9 @@ import { v4 as uuidv4 } from 'uuid';
 export class Utility {
 	static guid = (): string => uuidv4();
 
+	// Every word capitalised, as on buttons: 'Fabled and Loric' becomes 'Fabled And Loric'
+	static titleCase = (text: string) => text.replace(/(^|[ (-])([a-z])/g, (_, before: string, letter: string) => before + letter.toUpperCase());
+
 	static copy = <T>(source: T) => {
 		return JSON.parse(JSON.stringify(source)) as T;
 	};

@@ -41,11 +41,11 @@ export const ReminderList = (props: Props) => {
 				openID={openID}
 				onOpen={setOpenID}
 				onRemove={remove}
-				removeLabel='Remove reminder'
+				removeLabel='Remove Reminder'
 				emptyText='No reminders. Add one for each token this character puts in the grimoire.'
 			/>
 			<div>
-				<Button icon={Plus} label='Add a reminder' onClick={add} />
+				<Button icon={Plus} label='Add A Reminder' onClick={add} />
 			</div>
 		</>
 	);

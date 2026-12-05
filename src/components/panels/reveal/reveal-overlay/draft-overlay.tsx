@@ -181,12 +181,12 @@ export const DraftOverlay = (props: Props) => {
 					}
 				</div>
 				<div {...stylex.props(styles.actions)}>
-					<Button type='primary' icon={Check} label={chosenID ? (tor ? 'Confirm this character' : `Confirm the ${CharacterLogic.getName(chosenID)}`) : 'Choose a character'} disabled={!chosenID} onClick={onConfirm} />
+					<Button type='primary' icon={Check} label={chosenID ? (tor ? 'Confirm This Character' : `Confirm The ${CharacterLogic.getName(chosenID)}`) : 'Choose A Character'} disabled={!chosenID} onClick={onConfirm} />
 					{
 						mulliganSize !== null ?
 							<Button
 								icon={Shuffle}
-								label={`Swap these for ${mulliganSize} more ${mulliganSize === 1 ? 'choice' : 'choices'}`}
+								label={`Swap These For ${mulliganSize} More ${mulliganSize === 1 ? 'Choice' : 'Choices'}`}
 								onClick={onMulligan}
 							/>
 							: null

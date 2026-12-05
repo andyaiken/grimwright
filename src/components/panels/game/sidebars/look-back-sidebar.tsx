@@ -114,7 +114,7 @@ export const LookBackSidebar = (props: Props) => {
 						: <Text type='dimmed'>Nothing was logged in this phase.</Text>
 				}
 				<div>
-					<Button type='primary' label='Back to now' onClick={props.onClose} />
+					<Button type='primary' label='Back To Now' onClick={props.onClose} />
 				</div>
 			</div>
 		</div>

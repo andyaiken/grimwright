@@ -1,8 +1,11 @@
 import type { Game, InkStroke, PhaseSnapshot } from '../models/game';
 import { CharacterLogic } from './character-logic';
+import { NightLogic } from './night-logic';
+import type { NightStepRecord } from '../models/night';
 import type { Phase } from '../models/phase';
 import { PhaseLogic } from './phase-logic';
 import { PhaseType } from '../enums/phase-type';
+import type { Player } from '../models/player';
 import { PlayerState } from '../enums/player-state';
 
 export class HistoryLogic {
@@ -43,30 +46,44 @@ export class HistoryLogic {
 	// What each wake of a night showed or recorded, one line each, eg 'Esme (Empath): Evil living neighbours: 1'
 	static getNightRecords = (game: Game, number: number): string[] => {
 		const night = game.history.nights.find(n => n.number === number);
-		if (!night) {
-			return [];
-		}
+		return night ? night.steps.map(record => HistoryLogic.describeRecord(game, record, true)) : [];
+	};
 
-		const steps = CharacterLogic.getCharacters().flatMap(c => [ ...c.wakesFirstNight, ...c.wakesOtherNights ].map(step => ({ step, character: c })));
+	// What a player has been shown and has chosen, night by night, eg 'Choose a player: Ada';
+	// steps that were ignored or skipped told them nothing, so they're left out
+	static getPlayerRecords = (game: Game, player: Player): { number: number, lines: string[] }[] => {
+		return game.history.nights
+			.map(night => ({
+				number: night.number,
+				lines: night.steps
+					.filter(r => !r.ignored && !r.skipped && ((r.playerID === player.id) || NightLogic.isGroupRecordFor(r, player)))
+					.map(r => HistoryLogic.describeRecord(game, r, false))
+			}))
+			.filter(night => night.lines.length > 0);
+	};
+
+	// One line for a night record: what the step was, and what it showed or what was chosen;
+	// with who, it starts with the player and their character
+	private static describeRecord = (game: Game, record: NightStepRecord, withWho: boolean): string => {
 		const name = (id: string) => game.players.find(p => p.id === id)?.name ?? '?';
 		const character = (id: string) => CharacterLogic.getCharacters().find(c => c.id === id)?.name ?? '?';
-
-		return night.steps.map(record => {
-			const found = steps.find(s => s.step.id === record.stepID);
-			const who = record.playerID ? name(record.playerID) : 'Group';
-			const label = found ? `${who} (${found.character.name}): ${found.step.note || found.step.text}` : `${who}: ${record.stepID.replace(/_/g, ' ').trim()}`;
-			if (record.ignored) {
-				return `${label}: not shown`;
-			}
-			const values = [
-				...record.playerIDs.map(name),
-				...record.characterIDs.map(character),
-				record.number !== null ? `${record.number}` : null,
-				record.yesNo !== null ? (record.yesNo ? 'Yes' : 'No') : null,
-				record.alignment
-			].filter(v => (v !== null) && (v !== ''));
-			return values.length > 0 ? `${label}: ${values.join(', ')}` : label;
-		});
+		const found = CharacterLogic.getCharacters()
+			.flatMap(c => [ ...c.wakesFirstNight, ...c.wakesOtherNights ].map(step => ({ step, character: c })))
+			.find(s => s.step.id === record.stepID);
+		const text = found ? (found.step.note || found.step.text) : (NightLogic.groupStepTexts[ record.stepID ] ?? record.stepID.replace(/_/g, ' ').trim());
+		const who = record.playerID ? name(record.playerID) : 'Group';
+		const label = withWho ? (found ? `${who} (${found.character.name}): ${text}` : `${who}: ${text}`) : text;
+		if (record.ignored) {
+			return `${label}: not shown`;
+		}
+		const values = [
+			...record.playerIDs.map(name),
+			...record.characterIDs.map(character),
+			record.number !== null ? `${record.number}` : null,
+			record.yesNo !== null ? (record.yesNo ? 'Yes' : 'No') : null,
+			record.alignment
+		].filter(v => (v !== null) && (v !== ''));
+		return values.length > 0 ? `${label}: ${values.join(', ')}` : label;
 	};
 
 	static getInk = (game: Game, phase: Phase): InkStroke[] => game.ink?.[ HistoryLogic.getPhaseKey(phase) ] ?? [];

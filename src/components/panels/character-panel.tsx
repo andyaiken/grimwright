@@ -9,6 +9,8 @@ import { Text } from '../controls/text';
 
 interface Props {
 	character: Character | null;
+	// Whether to list how the character wakes; a player's panel shows what they were actually told instead
+	wakes?: boolean;
 }
 
 // A card tinted with the role's colour: enough to tell roles apart at a glance, without a wall of colour
@@ -62,6 +64,7 @@ const styles = stylex.create({
 
 export const CharacterPanel = (props: Props) => {
 	const c = props.character;
+	const wakes = props.wakes ?? true;
 	if (!c) {
 		return null;
 	}
@@ -87,7 +90,7 @@ export const CharacterPanel = (props: Props) => {
 			</div>
 			<div {...stylex.props(styles.ability)}>{c.ability}</div>
 			{
-				c.wakesFirstNight.length > 0 ?
+				wakes && (c.wakesFirstNight.length > 0) ?
 					<Spacer>
 						<Text type='label'>First night</Text>
 						{c.wakesFirstNight.map(w => <ShowPlayerPanel key={w.id} showPlayer={w} />)}
@@ -95,7 +98,7 @@ export const CharacterPanel = (props: Props) => {
 					: null
 			}
 			{
-				c.wakesOtherNights.length > 0 ?
+				wakes && (c.wakesOtherNights.length > 0) ?
 					<Spacer>
 						<Text type='label'>Other nights</Text>
 						{c.wakesOtherNights.map(w => <ShowPlayerPanel key={w.id} showPlayer={w} />)}

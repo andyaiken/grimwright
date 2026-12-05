@@ -39,7 +39,9 @@ export const lightTheme = stylex.createTheme(palette, {
 	warning: lightColours.warning,
 	onWarning: lightColours.onWarning,
 	ok: lightColours.ok,
-	onOk: lightColours.onOk
+	onOk: lightColours.onOk,
+	toast: lightColours.toast,
+	onToast: lightColours.onToast
 });
 
 export const darkTheme = stylex.createTheme(palette, {
@@ -77,5 +79,7 @@ export const darkTheme = stylex.createTheme(palette, {
 	warning: darkColours.warning,
 	onWarning: darkColours.onWarning,
 	ok: darkColours.ok,
-	onOk: darkColours.onOk
+	onOk: darkColours.onOk,
+	toast: darkColours.toast,
+	onToast: darkColours.onToast
 });

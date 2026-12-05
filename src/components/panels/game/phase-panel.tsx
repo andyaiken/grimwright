@@ -179,6 +179,7 @@ export const PhasePanel = (props: Props) => {
 						<NightFooter
 							game={props.game}
 							number={number}
+							drafts={props.nightDrafts}
 							suggestion={suggestion}
 							onChange={props.onChange}
 							onOpenRevealBuilder={props.onOpenRevealBuilder}

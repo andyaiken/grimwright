@@ -112,7 +112,7 @@ export const TopBar = (props: Props) => {
 
 	const menuItem = (id: MenuPanel, icon: typeof BookOpen) => (
 		<div {...stylex.props(styles.menuItem)}>
-			<Button type='quiet' icon={icon} label={gameSidebarPanelTitles[ id ]} block={true} alignStart={true} onClick={() => openPanel(id)} />
+			<Button type='quiet' icon={icon} label={Utility.titleCase(gameSidebarPanelTitles[ id ])} block={true} alignStart={true} onClick={() => openPanel(id)} />
 		</div>
 	);
 
@@ -147,7 +147,7 @@ export const TopBar = (props: Props) => {
 		<div {...stylex.props(styles.topBar)}>
 			{
 				props.privacy ?
-					<HoldButton icon={Eye} label='Hold to show' block={true} onHold={props.onTogglePrivacy} />
+					<HoldButton icon={Eye} label='Hold To Show' block={true} onHold={props.onTogglePrivacy} />
 					:
 					<>
 						<Button type='quiet' icon={ChevronLeft} iconOnly={true} label='Home (the game is saved)' onClick={props.onHome} />
@@ -179,7 +179,7 @@ export const TopBar = (props: Props) => {
 												<Button
 													type='quiet'
 													icon={Keyboard}
-													label='Keyboard shortcuts'
+													label='Keyboard Shortcuts'
 													block={true}
 													alignStart={true}
 													onClick={() => {
@@ -209,12 +209,12 @@ export const TopBar = (props: Props) => {
 													: null
 											}
 											<Divider />
-											<ConfirmButton block={true} label='Re-Rack' confirmLabel='Re-rack the game' message='This ends the game and sets up a new one with the same players and script.' onConfirm={props.onReRack} />
+											<ConfirmButton block={true} label='Re-Rack' confirmLabel='Re-Rack The Game' message='This ends the game and sets up a new one with the same players and script.' onConfirm={props.onReRack} />
 											{
 												(props.game.phase.type === PhaseType.Night) || (props.game.phase.type === PhaseType.Day) ?
 													<ConfirmButton block={true} label='Finish Game' confirmLabel='Finish Game' message='This stops the game so you can step back through it with the table. It can be undone.' onConfirm={() => { setMenuOpen(false); props.onFinishGame(); }} />
 													:
-													<ConfirmButton block={true} label='End Game' confirmLabel='End the game' onConfirm={props.onEndGame} />
+													<ConfirmButton block={true} label='End Game' confirmLabel='End The Game' onConfirm={props.onEndGame} />
 											}
 										</div>
 										: null
@@ -243,7 +243,7 @@ export const TopBar = (props: Props) => {
 												<Button
 													type='quiet'
 													icon={Share}
-													label='Share a game summary'
+													label='Share A Game Summary'
 													block={true}
 													alignStart={true}
 													onClick={() => {
@@ -256,7 +256,7 @@ export const TopBar = (props: Props) => {
 												<Button
 													type='quiet'
 													icon={ImageIcon}
-													label='Share a picture of the grimoire'
+													label='Share A Picture Of The Grimoire'
 													block={true}
 													alignStart={true}
 													onClick={() => {
@@ -269,7 +269,7 @@ export const TopBar = (props: Props) => {
 												<Button
 													type='quiet'
 													icon={FileText}
-													label='Share the script as a PDF'
+													label='Share The Script As A PDF'
 													block={true}
 													alignStart={true}
 													onClick={() => {

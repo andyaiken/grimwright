@@ -283,7 +283,7 @@ export const BrowsePage = (props: Props) => {
 				actions={
 					<>
 						{section === 'scripts' ? <Button icon={Upload} label='Import' onClick={() => fileInput.current?.click()} /> : null}
-						<Button icon={Plus} label={section === 'scripts' ? 'New script' : 'New character'} onClick={section === 'scripts' ? () => onAdd(ScriptLogic.createHomebrew(), true) : onAddCharacter} />
+						<Button icon={Plus} label={section === 'scripts' ? 'New Script' : 'New Character'} onClick={section === 'scripts' ? () => onAdd(ScriptLogic.createHomebrew(), true) : onAddCharacter} />
 					</>
 				}
 			>
@@ -329,9 +329,9 @@ export const BrowsePage = (props: Props) => {
 									<div {...stylex.props(styles.actions)}>
 										<Button icon={Share} label='Share' onClick={() => script ? onExport(script) : character && onExportCharacter(character)} />
 										{script ? <Button icon={FileText} label='PDF' onClick={() => void onExportPDF(script)} /> : null}
-										<Button icon={Copy} label='Copy as homebrew' onClick={() => script ? onAdd(ScriptLogic.copyAsHomebrew(script), true) : character && onCopyCharacter(character)} />
+										<Button icon={Copy} label='Copy As Homebrew' onClick={() => script ? onAdd(ScriptLogic.copyAsHomebrew(script), true) : character && onCopyCharacter(character)} />
 										{canEdit ? <Button label='Edit' onClick={() => setEditing(true)} /> : null}
-										{script ? <Button type='primary' icon={Play} label='Play this script' onClick={() => props.onPlayScript(script.id)} /> : null}
+										{script ? <Button type='primary' icon={Play} label='Play This Script' onClick={() => props.onPlayScript(script.id)} /> : null}
 									</div>
 								</div>
 								<div {...stylex.props(styles.column)}>

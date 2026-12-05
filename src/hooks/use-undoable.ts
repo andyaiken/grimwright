@@ -25,7 +25,8 @@ export const useUndoable = (game: Game | null, setGame: (game: Game | null) => v
 		const logged = (next?.history.log.length ?? 0) > (game?.history.log.length ?? 0);
 		const now = Date.now();
 		const merge = !label && !logged && (game !== null) && (next !== null);
-		if (!(merge && last.current.merge && (now - last.current.at < MERGE_WITHIN))) {
+		const newStep = !(merge && last.current.merge && (now - last.current.at < MERGE_WITHIN));
+		if (newStep) {
 			past.current = [ ...past.current, game ].slice(-LIMIT);
 		}
 		last.current = { at: now, merge: merge };
@@ -36,6 +37,9 @@ export const useUndoable = (game: Game | null, setGame: (game: Game | null) => v
 		const text = label ?? (logged && next ? next.history.log[ next.history.log.length - 1 ].text : null);
 		if (text) {
 			setToast({ id: now, text: text });
+		} else if (newStep) {
+			// Undo would now undo this change, not the one the toast names (eg finishing the game after a death)
+			setToast(null);
 		}
 	}, [ game, setGame ]);
 

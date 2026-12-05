@@ -27,14 +27,14 @@ export const SeatingRequirementList = (props: { character: Character, requiremen
 					props.onChange(Utility.removeAt(props.requirements, index));
 					setOpenIndex(null);
 				}}
-				removeLabel='Remove rule'
+				removeLabel='Remove Rule'
 				emptyText='No rules yet: you check the seating yourself.'
 			/>
 			<div>
 				<PickerButton
 					icon={Plus}
-					label='Add a seating rule'
-					title='Add a seating rule'
+					label='Add A Seating Rule'
+					title='Add A Seating Rule'
 					options={HomebrewEditorLogic.requirementTypes.map(t => ({ id: t.type, label: t.label }))}
 					selectedID={null}
 					onChange={id => {
