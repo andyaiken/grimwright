@@ -47,7 +47,7 @@ const styles = stylex.create({
 	youLabel: {
 		fill: palette.text,
 		fontSize: '44px',
-		fontWeight: 800
+		fontWeight: 700
 	}
 });
 

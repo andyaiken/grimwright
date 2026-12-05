@@ -24,7 +24,7 @@ const background = lightColours.background;
 const ink = lightColours.text;
 const dimmed = lightColours.textDimmed;
 const faint = lightColours.controlBorder;
-const font = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+const font = '"Figtree Variable", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
 
 const WIDTH = 2000;
 const HEIGHT = 2200;
@@ -61,6 +61,8 @@ export class GrimoireImageLogic {
 			throw new Error('This device can\'t draw the picture.');
 		}
 
+		// A canvas draws with the fallback font if the app's font hasn't loaded yet
+		await Promise.all([ 500, 600, 700 ].map(weight => document.fonts.load(`${weight} 16px "Figtree Variable"`))).catch(() => undefined);
 		GrimoireImageLogic.draw(ctx, game);
 
 		const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));

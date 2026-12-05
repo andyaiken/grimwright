@@ -6,6 +6,7 @@ import { StrictMode } from 'react';
 import { ThirdPartyDataLogic } from './logic/third-party-data-logic';
 import { createRoot } from 'react-dom/client';
 
+import '@fontsource-variable/figtree';
 import './index.scss';
 
 // Fill in the official characters and the third-party scripts from the cached data before anything renders,

@@ -105,6 +105,8 @@ export const SetupSection = (props: Props) => {
 	const named = players.filter(p => !SetupLogic.isDefaultName(p.name)).length;
 	const mods = SetupLogic.getSetupModifiers(props.game);
 	const unplaced = SetupLogic.getUnplacedModifiers(props.game).length;
+	// Optional reminders don't hold up the game, but the step shouldn't claim they're all placed
+	const optionalOpen = mods.filter(m => (m.modifier.data.setup === 'optional') && !SetupLogic.isModifierPlaced(m.modifier)).length;
 	// In the buffet modes there's no bag: each seat was dealt a type, and the player picks a character of it
 	const buffet = GameLogic.isBuffet(props.game.mode);
 	const whale = props.game.mode === GameMode.WhaleBuffet;
@@ -138,7 +140,7 @@ export const SetupSection = (props: Props) => {
 		characters: buffet
 			? (done.characters ? (sushi ? 'All drafted' : 'All picked') : `${uncast} to ${sushi ? 'draft' : 'pick'}`)
 			: (done.characters ? 'All seated' : `${props.game.bag.length} to seat`),
-		reminders: done.reminders ? (mods.length > 0 ? 'All placed' : 'None needed') : (!seated ? (buffet ? (sushi ? 'After drafting' : 'After picking') : 'After seating') : `${unplaced} to place`)
+		reminders: done.reminders ? (mods.length === 0 ? 'None needed' : (optionalOpen > 0 ? `${optionalOpen} optional` : 'All placed')) : (!seated ? (buffet ? (sushi ? 'After drafting' : 'After picking') : 'After seating') : `${unplaced} to place`)
 	};
 
 	const getTitle = (id: Step) => {

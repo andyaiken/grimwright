@@ -86,7 +86,7 @@ const styles = stylex.create({
 		padding: '48px 64px',
 		borderRadius: '28px',
 		fontSize: '72px',
-		fontWeight: '800',
+		fontWeight: '700',
 		textAlign: 'center'
 	},
 	good: {
@@ -102,13 +102,13 @@ const styles = stylex.create({
 		padding: '40px 64px',
 		borderRadius: '28px',
 		fontSize: '64px',
-		fontWeight: '800',
+		fontWeight: '700',
 		textAlign: 'center'
 	},
 	// A number or yes / no: one huge figure
 	huge: {
 		fontSize: '220px',
-		fontWeight: '800',
+		fontWeight: '700',
 		lineHeight: 1,
 		color: '#ffffff',
 		fontVariantNumeric: 'tabular-nums'
