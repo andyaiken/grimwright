@@ -34,6 +34,7 @@ export const HelpContent: HelpSection[] = [
 				steps: [
 					'Tap the game card to resume.',
 					'With no game in progress, tap New Game to set one up.',
+					'After a game ends, Play Again With These Players sets up a new game with the same names, so you only choose the script.',
 					'Browse Scripts opens the script browser and builder.',
 					'Browse Characters opens built-in characters and your homebrew character library.',
 					'Settings changes the appearance, which side the game panel is on, and a few preferences.'
@@ -404,6 +405,7 @@ export const HelpContent: HelpSection[] = [
 					'Step through Setup, each night and each day with the arrows, or tap a phase to jump to it.',
 					'Setup lists who was what, the reminders placed (eg who the Drunk thought they were) and the bluffs. Nights list each wake and what it was shown; days list the nominations, the votes and the executions. Each phase also lists the deaths, new characters and reminders that changed.',
 					'Tap a line to pick out its players on the circle; tap it again to clear them.',
+					'Play again with these players sets up a new game with the same names; you choose the script.',
 					'When you\'re done, tap End Game to go back to Home.'
 				],
 				tips: [
@@ -491,7 +493,8 @@ export const HelpContent: HelpSection[] = [
 					'Use Scripts and Characters in the header to switch between the two libraries.',
 					'The search box filters the list by script name, author or character: type a character to find every script with them in. Choosing a script for a new game has the same search.',
 					'Share sends the script as a file to AirDrop, Messages or Files. It works in other Clocktower tools too; its homebrew characters come back in full when it\'s imported into Grimwright.',
-					'Copy as homebrew makes an editable copy.'
+					'Copy as homebrew makes an editable copy.',
+					'Play this script sets up a new game with it, ready to choose the number of players.'
 				],
 				screenshot: 'browse'
 			},

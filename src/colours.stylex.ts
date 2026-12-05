@@ -14,17 +14,17 @@ export const lightColours = stylex.defineConsts({
 	// Controls, cards and panels
 	controlFace: '#ffffff',
 	// A selected or hovered control
-	controlFaceHighlight: '#e9eafb',
+	controlFaceHighlight: '#e6eaf4',
 	controlFaceSelected: '#ffffff',
 	// Primary buttons
-	controlFacePrimary: '#4b55d6',
+	controlFacePrimary: '#273a6b',
 	controlBorder: '#c9c9d1',
 	// Hover, focus
-	controlBorderHighlight: '#4b55d6',
-	controlBorderSelected: '#4b55d6',
+	controlBorderHighlight: '#273a6b',
+	controlBorderSelected: '#273a6b',
 	text: '#1c1c1f',
 	// Selected text, links
-	textHighlight: '#3f49c4',
+	textHighlight: '#273a6b',
 	textSelected: '#1c1c1f',
 	textHeader: '#1c1c1f',
 	// Secondary text; still meets WCAG AA
@@ -66,17 +66,17 @@ export const darkColours = stylex.defineConsts({
 	// Controls, cards and panels
 	controlFace: '#1f1f22',
 	// A selected or hovered control
-	controlFaceHighlight: '#2b2d4a',
+	controlFaceHighlight: '#232a3d',
 	controlFaceSelected: '#1f1f22',
 	// Primary buttons
-	controlFacePrimary: '#8c95ff',
+	controlFacePrimary: '#9aaedb',
 	controlBorder: '#3d3d43',
 	// Hover, focus
-	controlBorderHighlight: '#8c95ff',
-	controlBorderSelected: '#8c95ff',
+	controlBorderHighlight: '#9aaedb',
+	controlBorderSelected: '#9aaedb',
 	text: '#f2f2f5',
 	// Selected text, links
-	textHighlight: '#a3abff',
+	textHighlight: '#a9bbe3',
 	textSelected: '#ffffff',
 	textHeader: '#ffffff',
 	// Secondary text; still meets WCAG AA

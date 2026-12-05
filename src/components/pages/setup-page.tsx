@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { type BagChoices, type NewGameData, type ReRackInfo, SetupLogic } from '../../logic/setup-logic';
+import { type BagChoices, type NewGameData, SetupLogic, type SetupStart } from '../../logic/setup-logic';
 import { ChevronLeft, ChevronRight, Dices, type LucideIcon, Play, ScrollText, Shapes, ShoppingBag, Users } from 'lucide-react';
 import type { DraftSettings, DuplicateSetting, JinxSetting, LinkSetting, MulliganSchedule } from '../../models/draft';
 import { NightRail, type RailItem } from '../panels/game/sidebars/night-sidebar/night-rail';
@@ -39,7 +39,7 @@ import { Toggle } from '../controls/toggle';
 import { Utility } from '../../utils/utility';
 
 interface Props {
-	setupInfo: ReRackInfo | null;
+	setupInfo: SetupStart | null;
 	scripts: Script[];
 	onStart: (data: NewGameData) => void;
 	onCancel: () => void;
@@ -192,13 +192,15 @@ const styles = stylex.create({
 
 export const SetupPage = (props: Props) => {
 	const setupInfo = props.setupInfo;
-	const initialScript = setupInfo === null
+	const initialScript = (setupInfo?.scriptID ?? null) === null
 		? null
-		: setupInfo.scriptID === ScriptLogic.allCharactersID
+		: setupInfo?.scriptID === ScriptLogic.allCharactersID
 			? ScriptLogic.getAllCharactersScript()
-			: props.scripts.find(s => s.id === setupInfo.scriptID) ?? null;
-	const [ players, setPlayers ] = useState<number>(setupInfo?.playerNames.length ?? 8);
-	// A re-rack keeps the mode
+			: props.scripts.find(s => s.id === setupInfo?.scriptID) ?? null;
+	// Playing again with the same players (re-racking, or a rematch) keeps how many there are
+	const playerNames = setupInfo?.playerNames ?? null;
+	const [ players, setPlayers ] = useState<number>(playerNames?.length ?? 8);
+	// A re-rack or a rematch keeps the mode
 	const [ mode, setMode ] = useState<GameMode>(setupInfo?.mode ?? GameMode.Standard);
 	const buffet = GameLogic.isBuffet(mode);
 	const steps = getSteps(mode);
@@ -206,9 +208,12 @@ export const SetupPage = (props: Props) => {
 	const [ bagIDs, setBagIDs ] = useState<string[]>([]);
 	const [ bagChoices, setBagChoices ] = useState<BagChoices>([]);
 	const [ bluffIDs, setBluffIDs ] = useState<string[]>([]);
-	const [ otherIDs, setOtherIDs ] = useState<string[]>(setupInfo?.otherCharacterIDs ?? []);
-	// Re-racking keeps the players and script, so it starts on the bag
-	const [ step, setStep ] = useState<Step>(initialScript ? (GameLogic.isBuffet(setupInfo?.mode ?? GameMode.Standard) ? 'types' : 'bag') : 'players');
+	// A script picked while browsing gets its suggested Fabled and Loric, as if it had been picked here
+	const [ otherIDs, setOtherIDs ] = useState<string[]>(() => ((setupInfo?.kind === 'script') && initialScript) ? ScriptLogic.addSuggestedOtherCharacters(initialScript, []) : (setupInfo?.otherCharacterIDs ?? []));
+	// While re-racking with the script found, the player count and script are fixed
+	const fixed = (setupInfo?.kind === 'rerack') && (initialScript !== null);
+	// Re-racking keeps the players and script, so it starts on the bag; otherwise it starts with the players
+	const [ step, setStep ] = useState<Step>(fixed ? (GameLogic.isBuffet(setupInfo?.mode ?? GameMode.Standard) ? 'types' : 'bag') : 'players');
 	const [ pot, setPot ] = useState<'bag' | 'bluffs'>('bag');
 	// A small game can use a full script too, but only if the Storyteller asks; not saved between setups
 	const [ showFullScripts, setShowFullScripts ] = useState(false);
@@ -219,8 +224,6 @@ export const SetupPage = (props: Props) => {
 	// Sushi Buffet: null means the defaults for the pool; a re-rack keeps the settings
 	const [ draftSettings, setDraftSettings ] = useState<DraftSettings | null>(setupInfo?.draftSettings ?? null);
 
-	// While re-racking with the script found, the player count and script are fixed
-	const fixed = (setupInfo !== null) && (initialScript !== null);
 	const bagCharacters = bagIDs.map(CharacterLogic.getCharacter);
 	const others = otherIDs.map(CharacterLogic.getCharacter);
 	// In the buffet modes there's no bag: these are how many seats are dealt each type
@@ -387,13 +390,8 @@ export const SetupPage = (props: Props) => {
 	const getPlayersStep = () => (
 		<div {...stylex.props(styles.centred)}>
 			{
-				setupInfo ?
-					<Callout>Re-racking for {setupInfo.playerNames.join(', ')}.</Callout>
-					: null
-			}
-			{
-				fixed ?
-					getModePicker()
+				playerNames ?
+					<Callout>{setupInfo?.kind === 'rerack' ? 'Re-racking' : 'Playing again'} for {playerNames.every(SetupLogic.isDefaultName) ? `the same ${playerNames.length} players` : playerNames.join(', ')}.</Callout>
 					:
 					<>
 						<Text type='h2'>How many players?</Text>
@@ -402,11 +400,22 @@ export const SetupPage = (props: Props) => {
 							{getSummary()}
 						</div>
 						<Text type='dimmed'>You name the players and seat them once the game starts, so names can go round the table as people sit down.</Text>
-						{getModePicker()}
-						<div>
-							<Button type='primary' label={buffet ? 'Next: pool' : 'Next: script'} trailingIcon={ChevronRight} onClick={() => setStep('script')} />
-						</div>
 					</>
+			}
+			{getModePicker()}
+			{
+				fixed ?
+					null
+					:
+					<div>
+						{
+							// With a script already picked (eg from browsing), skip past choosing one
+							script ?
+								<Button type='primary' label={`Next: ${steps[ 2 ].title.toLowerCase()}`} trailingIcon={ChevronRight} onClick={() => setStep(buffet ? 'types' : 'bag')} />
+								:
+								<Button type='primary' label={buffet ? 'Next: pool' : 'Next: script'} trailingIcon={ChevronRight} onClick={() => setStep('script')} />
+						}
+					</div>
 			}
 		</div>
 	);

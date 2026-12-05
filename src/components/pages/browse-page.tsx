@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { BookOpen, ChevronLeft, Copy, FileText, Plus, Share, Upload, UserRound } from 'lucide-react';
+import { BookOpen, ChevronLeft, Copy, FileText, Play, Plus, Share, Upload, UserRound } from 'lucide-react';
 import { font, palette, space } from '../../tokens.stylex';
 import { useRef, useState } from 'react';
 import { Button } from '../controls/button';
@@ -32,6 +32,8 @@ interface Props {
 	onScriptsChange: (homebrew: Script[]) => void;
 	onCharactersChange: (characters: Character[]) => void;
 	onCancel: () => void;
+	// Starts setting up a new game of this script
+	onPlayScript: (scriptID: string) => void;
 }
 
 const styles = stylex.create({
@@ -328,7 +330,8 @@ export const BrowsePage = (props: Props) => {
 										<Button icon={Share} label='Share' onClick={() => script ? onExport(script) : character && onExportCharacter(character)} />
 										{script ? <Button icon={FileText} label='PDF' onClick={() => void onExportPDF(script)} /> : null}
 										<Button icon={Copy} label='Copy as homebrew' onClick={() => script ? onAdd(ScriptLogic.copyAsHomebrew(script), true) : character && onCopyCharacter(character)} />
-										{canEdit ? <Button type='primary' label='Edit' onClick={() => setEditing(true)} /> : null}
+										{canEdit ? <Button label='Edit' onClick={() => setEditing(true)} /> : null}
+										{script ? <Button type='primary' icon={Play} label='Play this script' onClick={() => props.onPlayScript(script.id)} /> : null}
 									</div>
 								</div>
 								<div {...stylex.props(styles.column)}>

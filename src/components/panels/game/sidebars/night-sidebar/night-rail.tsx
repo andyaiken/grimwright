@@ -41,7 +41,8 @@ const styles = stylex.create({
 		flex: '0 0 64px',
 		appearance: 'none',
 		margin: 0,
-		padding: `${space.xs} ${space.xxs}`,
+		// The top leaves room above the selected chip's ring
+		padding: `${space.md} ${space.xxs} ${space.sm} ${space.xxs}`,
 		display: 'flex',
 		flexDirection: 'column',
 		alignItems: 'center',
@@ -73,7 +74,8 @@ const styles = stylex.create({
 	// The progress line runs behind the chips; done steps colour it in
 	line: {
 		position: 'absolute',
-		top: '25px',
+		// Through the middle of the chips: the item's top padding plus half a chip
+		top: '29px',
 		left: 0,
 		right: 0,
 		height: '3px',

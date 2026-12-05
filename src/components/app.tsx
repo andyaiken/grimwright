@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { type Appearance, SettingsContext } from '../context/settings-context';
-import { type NewGameData, type ReRackInfo, SetupLogic } from '../logic/setup-logic';
+import { type NewGameData, SetupLogic, type SetupStart } from '../logic/setup-logic';
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
 import { type Settings, defaultSettings } from '../models/settings';
 import { darkTheme, lightTheme } from '../themes';
@@ -47,8 +47,10 @@ export const App = () => {
 		setHelpReturn(page);
 		setPage('help');
 	};
-	const [ setupInfo, setSetupInfo ] = useState<ReRackInfo | null>(null);
+	const [ setupInfo, setSetupInfo ] = useState<SetupStart | null>(null);
 	const [ game, setGame ] = usePersistentState<Game | null>('grimwright-game', null);
+	// The players from the last game that ended, so they can play again without typing their names in
+	const [ lastPlayers, setLastPlayers ] = usePersistentState<SetupStart | null>('grimwright-last-players', null);
 	const [ homebrew, setHomebrew ] = usePersistentState<Script[]>('grimwright-scripts', []);
 	const [ homebrewCharacters, setHomebrewCharacters ] = usePersistentState<Character[]>('grimwright-characters', []);
 	// Set before anything renders, so every lookup by ID finds the homebrew characters
@@ -107,7 +109,17 @@ export const App = () => {
 		setPage('landing');
 	};
 
+	// Only worth offering again if the players were named
+	const rememberPlayers = (ended: Game) => {
+		if (ended.players.some(p => !SetupLogic.isDefaultName(p.name))) {
+			setLastPlayers(SetupLogic.getRematchInfo(ended));
+		}
+	};
+
 	const onEndGame = () => {
+		if (game !== null) {
+			rememberPlayers(game);
+		}
 		history.change(null, 'The game has ended');
 		setSetupInfo(null);
 		setPage('landing');
@@ -123,10 +135,34 @@ export const App = () => {
 		setPage('setup');
 	};
 
+	// The same players start a new game, choosing a new script
+	const onPlayAgain = () => {
+		if (game === null) {
+			return;
+		}
+
+		rememberPlayers(game);
+		setSetupInfo(SetupLogic.getRematchInfo(game));
+		history.change(null, 'The game has ended');
+		setPage('setup');
+	};
+
+	// The players from the last game that ended start a new one
+	const onPlayLastPlayersAgain = () => {
+		setSetupInfo(lastPlayers);
+		setPage('setup');
+	};
+
+	// A new game of a script picked while browsing
+	const onPlayScript = (scriptID: string) => {
+		setSetupInfo(SetupLogic.getScriptStart(scriptID));
+		setPage('setup');
+	};
+
 	const pages: { key: string, content: ReactNode }[] = [
-		{ key: 'browse', content: <BrowsePage key='scripts' homebrew={homebrew} characters={homebrewCharacters} game={game} onScriptsChange={setHomebrew} onCharactersChange={setHomebrewCharacters} onCancel={onCancel} /> },
-		{ key: 'game', content: <GamePage game={game} onChange={history.change} onCancel={onCancel} onEndGame={onEndGame} onReRack={onReRack} onHelp={openHelp} /> },
-		{ key: 'landing', content: <LandingPage game={game} onSetPage={id => id === 'help' ? openHelp() : setPage(id)} /> },
+		{ key: 'browse', content: <BrowsePage key='scripts' homebrew={homebrew} characters={homebrewCharacters} game={game} onScriptsChange={setHomebrew} onCharactersChange={setHomebrewCharacters} onCancel={onCancel} onPlayScript={onPlayScript} /> },
+		{ key: 'game', content: <GamePage game={game} onChange={history.change} onCancel={onCancel} onEndGame={onEndGame} onReRack={onReRack} onPlayAgain={onPlayAgain} onHelp={openHelp} /> },
+		{ key: 'landing', content: <LandingPage game={game} lastPlayerNames={lastPlayers?.playerNames ?? null} onSetPage={id => id === 'help' ? openHelp() : setPage(id)} onPlayAgain={onPlayLastPlayersAgain} /> },
 		{ key: 'help', content: <HelpPage onBack={() => setPage(helpReturn)} /> },
 		{ key: 'setup', content: <SetupPage setupInfo={setupInfo} scripts={ScriptLogic.getScripts(homebrew)} onStart={onStart} onCancel={onCancel} replacesGame={game !== null} /> }
 	];

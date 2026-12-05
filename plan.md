@@ -34,18 +34,11 @@
 * Once the maximum number of picks is made, offer the answer as ready with one tap to accept (don't mark it done for them)
 * Keep Place reminder as an explicit tap, but suggest the target and put the button where the eye already is
 * End Night ends silently with wakes left: show "2 wakes not done" in the panel, still allow ending
-* Votes
-  * Hide New nomination while a vote is open (it pushes the count and Close below the fold)
-  * The big count and the stepper show the same number: keep one
-  * Keep Start the vote as an explicit tap
 * Player panel: the big red Execute sits right under the character card; move it lower or into the seat menu. It shows the wake's reveal template instead of what that player has been told
 * Debrief has two ways to move between phases (‹ 1 of 3 › and the phase chips): keep one
-* Confirmations on undoable actions: End game (its message says it can be undone), Re-rack, Finish game, Start when it replaces a saved game. Consider dropping them; keep the one on deleting homebrew
-* Browse: a "Play this script" button (today: Back → New game → Next → find it → tap)
-* Rematch: "Play again with these players" on the debrief and after ending (today the names are lost after End game)
 * Help is out of date: "New Game", "Browse Scripts", "Browse Characters", an "Almanac" menu item (help.ts:36, help.ts:459)
 
 ## Big swings, to consider
-* A real visual identity: commit to the brass. Brass or oxblood accent instead of indigo (#4b55d6), warmer greys (parchment by day, ink by night), a display face for big moments
+* A real visual identity: commit to the brass. Warmer greys (parchment by day, ink by night), a display face for big moments
 * Debrief as a show: a full-screen "Good wins", then the game replayed on the circle
 * Remember the group: regular players for name autocomplete; Home becomes resume, quick start and recent scripts

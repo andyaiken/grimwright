@@ -131,6 +131,8 @@ export const PhasePanel = (props: Props) => {
 		const suggestion = WinLogic.getSuggestedResult(props.game);
 		const number = props.game.phase.number;
 
+		// While a nomination is set up or a vote counted, that's the main action, not the footer's
+		const busy = props.dayAction !== null;
 		// A reminder before ending the day with someone left on the block
 		const day = DayLogic.getDay(props.game);
 		const executed = day ? DayLogic.getExecutedPlayers(props.game, day) : [];
@@ -150,7 +152,7 @@ export const PhasePanel = (props: Props) => {
 											<>
 												<Callout type='warning'>On the block: {block.player.name} ({block.votes} votes)</Callout>
 												{AlertLogic.getAlerts(props.game, [ 'execution' ], [ block.player.id ]).map(a => <Callout key={a} type='warning'>{a}</Callout>)}
-												<Button type='primary' label={`Execute ${block.player.name}`} onClick={() => props.onChange(DayLogic.execute(props.game, block.player.id))} />
+												<Button type={busy ? 'default' : 'primary'} label={`Execute ${block.player.name}`} onClick={() => props.onChange(DayLogic.execute(props.game, block.player.id))} />
 											</>
 											:
 											<Callout type='information'>{day && DayLogic.isTied(props.game, day) ? 'Tied: nobody is on the block' : 'Nobody is on the block'}</Callout>
@@ -182,7 +184,7 @@ export const PhasePanel = (props: Props) => {
 							onOpenRevealBuilder={props.onOpenRevealBuilder}
 						/>
 						:
-						<Button type={suggestion || block ? 'default' : 'primary'} block={true} label={`End Day ${number}`} onClick={() => props.onChange(PhaseLogic.endDay(props.game))} />
+						<Button type={suggestion || block || busy ? 'default' : 'primary'} block={true} label={`End Day ${number}`} onClick={() => props.onChange(PhaseLogic.endDay(props.game))} />
 				}
 			</div>
 		);

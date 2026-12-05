@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { BookOpen, CircleHelp, Play, Plus, Settings } from 'lucide-react';
+import { BookOpen, CircleHelp, Play, Plus, Repeat, Settings } from 'lucide-react';
 import { MIN_SCREEN_HEIGHT, MIN_SCREEN_WIDTH, useScreenFit } from '../../hooks/use-screen-fit';
 import { font, palette, radius, shadow, size, space } from '../../tokens.stylex';
 import { Button } from '../controls/button';
@@ -22,7 +22,10 @@ import { useState } from 'react';
 
 interface Props {
 	game: Game | null;
+	// The players from the last game that ended, who can play again
+	lastPlayerNames: string[] | null;
 	onSetPage: (page: string) => void;
+	onPlayAgain: () => void;
 }
 
 const rotateClockRing = stylex.keyframes({
@@ -271,6 +274,14 @@ export const LandingPage = (props: Props) => {
 				<div {...stylex.props(styles.rightColumn)}>
 					<Spacer>
 						<Button type={game === null ? 'primary' : 'default'} block={true} icon={Plus} label='Start A New Game' onClick={() => props.onSetPage('setup')} />
+						{
+							(game === null) && props.lastPlayerNames ?
+								<>
+									<Button block={true} icon={Repeat} label='Play Again With These Players' onClick={props.onPlayAgain} />
+									<Text type='dimmed'>{props.lastPlayerNames.join(', ')}</Text>
+								</>
+								: null
+						}
 						{
 							screenFitCallout ?
 								<>

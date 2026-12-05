@@ -46,6 +46,7 @@ interface Props {
 	onCancel: () => void;
 	onEndGame: () => void;
 	onReRack: () => void;
+	onPlayAgain: () => void;
 	onHelp?: () => void;
 }
 
@@ -492,6 +493,7 @@ export const GamePage = (props: Props) => {
 									onHighlightPlayersChange={setHighlightedPlayerIDs}
 									onChange={props.onChange}
 									onEndGame={props.onEndGame}
+									onPlayAgain={props.onPlayAgain}
 								/>
 								:
 								<PhasePanel

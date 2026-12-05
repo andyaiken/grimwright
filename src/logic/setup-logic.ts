@@ -40,10 +40,14 @@ export interface NewGameData {
 	draftSettings?: DraftSettings;
 }
 
-// What a re-rack carries over into the new setup
-export interface ReRackInfo {
-	playerNames: string[];
-	scriptID: string;
+// A head start for a new setup:
+// 'rerack': the players, script and everything else, so setup starts on the bag
+// 'rematch': just the players, who choose a new script
+// 'script': just the script, from browsing it
+export interface SetupStart {
+	kind: 'rerack' | 'rematch' | 'script';
+	playerNames: string[] | null;
+	scriptID: string | null;
 	otherCharacterIDs: string[];
 	roleCountChanges: RoleCountChanges;
 	mode: GameMode;
@@ -365,14 +369,41 @@ export class SetupLogic {
 	};
 
 	// What carries over when a game is re-racked: the players, the mode, the script, the Fabled and Loric, and any changed counts
-	static getReRackInfo = (game: Game): ReRackInfo => {
+	static getReRackInfo = (game: Game): SetupStart => {
 		return {
+			kind: 'rerack',
 			playerNames: game.players.map(p => p.name),
 			scriptID: game.script.id,
 			otherCharacterIDs: game.otherCharacters.map(c => c.id),
 			roleCountChanges: game.roleCountChanges ?? {},
 			mode: game.mode,
 			draftSettings: game.draft?.settings ?? null
+		};
+	};
+
+	// What carries over when the same players play again: just them, and the mode they played
+	static getRematchInfo = (game: Game): SetupStart => {
+		return {
+			kind: 'rematch',
+			playerNames: game.players.map(p => p.name),
+			scriptID: null,
+			otherCharacterIDs: [],
+			roleCountChanges: {},
+			mode: game.mode,
+			draftSettings: null
+		};
+	};
+
+	// A new game of a script picked while browsing
+	static getScriptStart = (scriptID: string): SetupStart => {
+		return {
+			kind: 'script',
+			playerNames: null,
+			scriptID: scriptID,
+			otherCharacterIDs: [],
+			roleCountChanges: {},
+			mode: GameMode.Standard,
+			draftSettings: null
 		};
 	};
 

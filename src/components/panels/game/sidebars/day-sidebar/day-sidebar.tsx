@@ -9,6 +9,7 @@ import { DayLogic } from '../../../../../logic/day-logic.ts';
 import { DayTimer } from './day-timer.tsx';
 import type { DayTimer as DayTimerState } from '../../../../../hooks/use-day-timer.ts';
 import { Divider } from '../../../../controls/divider.tsx';
+import { Expander } from '../../../../controls/expander.tsx';
 import type { Game } from '../../../../../models/game.ts';
 import { GameLogic } from '../../../../../logic/game-logic.ts';
 import { Group } from '../../../../controls/group.tsx';
@@ -46,14 +47,8 @@ const styles = stylex.create({
 	},
 	count: {
 		display: 'flex',
-		alignItems: 'baseline',
-		gap: space.sm
-	},
-	countValue: {
-		fontSize: '44px',
-		fontWeight: '700',
-		lineHeight: 1,
-		fontVariantNumeric: 'tabular-nums'
+		alignItems: 'center',
+		gap: space.md
 	},
 	voteModifiers: {
 		margin: 0,
@@ -63,11 +58,6 @@ const styles = stylex.create({
 		gap: space.xxs,
 		fontSize: font.sm,
 		color: palette.textDimmed
-	},
-	override: {
-		display: 'flex',
-		alignItems: 'center',
-		gap: space.md
 	}
 });
 
@@ -147,6 +137,51 @@ export const DaySidebar = (props: Props) => {
 		const hands = DayLogic.getVotingOrder(props.game, nomination).filter(p => nomination.voterIDs.includes(p.id));
 		const modified = nomination.votes !== nomination.voterIDs.length;
 
+		const canExile = nomination.isExile && (nomination.votes >= needed) && !exiledIDs.includes(nomination.nomineeID);
+		const countText = `of ${needed} needed${modified ? ` (${nomination.voterIDs.length} hands, total adjusted)` : ''}`;
+		const handsText = hands.length > 0 ? `Hands, in order round the circle: ${hands.map(p => DayLogic.getVoterLabel(p, nomination)).join(', ')}` : 'No hands yet';
+
+		const remove = (
+			<Button
+				type='quiet'
+				icon={X}
+				iconOnly={true}
+				label='Remove nomination'
+				onClick={() => {
+					if (open) {
+						props.onActionChange(null);
+					}
+					props.onChange(DayLogic.removeNomination(props.game, nomination.id));
+				}}
+			/>
+		);
+		const exile = canExile ?
+			<Button type={open ? 'default' : 'primary'} label={`Exile ${getName(nomination.nomineeID)}`} onClick={() => props.onChange(DayLogic.exile(props.game, nomination.nomineeID))} />
+			: null;
+
+		// A closed vote folds away to its result; open it to see the hands, reopen or remove it
+		if (!open) {
+			return (
+				<Expander
+					key={nomination.id}
+					label={DayLogic.describeNomination(props.game, nomination)}
+					secondary={`${nomination.votes} of ${needed} votes`}
+					startOpen={canExile}
+				>
+					<Spacer>
+						{modified ? <Text type='dimmed'>{nomination.voterIDs.length} hands, total adjusted to {nomination.votes}</Text> : null}
+						<Text type='dimmed'>{handsText}</Text>
+						<div {...stylex.props(styles.buttons)}>
+							<Button icon={LockOpen} label='Reopen the vote' onClick={() => props.onActionChange({ type: 'vote', nominationID: nomination.id })} />
+							{exile}
+							{remove}
+						</div>
+					</Spacer>
+				</Expander>
+			);
+		}
+
+		// The vote being counted: hands are tapped on the circle, and the stepper adjusts the total for vote modifiers
 		return (
 			<Group key={nomination.id}>
 				<Spacer>
@@ -154,45 +189,17 @@ export const DaySidebar = (props: Props) => {
 						<Text type='h3'>
 							{DayLogic.describeNomination(props.game, nomination)}
 						</Text>
-						<Button
-							type='quiet'
-							icon={X}
-							iconOnly={true}
-							label='Remove nomination'
-							onClick={() => {
-								if (open) {
-									props.onActionChange(null);
-								}
-								props.onChange(DayLogic.removeNomination(props.game, nomination.id));
-							}}
-						/>
+						{remove}
 					</div>
-					{open ? <Callout type='information'>Tap the seat of everyone with a hand up; tap again to lower it. A dead player's hand uses their ghost vote.</Callout> : null}
+					<Callout type='information'>Tap the seat of everyone with a hand up; tap again to lower it. A dead player's hand uses their ghost vote.{voteModifiers.length > 0 ? ' Use - and + to adjust the total for vote modifiers.' : ''}</Callout>
 					<div {...stylex.props(styles.count)}>
-						<span {...stylex.props(styles.countValue)}>{nomination.votes}</span>
-						<Text type='dimmed'>of {needed} needed{modified ? ` (${nomination.voterIDs.length} hands, total adjusted)` : ''}</Text>
+						<Stepper label='Votes' value={nomination.votes} onChange={votes => props.onChange(DayLogic.setVotes(props.game, nomination.id, votes))} />
+						<Text type='dimmed'>{countText}</Text>
 					</div>
-					<Text type='dimmed'>{hands.length > 0 ? `Hands, in order round the circle: ${hands.map(p => DayLogic.getVoterLabel(p, nomination)).join(', ')}` : 'No hands yet'}</Text>
-					{
-						open ?
-							<div {...stylex.props(styles.override)}>
-								<Stepper label='Votes' value={nomination.votes} onChange={votes => props.onChange(DayLogic.setVotes(props.game, nomination.id, votes))} />
-								<Text type='dimmed'>Adjust the total for vote modifiers</Text>
-							</div>
-							: null
-					}
+					<Text type='dimmed'>{handsText}</Text>
 					<div {...stylex.props(styles.buttons)}>
-						{
-							open ?
-								<Button label='Close the vote' onClick={() => props.onActionChange(null)} />
-								:
-								<Button type='quiet' icon={LockOpen} label='Reopen the vote' onClick={() => props.onActionChange({ type: 'vote', nominationID: nomination.id })} />
-						}
-						{
-							nomination.isExile && (nomination.votes >= needed) && !exiledIDs.includes(nomination.nomineeID) ?
-								<Button type='primary' label={`Exile ${getName(nomination.nomineeID)}`} onClick={() => props.onChange(DayLogic.exile(props.game, nomination.nomineeID))} />
-								: null
-						}
+						<Button type='primary' label='Close the vote' onClick={() => props.onActionChange(null)} />
+						{exile}
 					</div>
 				</Spacer>
 			</Group>
@@ -220,10 +227,16 @@ export const DaySidebar = (props: Props) => {
 				props.action?.type === 'nominate' ?
 					getNominating()
 					:
-					<div {...stylex.props(styles.buttons)}>
-						<Button icon={Gavel} label='New nomination' onClick={() => props.onActionChange({ type: 'nominate', isExile: false, nominatorID: null, nomineeID: null })} />
-						{hasTravellers ? <Button icon={Megaphone} label='Call for exile' onClick={() => props.onActionChange({ type: 'nominate', isExile: true, nominatorID: null, nomineeID: null })} /> : null}
-					</div>
+					(
+						// Hidden while a vote is open, so the count and Close stay in view
+						openID ?
+							null
+							:
+							<div {...stylex.props(styles.buttons)}>
+								<Button icon={Gavel} label='New nomination' onClick={() => props.onActionChange({ type: 'nominate', isExile: false, nominatorID: null, nomineeID: null })} />
+								{hasTravellers ? <Button icon={Megaphone} label='Call for exile' onClick={() => props.onActionChange({ type: 'nominate', isExile: true, nominatorID: null, nomineeID: null })} /> : null}
+							</div>
+					)
 			}
 			{[ ...day.nominations ].reverse().map(getNomination)}
 		</div>

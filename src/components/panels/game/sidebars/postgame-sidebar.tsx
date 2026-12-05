@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { ChevronLeft, ChevronRight, Flag, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag, Repeat, RotateCcw } from 'lucide-react';
 import { NIGHT_COMMAND_EVENT, type NightCommand } from '../../../../hooks/use-shortcuts';
 import { font, palette, radius, space } from '../../../../tokens.stylex';
 import { useEffect, useEffectEvent } from 'react';
@@ -22,6 +22,7 @@ interface Props {
 	onHighlightPlayersChange: (playerIDs: string[]) => void;
 	onChange: (game: Game) => void;
 	onEndGame: () => void;
+	onPlayAgain: () => void;
 }
 
 const styles = stylex.create({
@@ -230,6 +231,7 @@ export const PostgameSidebar = (props: Props) => {
 			}
 			<div {...stylex.props(styles.footer)}>
 				<Button icon={RotateCcw} block={true} label={props.game.result ? `Back to ${PhaseLogic.getLabel(props.game.result.endedIn)}` : 'Back to the game'} onClick={() => props.onChange(DebriefLogic.resumeGame(props.game))} />
+				<Button icon={Repeat} block={true} label='Play again with these players' onClick={props.onPlayAgain} />
 				<ConfirmButton type='primary' block={true} label='End Game' confirmLabel='End the game' message='This closes the game and goes back to the home screen. It can be undone.' onConfirm={props.onEndGame} />
 			</div>
 		</div>
