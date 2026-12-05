@@ -198,7 +198,7 @@ export const HelpContent: HelpSection[] = [
 				summary: 'The Draft step in the phase panel goes through the seats in order, clockwise from the top of the grimoire. The seat drafting now is lit up on the circle.',
 				steps: [
 					'Before showing the offer, you can rig it with the pin button: characters you choose are always offered to that seat.',
-					'Once the player has picked, Accept it. Or use the buttons beside it: Redraft (the circular arrow) for a new offer, or Skip This Seat to set its character yourself by editing the player.',
+					'Once the player has picked, Accept it. Or use the buttons beside it: Redraft (the circular arrow) for a new offer, or Skip (the skip arrow) to set its character yourself by editing the player.',
 					'A character that changes the counts, like the Baron, asks what to do: apply the change, and the seats still to draft are re-dealt to match, changing as few as possible; or skip it.',
 					'Drunk: once a player has drafted a Townsfolk, you can make them the Drunk. They believe they are what they drafted, and their seat takes an Outsider slot.',
 					'Lunatic: mark a seat before it drafts. It\'s offered Demons, and believes it\'s the one it picks.',
@@ -225,7 +225,7 @@ export const HelpContent: HelpSection[] = [
 				summary: 'From the rim inwards: the player\'s name and character, then reminders. The role\'s colour runs along the outer edge.',
 				tips: [
 					'Each reminder shows the monogram of the character that placed it. With many players, reminders shrink to dots, and any extras are counted.',
-					'Bluffs sit at the top of the clock; Fabled and Loric sit at the bottom. Tap a token to open its sheet.',
+					'Bluffs sit in the top left corner; Fabled and Loric sit in the top right. Tap a token to open its sheet.',
 					'Dead players go grey, with a skull token showing whether they still have a ghost vote.'
 				],
 				screenshot: 'grimoire'
@@ -496,7 +496,7 @@ export const HelpContent: HelpSection[] = [
 					'Use Scripts and Characters in the header to switch between the two libraries.',
 					'The search box filters the list by script name, author or character: type a character to find every script with them in. Choosing a script for a new game has the same search.',
 					'Share sends the script as a file to AirDrop, Messages or Files. It works in other Clocktower tools too; its homebrew characters come back in full when it\'s imported into Grimwright.',
-					'Copy As Homebrew makes an editable copy.',
+					'Copy As Homebrew makes an editable copy. PDF shares the script sheet as a PDF, ready to print.',
 					'Play This Script sets up a new game with it, ready to choose the number of players.'
 				],
 				screenshot: 'browse'
@@ -509,7 +509,7 @@ export const HelpContent: HelpSection[] = [
 					'Fabled and Loric, on the Characters tab, are added to the game when the script is chosen. Script files list them with the other characters, and they\'re kept when you import or share one.',
 					'Custom rules are explained to the players at the start; choosing a script that has them adds the Bootlegger. Likewise, choosing a script with jinxes adds the Djinn.',
 					'Import reads a script file; you can also drop a file onto the page.',
-					'Delete asks first.'
+					'Edit opens one of your homebrew scripts again. Delete, in the editor, asks first.'
 				],
 				screenshot: 'editor'
 			}
@@ -528,7 +528,7 @@ export const HelpContent: HelpSection[] = [
 					'Use Scripts and Characters in the header to switch between the two libraries.',
 					'Search built-in and homebrew characters by name, role or ability.',
 					'Share sends the selected character as a JSON file. Copy As Homebrew makes an editable copy in your library.',
-					'Built-in characters are read-only; use Copy As Homebrew to edit one.'
+					'Built-in characters are read-only; use Copy As Homebrew to edit one. Edit opens one of your homebrew characters.'
 				],
 				screenshot: 'browse-characters'
 			},
@@ -544,7 +544,7 @@ export const HelpContent: HelpSection[] = [
 					'Alerts: moments the Storyteller should remember this character\'s ability, with an optional condition and message.',
 					'Setup: how it changes the bag, and where players must sit.',
 					'Jinxes: rules that change when it and another character are on the same script.',
-					'Tap a homebrew card to edit it; tap it again to close it.'
+					'In each tab, tap an item (a step, a reminder, an alert) to edit it; tap it again to close it.'
 				],
 				tips: [
 					'Homebrew characters in a script file are added to your library when you import it; check where they wake, as other tools number the night differently.',
