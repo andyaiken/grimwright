@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { type BagChoices, type NewGameData, SetupLogic, type SetupStart } from '../../logic/setup-logic';
-import { ChevronLeft, ChevronRight, Dices, type LucideIcon, Play, ScrollText, Shapes, ShoppingBag, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Dices, type LucideIcon, Play, RotateCcw, ScrollText, Shapes, ShoppingBag, Users } from 'lucide-react';
 import type { DraftSettings, DuplicateSetting, JinxSetting, LinkSetting, MulliganSchedule } from '../../models/draft';
 import { NightRail, type RailItem } from '../panels/game/sidebars/night-sidebar/night-rail';
 import { font, palette, radius, space } from '../../tokens.stylex';
@@ -518,7 +518,7 @@ export const SetupPage = (props: Props) => {
 							</div>
 						))
 					}
-					<Button type='quiet' label='Use The Usual Counts' disabled={!changed} onClick={() => setRoleCountChanges({})} />
+					<Button type='quiet' icon={RotateCcw} label='Use The Usual Counts' disabled={!changed} onClick={() => setRoleCountChanges({})} />
 				</div>
 			</Expander>
 		);

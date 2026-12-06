@@ -118,7 +118,7 @@ export const DraftPanel = (props: Props) => {
 	const getPrompt = (prompt: DraftPrompt) => {
 		const a = prompt.adjustment;
 		const options = DraftLogic.getPromptOptions(prompt);
-		const skip = <Button type='quiet' label='Skip' onClick={() => props.onChange(DraftLogic.skipPrompt(game, prompt.id))} />;
+		const skip = <Button type='quiet' icon={SkipForward} label='Skip' onClick={() => props.onChange(DraftLogic.skipPrompt(game, prompt.id))} />;
 		let actions;
 		if (a.type === BagAdjustmentType.AddCharacter) {
 			const chosen = linkTargets[ prompt.id ] ?? [];

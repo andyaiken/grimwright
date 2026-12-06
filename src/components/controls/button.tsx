@@ -30,16 +30,18 @@ export const buttonStyles = stylex.create({
 		borderWidth: '1px',
 		borderStyle: 'solid',
 		borderRadius: radius.medium,
+		// A tinted face and an accent label, so a button never looks like a text field or a card (white with a grey edge)
 		borderColor: {
-			'default': palette.controlBorder,
+			'default': 'transparent',
 			':hover': { 'default': null, '@media (hover: hover)': palette.controlBorderHighlight }
 		},
 		backgroundColor: {
-			'default': palette.controlFace,
-			':hover': { 'default': null, '@media (hover: hover)': palette.controlFaceHighlight },
-			':active': palette.controlFaceHighlight
+			'default': `color-mix(in srgb, ${palette.controlFacePrimary} 18%, ${palette.controlFace})`,
+			':hover': { 'default': null, '@media (hover: hover)': `color-mix(in srgb, ${palette.controlFacePrimary} 28%, ${palette.controlFace})` },
+			':active': `color-mix(in srgb, ${palette.controlFacePrimary} 28%, ${palette.controlFace})`
 		},
-		color: palette.text,
+		color: palette.textHighlight,
+		fontWeight: '500',
 		padding: `${space.xxs} ${space.lg}`,
 		display: 'flex',
 		alignItems: 'center',
@@ -121,9 +123,10 @@ export const buttonStyles = stylex.create({
 	disabled: {
 		cursor: 'default',
 		opacity: '0.5',
-		borderColor: palette.controlBorder,
-		backgroundColor: palette.controlFace,
-		color: palette.text,
+		// Grey rather than tinted, so it keeps a button's shape but loses the accent that says it can be tapped
+		borderColor: 'transparent',
+		backgroundColor: `color-mix(in srgb, ${palette.textDimmed} 18%, ${palette.controlFace})`,
+		color: palette.textDimmed,
 		fontWeight: 'normal',
 		transform: 'none'
 	},

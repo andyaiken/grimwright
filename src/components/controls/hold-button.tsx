@@ -22,8 +22,8 @@ const styles = stylex.create({
 		appearance: 'none',
 		margin: 0,
 		padding: 0,
-		width: '96px',
-		height: '96px',
+		width: '150px',
+		height: '150px',
 		display: 'grid',
 		placeItems: 'center',
 		borderWidth: 0,
@@ -122,7 +122,9 @@ export const HoldButton = (props: Props) => {
 					r={ringRadius}
 					strokeWidth={ringWidth}
 					pathLength={100}
-					strokeDasharray={100}
+					// The gap is longer than the ring, so an empty gauge shows nothing even when the browser measures the
+					// ring a hair over 100 (which, on a bigger button, let the next dash peek through at the top)
+					strokeDasharray='100 200'
 					{...stylex.props(styles.progress)}
 					// Draining back is quick, so letting go early is clearly a cancel
 					style={{ strokeDashoffset: holding ? 0 : 100, transition: holding ? `stroke-dashoffset ${duration}ms linear` : 'stroke-dashoffset 150ms ease-out' }}
