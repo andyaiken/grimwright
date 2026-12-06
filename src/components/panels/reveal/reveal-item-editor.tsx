@@ -1,6 +1,7 @@
 import type { RevealContent, RevealItem } from '../../../models/reveal';
 import { AlignmentType } from '../../../enums/alignment-type';
 import { Chips } from '../../controls/chips';
+import { ChipsButton } from '../../controls/chips-button';
 import { Expander } from '../../controls/expander';
 import type { Game } from '../../../models/game';
 import { GameLogic } from '../../../logic/game-logic';
@@ -27,19 +28,13 @@ export const RevealItemEditor = (props: Props) => {
 	const characterOptions = characters.map(c => ({ id: c.id, label: c.name, role: c.role }));
 	const playerOptions = props.game.players.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null }));
 
-	// A long list of characters (eg every character in the game) sits in an expander, which says what's selected while it's closed;
+	// A long list of characters (eg every character in the game) sits behind a button, which says what's selected and opens the list in an overlay;
 	// a short one (eg just the Demons) is shown as it is
 	const getCharacterChips = (options: typeof characterOptions, selectedIDs: string[], onToggle: (id: string) => void) => {
-		const chips = <Chips options={options} selectedIDs={selectedIDs} onToggle={onToggle} />;
 		if (options.length <= 12) {
-			return chips;
+			return <Chips options={options} selectedIDs={selectedIDs} onToggle={onToggle} />;
 		}
-		const selected = options.filter(o => selectedIDs.includes(o.id)).map(o => o.label);
-		return (
-			<Expander label={selected.length > 0 ? selected.join(', ') : 'Choose a character'}>
-				{chips}
-			</Expander>
-		);
+		return <ChipsButton title={props.item.text.trim() || 'Characters'} placeholder='Choose a character' options={options} selectedIDs={selectedIDs} onToggle={onToggle} />;
 	};
 
 	// Players always sit in an expander, which says who's selected while it's closed;
