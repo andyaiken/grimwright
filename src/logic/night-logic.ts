@@ -379,7 +379,8 @@ export class NightLogic {
 		});
 	};
 
-	// Fills Prompt, Character and Player steps from the setup reminders the waking character placed (eg the Washerwoman's Townsfolk and Wrong)
+	// Fills Prompt, Character and Player steps from the setup reminders the waking character placed (eg the Washerwoman's Townsfolk and Wrong),
+	// or from the character whose reminder woke them (eg the Demon learning the King)
 	static fillFromReminders = (game: Game, wake: Wake, step: ShowPlayer, item: RevealItem): RevealItem => {
 		// Someone who only believes they are this character placed no reminders, so there's nothing to go on
 		if (!wake.playerID || wake.believedCharacterID) {
@@ -400,6 +401,12 @@ export class NightLogic {
 			return secret ? { ...item, text: `${item.text.replace(/(…|\.\.\.|:)\s*$/, '').trimEnd()} “${secret}”` } : item;
 		}
 
+		// The character a reminder belongs to, for someone that reminder wakes (eg the King, for the Demon)
+		const owner = wake.reminderOwnerID ? GameLogic.findPlayer(game, wake.reminderOwnerID) : null;
+		if ((step.type === ShowPlayerType.Character) && step.data?.fromOwner && (item.content.type === 'characters')) {
+			return owner?.character ? { ...item, content: { ...item.content, characterIDs: [ owner.character.id ] } } : item;
+		}
+
 		if ((step.type === ShowPlayerType.Character) && step.data?.fromReminder && (item.content.type === 'characters')) {
 			const modifier = getModifier(step.data.fromReminder);
 			const holder = game.players.find(p => modifier?.data.playerIDs.includes(p.id));
@@ -411,10 +418,10 @@ export class NightLogic {
 			return item;
 		}
 
-		if ((step.type === ShowPlayerType.Player) && (step.data?.fromReminders.length ?? 0) > 0 && (item.content.type === 'players')) {
+		if ((step.type === ShowPlayerType.Player) && (((step.data?.fromReminders.length ?? 0) > 0) || step.data?.fromOwner) && (item.content.type === 'players')) {
 			const modifierIDs = step.data.fromReminders;
 			// Seat order, so the correct player isn't always the first one shown
-			const holders = game.players.filter(p => modifierIDs.some(id => holds(p, id)));
+			const holders = game.players.filter(p => (step.data.fromOwner && (p.id === owner?.id)) || modifierIDs.some(id => holds(p, id)));
 			const shown = holders.slice(0, step.data.count);
 			return shown.length > 0 ? { ...item, content: { ...item.content, playerIDs: shown.map(p => p.id) } } : item;
 		}
@@ -606,8 +613,9 @@ export class NightLogic {
 		if (!record) {
 			throw new Error('Cannot complete a question before it is shown or ignored');
 		}
-		// An ignored question (eg the Ravenkeeper didn't die) can be completed without an answer
-		if (!NightLogic.isAnswerValid(item) && !(record.ignored && !NightLogic.hasAnswer(item))) {
+		// A question can be completed without an answer (eg the Ravenkeeper didn't die, or the player chose no-one),
+		// but not with a partial one
+		if (!NightLogic.isAnswerValid(item) && NightLogic.hasAnswer(item)) {
 			throw new Error('Cannot complete a question without a valid answer');
 		}
 		const completed = NightLogic.setAnswerComplete(game, wake, index, true);

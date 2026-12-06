@@ -168,12 +168,23 @@ const styles = stylex.create({
 		gap: space.sm,
 		padding: `0 ${space.md} ${space.sm} calc(40px + ${space.md} + ${space.md})`
 	},
+	countChanges: {
+		display: 'flex',
+		flexDirection: 'column',
+		alignItems: 'flex-start',
+		gap: space.sm
+	},
 	countRow: {
 		display: 'flex',
 		alignItems: 'center',
 		justifyContent: 'space-between',
 		gap: space.md,
 		padding: `0 ${space.md}`
+	},
+	// Inside the expander, which has its own padding
+	countRowFull: {
+		alignSelf: 'stretch',
+		padding: 0
 	},
 	groupHeading: {
 		display: 'flex',
@@ -218,9 +229,8 @@ export const SetupPage = (props: Props) => {
 	// A small game can use a full script too, but only if the Storyteller asks; not saved between setups
 	const [ showFullScripts, setShowFullScripts ] = useState(false);
 	const allowFullScripts = showFullScripts && SetupLogic.canOfferFullScripts(players);
-	// Changing the usual character type counts has to be turned on first, so it's always deliberate; a re-rack keeps any changes
+	// Changes to the usual character type counts; a re-rack keeps them
 	const [ roleCountChanges, setRoleCountChanges ] = useState<RoleCountChanges>(setupInfo?.roleCountChanges ?? {});
-	const [ adjustCounts, setAdjustCounts ] = useState(SetupLogic.hasRoleCountChanges(setupInfo?.roleCountChanges));
 	// Sushi Buffet: null means the defaults for the pool; a re-rack keeps the settings
 	const [ draftSettings, setDraftSettings ] = useState<DraftSettings | null>(setupInfo?.draftSettings ?? null);
 
@@ -248,14 +258,6 @@ export const SetupPage = (props: Props) => {
 			setBagIDs([]);
 			setBagChoices([]);
 			setBluffIDs([]);
-		}
-	};
-
-	// Turning it off goes back to the usual counts
-	const onAdjustCounts = (value: boolean) => {
-		setAdjustCounts(value);
-		if (!value) {
-			setRoleCountChanges({});
 		}
 	};
 
@@ -298,7 +300,6 @@ export const SetupPage = (props: Props) => {
 		setBagChoices([]);
 		setBluffIDs([]);
 		setRoleCountChanges({});
-		setAdjustCounts(false);
 		if (GameLogic.isBuffet(value) && (script === null)) {
 			setScript(ScriptLogic.getAllCharactersScript());
 		}
@@ -501,6 +502,27 @@ export const SetupPage = (props: Props) => {
 			/>
 		</Expander>
 	);
+
+	// Few games change how many of each type the bag needs, so it's tucked away; a re-rack that carries changes over starts open
+	const getCountChanges = () => {
+		const changed = SetupLogic.hasRoleCountChanges(roleCountChanges);
+		return (
+			<Expander label='Adjust the counts' secondary={changed ? 'Changed' : undefined} startOpen={changed}>
+				<div {...stylex.props(styles.countChanges)}>
+					<Text type='dimmed'>Change how many of each character type the bag needs.</Text>
+					{
+						adjustableRoles.map(r => (
+							<div key={r} {...stylex.props(styles.countRow, styles.countRowFull)}>
+								<Text type='label'>{CharacterLogic.getPlural(r)}</Text>
+								<Stepper label={CharacterLogic.getPlural(r)} value={counts.counts[ r ]} min={0} max={counts.counts[ r ] + counts.counts[ RoleType.Townsfolk ]} onChange={value => onChangeCount(r, value)} />
+							</div>
+						))
+					}
+					<Button type='quiet' label='Use The Usual Counts' disabled={!changed} onClick={() => setRoleCountChanges({})} />
+				</div>
+			</Expander>
+		);
+	};
 
 	// Whale Buffet: the bluffs are chosen before anyone picks, so one may need swapping once the picks are in
 	const getBuffetBluffs = () => {
@@ -769,17 +791,6 @@ export const SetupPage = (props: Props) => {
 							...SetupLogic.getSelectedCharacters(CharacterLogic.getFabledAndLoric(), otherIDs)
 						]}
 					/>
-					<Toggle label='Adjust the counts' description='Change how many of each character type the bag needs' checked={adjustCounts} onChange={onAdjustCounts} />
-					{
-						adjustCounts ?
-							adjustableRoles.map(r => (
-								<div key={r} {...stylex.props(styles.countRow)}>
-									<Text type='label'>{CharacterLogic.getPlural(r)}</Text>
-									<Stepper label={CharacterLogic.getPlural(r)} value={counts.counts[ r ]} min={0} max={counts.counts[ r ] + counts.counts[ RoleType.Townsfolk ]} onChange={value => onChangeCount(r, value)} />
-								</div>
-							))
-							: null
-					}
 					{
 						bagRoles.map(r => {
 							const count = counts.counts[ r ];
@@ -861,6 +872,7 @@ export const SetupPage = (props: Props) => {
 					}
 					<Divider />
 					{getOthers()}
+					{getCountChanges()}
 				</div>
 			</div>
 		);

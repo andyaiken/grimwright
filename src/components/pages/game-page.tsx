@@ -17,6 +17,7 @@ import type { GameSidebarPanel } from '../panels/game/top-bar';
 import { GrimoirePanel } from '../panels/game/grimoire/grimoire-panel';
 import type { GrimoireView } from '../../logic/grimoire-view-logic';
 import { HistoryLogic } from '../../logic/history-logic';
+import { HoldButton } from '../controls/hold-button';
 import { LogSidebar } from '../panels/game/sidebars/log-sidebar';
 import { LookBackSidebar } from '../panels/game/sidebars/look-back-sidebar';
 import type { NightDrafts } from '../panels/game/sidebars/night-sidebar/night-sidebar';
@@ -396,16 +397,18 @@ export const GamePage = (props: Props) => {
 		}
 	};
 
+	const onTogglePrivacy = () => {
+		setPrivacy(current => !current);
+		setSelectedPlayerID(null);
+		setSidebarPanel(null);
+	};
+
 	return (
 		<div {...stylex.props(styles.gamePage)}>
 			<TopBar
 				game={game}
 				privacy={privacy}
-				onTogglePrivacy={() => {
-					setPrivacy(current => !current);
-					setSelectedPlayerID(null);
-					setSidebarPanel(null);
-				}}
+				onTogglePrivacy={onTogglePrivacy}
 				onHome={props.onCancel}
 				onEndGame={props.onEndGame}
 				onFinishGame={() => {
@@ -471,8 +474,9 @@ export const GamePage = (props: Props) => {
 				</div>
 				<div {...stylex.props(styles.side)}>
 					<div {...stylex.props(styles.curtain, privacy && styles.curtainDown)} inert={!privacy} aria-hidden={!privacy}>
-						<EyeOff size={40} aria-hidden='true' />
+						<HoldButton icon={EyeOff} label='Hold To Show' onHold={onTogglePrivacy} />
 						<Text type='h3'>The grimoire is hidden</Text>
+						<Text type='dimmed'>Press and hold to show it</Text>
 					</div>
 					<div {...stylex.props(styles.sideContent)} inert={privacy} aria-hidden={privacy}>
 						{/* Looking back lies over the phase panel, which keeps its place underneath */}

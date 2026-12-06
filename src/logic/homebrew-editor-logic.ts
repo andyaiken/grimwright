@@ -111,6 +111,11 @@ export class HomebrewEditorLogic {
 		return reminder ? `“${reminder.label || 'Untitled'}”` : 'a reminder';
 	};
 
+	// The character a reminder belongs to, as a reminder's wake step can be filled in from it, eg 'The King'
+	static ownerLabel = (character: Character) => {
+		return character.name.trim() ? `The ${character.name.trim()}` : 'This character';
+	};
+
 	// What a step does, in a line, eg 'They choose 1 player, who gets “Poisoned”'
 	static describeStep = (step: ShowPlayer, character: Character): string => {
 		const answer = (rule: AnswerRule | null | undefined) => rule ? `: ${HomebrewEditorLogic.getAnswerLabel(rule)}` : '';
@@ -122,11 +127,17 @@ export class HomebrewEditorLogic {
 			case ShowPlayerType.YouAre:
 				return step.data.includeAlignment ? 'Shows their character and alignment' : 'Shows their character';
 			case ShowPlayerType.Character: {
-				const from = step.data.fromReminder ? `, from ${HomebrewEditorLogic.reminderLabel(character, step.data.fromReminder)}` : '';
+				let from = '';
+				if (step.data.fromOwner) {
+					from = `, ${HomebrewEditorLogic.ownerLabel(character).replace(/^T/, 't')}`;
+				} else if (step.data.fromReminder) {
+					from = `, from ${HomebrewEditorLogic.reminderLabel(character, step.data.fromReminder)}`;
+				}
 				return `Shows a character${from}${answer(step.data.answer)}`;
 			}
 			case ShowPlayerType.Player: {
-				const from = step.data.fromReminders.length > 0 ? `, from ${step.data.fromReminders.map(id => HomebrewEditorLogic.reminderLabel(character, id)).join(' and ')}` : '';
+				const sources = [ ...(step.data.fromOwner ? [ HomebrewEditorLogic.ownerLabel(character).replace(/^T/, 't') ] : []), ...step.data.fromReminders.map(id => HomebrewEditorLogic.reminderLabel(character, id)) ];
+				const from = sources.length > 0 ? `, from ${sources.join(' and ')}` : '';
 				return `Shows ${step.data.count === 1 ? 'a player' : `${step.data.count} players`}${from}`;
 			}
 			case ShowPlayerType.Role:

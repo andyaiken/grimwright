@@ -264,18 +264,18 @@ const main = async () => {
 		await chooseRevealType('Demon Is');
 		assert.equal(await groupBuilder.getByRole('heading', { name: 'Show to group · Demon Is' }).count(), 1);
 		assert.equal(await groupBuilder.getByPlaceholder('Text shown to the player').inputValue(), 'Your Demon is');
-		assert.equal(await groupBuilder.getByRole('button', { name: /Esme/ }).getAttribute('aria-pressed'), 'true');
+		assert.equal(await groupBuilder.locator('button[aria-pressed]', { hasText: 'Esme' }).getAttribute('aria-pressed'), 'true');
 		await groupBuilder.getByPlaceholder('Text shown to the player').fill('A custom Demon');
 		await revealTypes.getByRole('radio', { name: 'Number', exact: true }).click();
 		await chooseRevealType('Demon Is');
 		assert.equal(await groupBuilder.getByPlaceholder('Text shown to the player').inputValue(), 'A custom Demon');
 		await chooseRevealType('Minions Are');
 		assert.equal(await groupBuilder.getByPlaceholder('Text shown to the player').inputValue(), 'Your Minions are');
-		assert.equal(await groupBuilder.getByRole('button', { name: /Basil/ }).getAttribute('aria-pressed'), 'true');
+		assert.equal(await groupBuilder.locator('button[aria-pressed]', { hasText: 'Basil' }).getAttribute('aria-pressed'), 'true');
 		await chooseRevealType('Bluffs Are');
 		assert.equal(await groupBuilder.getByPlaceholder('Text shown to the player').inputValue(), 'These characters are not in play');
 		for (const bluff of [ 'Chef', 'Virgin', 'Saint' ]) {
-			assert.equal(await groupBuilder.getByRole('button', { name: bluff, exact: true }).getAttribute('aria-pressed'), 'true');
+			assert.equal(await groupBuilder.locator('button[aria-pressed]').getByText(bluff, { exact: true }).locator('xpath=ancestor-or-self::button[1]').getAttribute('aria-pressed'), 'true');
 		}
 		await page.setViewportSize({ width: 1180, height: 320 });
 		await revealTypes.getByRole('radio', { name: 'Character', exact: true }).click();
@@ -440,7 +440,7 @@ const main = async () => {
 		const playerTypes = playerBuilder.getByRole('radiogroup', { name: 'Choose what to show' });
 		assert.equal(await playerTypes.getByRole('radio', { name: 'You Are' }).getAttribute('aria-checked'), 'true');
 		assert.equal(await playerBuilder.getByRole('heading', { name: 'Show to Dev · You Are' }).count(), 1);
-		assert.equal(await playerBuilder.getByRole('button', { name: 'Washerwoman', exact: true }).getAttribute('aria-pressed'), 'true');
+		assert.equal(await playerBuilder.locator('button[aria-pressed]').getByText('Washerwoman', { exact: true }).locator('xpath=ancestor-or-self::button[1]').getAttribute('aria-pressed'), 'true');
 		await playerTypes.getByRole('radio', { name: 'Player', exact: true }).click();
 		await run(async () => {
 			const esme = [ ...document.querySelectorAll('button[aria-pressed]') ].find(b => b.innerText.split('\n').some(line => line.trim() === 'Esme'));

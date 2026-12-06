@@ -104,7 +104,7 @@ export const Outsiders: Character[] = [
 			}),
 			Factory.createPlayerModifier({
 				id: 'damsel_minion',
-				label: 'Knows the Damsel',
+				label: 'Knows',
 				type: 'assigned',
 				setup: 'yes',
 				text: 'A Minion: knows that a Damsel is in play.',
@@ -117,6 +117,7 @@ export const Outsiders: Character[] = [
 						show: [
 							Factory.createShowPlayerCharacter({
 								id: 'damsel_minion_woken_character',
+								fromOwner: true,
 								text: 'This character is in play',
 								note: 'The Damsel'
 							})

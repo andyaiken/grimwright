@@ -88,11 +88,11 @@ export const HelpContent: HelpSection[] = [
 				steps: [
 					'Switch to "Add to bluffs" to choose the Demon\'s three bluffs (good characters only). Teensyville games (5 or 6 players) have no bluffs.',
 					'"Fill The Rest Randomly" completes the bag and the bluffs without putting chosen out-of-play characters in the bag.',
-					'To use different numbers of each character type (eg for a script whose custom rules call for one Outsider), turn on "Adjust the counts". Changes go on top of characters like the Baron, and a re-rack keeps them.',
+					'To use different numbers of each character type (eg for a script whose custom rules call for one Outsider), open "Adjust the counts", below Fabled and Loric. Changes go on top of characters like the Baron, and a re-rack keeps them.',
 					'Characters that change the bag, like the Baron, change the rows of dots and say why.',
 					'Open Fabled and Loric at the bottom right to add any to the game. Any the script lists are already chosen.',
 					'Open Choose character beneath the Drunk, Lunatic, Marionette, Alchemist or Boffin to make their choice. If the bag changes, you may need to choose again.',
-					'Open Choose secret word beneath the Mezepheles (or Choose secret phrase beneath the Yaggababble) to choose it now. It\'s optional: leave it blank to choose it later in Add Reminders, or on the night. When it\'s chosen, the first night shows it to the player, and it shows on their reminder.',
+					'Open Choose secret word beneath the Mezepheles (or Choose secret phrase beneath the Yaggababble, or Choose secret ability beneath the Amnesiac) to choose it now. It\'s optional: leave it blank to choose it later in Add Reminders, or on the night. When it\'s chosen, it shows on their reminder, and the first night shows the Mezepheles their word and the Yaggababble their phrase. The Amnesiac isn\'t told their ability.',
 					'Start is ready once the bag is full and these choices are made.'
 				],
 				screenshot: 'setup-bag'
@@ -300,7 +300,7 @@ export const HelpContent: HelpSection[] = [
 				summary: 'Hide lowers an opaque curtain: characters, reminders and the panel are covered, and only names show.',
 				steps: [
 					'Tap Hide in the top bar, or press P.',
-					'To lift the curtain, press and hold "Hold To Show", so it can\'t be lifted by accident.'
+					'To lift the curtain, press and hold the round button on it until its ring fills, so it can\'t be lifted by accident. The top bar is empty while the curtain is down.'
 				],
 				tips: [ 'The curtain comes down by itself whenever the app goes into the background, so opening the iPad at the table never shows the grimoire.' ],
 				screenshot: 'privacy'
@@ -328,7 +328,7 @@ export const HelpContent: HelpSection[] = [
 				summary: 'The rail across the top shows each wake as a monogram, with a tick when it\'s done. The players being woken are outlined on the circle and everyone else dims.',
 				steps: [
 					'Once a wake is done, the panel moves on to the next one that isn\'t, after it in the night order.',
-					'Back and Next step through the wakes; so do the arrow keys, or a sideways swipe across the step.',
+					'The Back and Next arrows beside the night\'s title step through the wakes; so do the arrow keys, or a sideways swipe across the step.',
 					'Tap a wake on the rail to jump to it. Once it\'s done, the night moves on from there.',
 					'End Night is always at the bottom of the panel.'
 				],
@@ -340,8 +340,8 @@ export const HelpContent: HelpSection[] = [
 				summary: 'Each step says what to show the player. Show opens it full screen for them; Ignore skips it. Space shows the current step. Steps shown together, like Demon info\'s Minions and bluffs, share one card.',
 				steps: [
 					'When a player chooses players, tap their choice on the circle straight away, without Show if you don\'t need it (or use the list in the panel).',
-					'Once they\'ve chosen as many as they can, the top of the panel says who they chose, with Done. Nothing is marked done until you tap it.',
-					'Choices that place a reminder, like the Poisoner\'s, then offer it in the same place: "Place Poisoned On Ada", or Skip. To place it on someone else, use Change who in the step.',
+					'The step\'s answer shows who they chose. Nothing is marked done until you tap Done Recording Answer.',
+					'Choices that place a reminder, like the Poisoner\'s, then offer it at the top of the panel: "Place Poisoned On Ada", or Skip. To place it on someone else, use Change who in the step.',
 					'Kills and character changes are applied from the step itself, beside any warnings.'
 				],
 				tips: [ 'Applying an outcome is a separate game change; undoing its wake does not undo the outcome.' ],

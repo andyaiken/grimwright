@@ -1,38 +1,35 @@
 import * as stylex from '@stylexjs/stylex';
-import { font, palette, radius, size, space } from '../../tokens.stylex';
 import { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { palette } from '../../tokens.stylex';
 
 interface Props {
+	// For screen readers and the tooltip; the button itself shows only its icon
 	label: string;
-	icon?: LucideIcon;
+	icon: LucideIcon;
 	// How long it must be held, in milliseconds
 	duration?: number;
-	block?: boolean;
 	onHold: () => void;
 }
+
+// The gauge's ring, in the SVG's own units
+const ringWidth = 6;
+const ringRadius = 50 - (ringWidth / 2);
 
 const styles = stylex.create({
 	button: {
 		position: 'relative',
-		overflow: 'hidden',
 		appearance: 'none',
 		margin: 0,
-		minHeight: size.control,
-		padding: `${space.xxs} ${space.lg}`,
-		display: 'inline-flex',
-		alignItems: 'center',
-		justifyContent: 'center',
-		gap: space.sm,
-		borderWidth: '1px',
-		borderStyle: 'solid',
-		borderColor: palette.controlFacePrimary,
-		borderRadius: radius.medium,
+		padding: 0,
+		width: '96px',
+		height: '96px',
+		display: 'grid',
+		placeItems: 'center',
+		borderWidth: 0,
+		borderRadius: '50%',
 		backgroundColor: palette.controlFace,
 		color: palette.textHighlight,
-		fontFamily: 'inherit',
-		fontSize: font.base,
-		fontWeight: '600',
 		cursor: 'pointer',
 		touchAction: 'none',
 		userSelect: 'none',
@@ -42,28 +39,32 @@ const styles = stylex.create({
 			'default': 'none',
 			':focus-visible': `2px solid ${palette.controlBorderHighlight}`
 		},
-		outlineOffset: '2px'
+		outlineOffset: '4px'
 	},
-	block: {
-		flex: '1 1 0'
-	},
-	// Fills from the left while the button is held
-	progress: {
+	// Fills clockwise from the top while the button is held
+	gauge: {
 		position: 'absolute',
 		inset: 0,
-		backgroundColor: palette.controlFaceHighlight,
-		transformOrigin: 'left center',
-		transform: 'scaleX(0)'
+		width: '100%',
+		height: '100%',
+		transform: 'rotate(-90deg)',
+		pointerEvents: 'none'
 	},
-	content: {
-		position: 'relative',
-		display: 'inline-flex',
-		alignItems: 'center',
-		gap: space.sm
+	track: {
+		fill: 'none',
+		stroke: palette.controlBorder
+	},
+	progress: {
+		fill: 'none',
+		// Square ends, so an empty gauge shows nothing at all
+		stroke: palette.controlFacePrimary
+	},
+	icon: {
+		position: 'relative'
 	}
 });
 
-// A button that only acts once it has been held down, so it can't be set off by accident
+// A round button that only acts once it has been held down, so it can't be set off by accident; its ring fills like a gauge as it's held
 export const HoldButton = (props: Props) => {
 	const duration = props.duration ?? 1000;
 	const [ holding, setHolding ] = useState(false);
@@ -93,7 +94,9 @@ export const HoldButton = (props: Props) => {
 	return (
 		<button
 			type='button'
-			{...stylex.props(styles.button, props.block && styles.block)}
+			aria-label={props.label}
+			title={props.label}
+			{...stylex.props(styles.button)}
 			onPointerDown={e => {
 				e.stopPropagation();
 				start();
@@ -111,15 +114,21 @@ export const HoldButton = (props: Props) => {
 			onClick={e => e.stopPropagation()}
 			onContextMenu={e => e.preventDefault()}
 		>
-			<span
-				aria-hidden='true'
-				{...stylex.props(styles.progress)}
-				style={{ transform: holding ? 'scaleX(1)' : 'scaleX(0)', transition: holding ? `transform ${duration}ms linear` : 'transform 150ms ease-out' }}
-			/>
-			<span {...stylex.props(styles.content)}>
-				{Icon ? <Icon size={20} aria-hidden='true' /> : null}
-				{props.label}
-			</span>
+			<svg aria-hidden='true' viewBox='0 0 100 100' {...stylex.props(styles.gauge)}>
+				<circle cx={50} cy={50} r={ringRadius} strokeWidth={ringWidth} {...stylex.props(styles.track)} />
+				<circle
+					cx={50}
+					cy={50}
+					r={ringRadius}
+					strokeWidth={ringWidth}
+					pathLength={100}
+					strokeDasharray={100}
+					{...stylex.props(styles.progress)}
+					// Draining back is quick, so letting go early is clearly a cancel
+					style={{ strokeDashoffset: holding ? 0 : 100, transition: holding ? `stroke-dashoffset ${duration}ms linear` : 'stroke-dashoffset 150ms ease-out' }}
+				/>
+			</svg>
+			<Icon size={36} aria-hidden='true' {...stylex.props(styles.icon)} />
 		</button>
 	);
 };

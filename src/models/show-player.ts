@@ -31,6 +31,8 @@ export interface ShowPlayerCharacter extends _ShowPlayer {
 	data: {
 		// Pre-fills the character from whoever holds this reminder of the waking character; null if there's nothing to go on
 		fromReminder: string | null;
+		// For a step a reminder wakes someone for: pre-fills the character the reminder belongs to (eg the Demon learning the King)
+		fromOwner?: boolean;
 		// How to work out the true answer from the grimoire, if it can be
 		answer?: AnswerRule | null;
 	}
@@ -42,6 +44,8 @@ export interface ShowPlayerPlayer extends _ShowPlayer {
 		// Pre-fills the players from whoever holds these reminders of the waking character, in seat order
 		// so the correct player isn't always shown first
 		fromReminders: string[];
+		// For a step a reminder wakes someone for: pre-fills the player whose character the reminder belongs to (eg the Demon learning the King)
+		fromOwner?: boolean;
 		// How many players this step shows, eg the Washerwoman's two
 		count: number;
 	}

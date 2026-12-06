@@ -36,8 +36,19 @@ export const RevealItemEditor = (props: Props) => {
 		}
 		const selected = options.filter(o => selectedIDs.includes(o.id)).map(o => o.label);
 		return (
-			<Expander label={selected.length > 0 ? selected.join(', ') : 'Choose a character'} secondary={`${options.length} characters`}>
+			<Expander label={selected.length > 0 ? selected.join(', ') : 'Choose a character'}>
 				{chips}
+			</Expander>
+		);
+	};
+
+	// Players always sit in an expander, which says who's selected while it's closed;
+	// a choice nobody has been picked for yet starts open, as it's waiting to be recorded
+	const getPlayerChips = (options: typeof playerOptions, selectedIDs: string[], onToggle: (id: string) => void, choice = false) => {
+		const selected = options.filter(o => selectedIDs.includes(o.id)).map(o => o.label);
+		return (
+			<Expander label={selected.length > 0 ? selected.join(', ') : 'Choose players'} startOpen={choice && (selectedIDs.length === 0)}>
+				<Chips options={options} selectedIDs={selectedIDs} onToggle={onToggle} />
 			</Expander>
 		);
 	};
@@ -70,13 +81,7 @@ export const RevealItemEditor = (props: Props) => {
 			case 'characters':
 				return getCharacterChips(characterOptions, content.characterIDs, id => setContent({ ...content, characterIDs: Utility.toggle(content.characterIDs, id) }));
 			case 'players':
-				return (
-					<Chips
-						options={playerOptions}
-						selectedIDs={content.playerIDs}
-						onToggle={id => setContent({ ...content, playerIDs: Utility.toggle(content.playerIDs, id) })}
-					/>
-				);
+				return getPlayerChips(playerOptions, content.playerIDs, id => setContent({ ...content, playerIDs: Utility.toggle(content.playerIDs, id) }));
 			case 'role':
 				return (
 					<Segmented
@@ -103,11 +108,7 @@ export const RevealItemEditor = (props: Props) => {
 				return (
 					<>
 						<Text type='h3'>{RevealLogic.getChoiceLabel(content.playerIDs.length, content.min, content.max)}</Text>
-						<Chips
-							options={options}
-							selectedIDs={content.playerIDs}
-							onToggle={id => setContent({ ...content, playerIDs: Utility.toggle(content.playerIDs, id) })}
-						/>
+						{getPlayerChips(options, content.playerIDs, id => setContent({ ...content, playerIDs: Utility.toggle(content.playerIDs, id) }), true)}
 					</>
 				);
 			}

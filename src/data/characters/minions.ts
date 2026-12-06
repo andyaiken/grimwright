@@ -499,7 +499,7 @@ export const Minions: Character[] = [
 			}),
 			Factory.createPlayerModifier({
 				id: 'marionette_demon',
-				label: 'Knows the Marionette',
+				label: 'Knows',
 				type: 'assigned',
 				setup: 'yes',
 				text: 'The Demon: knows who the Marionette is.',
@@ -511,6 +511,7 @@ export const Minions: Character[] = [
 						show: [
 							Factory.createShowPlayerPlayer({
 								id: 'marionette_demon_woken_player',
+								fromOwner: true,
 								text: 'Your Marionette is',
 								note: 'The Marionette'
 							})
@@ -893,6 +894,7 @@ export const Minions: Character[] = [
 				id: 'widow_knows',
 				label: 'Knows',
 				type: 'assigned',
+				setup: 'yes',
 				text: 'The good player who knows a Widow is in play.',
 				restrictions: [ AlignmentType.Good ],
 				effects: [
@@ -902,6 +904,7 @@ export const Minions: Character[] = [
 						show: [
 							Factory.createShowPlayerCharacter({
 								id: 'widow_knows_woken_character',
+								fromOwner: true,
 								text: 'This character is in play',
 								note: 'The Widow'
 							})

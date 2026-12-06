@@ -351,7 +351,7 @@ export class Factory {
 		};
 	};
 
-	static createShowPlayerCharacter = (data: { id: string, text?: string, note?: string, fromReminder?: string, answer?: AnswerRule }): ShowPlayerCharacter => {
+	static createShowPlayerCharacter = (data: { id: string, text?: string, note?: string, fromReminder?: string, fromOwner?: boolean, answer?: AnswerRule }): ShowPlayerCharacter => {
 		return {
 			id: data.id,
 			text: data.text || '',
@@ -359,12 +359,13 @@ export class Factory {
 			type: ShowPlayerType.Character,
 			data: {
 				fromReminder: data.fromReminder ?? null,
+				...(data.fromOwner ? { fromOwner: true } : {}),
 				answer: data.answer ?? null
 			}
 		};
 	};
 
-	static createShowPlayerPlayer = (data: { id: string, text?: string, note?: string, fromReminders?: string[], count?: number }): ShowPlayerPlayer => {
+	static createShowPlayerPlayer = (data: { id: string, text?: string, note?: string, fromReminders?: string[], fromOwner?: boolean, count?: number }): ShowPlayerPlayer => {
 		return {
 			id: data.id,
 			text: data.text || '',
@@ -372,6 +373,7 @@ export class Factory {
 			type: ShowPlayerType.Player,
 			data: {
 				fromReminders: data.fromReminders ?? [],
+				...(data.fromOwner ? { fromOwner: true } : {}),
 				count: data.count ?? 1
 			}
 		};

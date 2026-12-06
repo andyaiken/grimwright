@@ -126,6 +126,15 @@ export const buttonStyles = stylex.create({
 		color: palette.text,
 		fontWeight: 'normal',
 		transform: 'none'
+	},
+	// A quiet button stays without a face or border when it's disabled, so it's no louder than when it's enabled
+	quietDisabled: {
+		borderColor: 'transparent',
+		backgroundColor: 'transparent'
+	},
+	// With no label beside it, a disabled quiet icon fades further, so it reads as unavailable at a glance
+	quietIconDisabled: {
+		opacity: '0.3'
 	}
 });
 
@@ -136,7 +145,7 @@ export const Button = (props: Props) => {
 		<button
 			type='button'
 			disabled={props.disabled}
-			{...stylex.props(buttonStyles.button, buttonStyles[ props.type || 'default' ], props.iconOnly && buttonStyles.iconOnly, props.block && buttonStyles.block, props.alignStart && buttonStyles.alignStart, props.pressed && buttonStyles.pressed, props.disabled && buttonStyles.disabled)}
+			{...stylex.props(buttonStyles.button, buttonStyles[ props.type || 'default' ], props.iconOnly && buttonStyles.iconOnly, props.block && buttonStyles.block, props.alignStart && buttonStyles.alignStart, props.pressed && buttonStyles.pressed, props.disabled && buttonStyles.disabled, props.disabled && (props.type === 'quiet') && buttonStyles.quietDisabled, props.disabled && (props.type === 'quiet') && props.iconOnly && buttonStyles.quietIconDisabled)}
 			aria-pressed={props.pressed}
 			aria-label={props.description ?? (props.iconOnly ? props.label : undefined)}
 			title={props.description ?? (props.iconOnly ? props.label : undefined)}

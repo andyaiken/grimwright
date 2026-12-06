@@ -12,6 +12,8 @@ import { useState } from 'react';
 interface Props {
 	// The character the steps belong to, for its reminders
 	character: Character;
+	// Whether these are the steps a reminder wakes someone for, so they can be filled in from the character it belongs to
+	reminderWake?: boolean;
 	steps: ShowPlayer[];
 	emptyText: string;
 	onChange: (steps: ShowPlayer[]) => void;
@@ -35,7 +37,7 @@ export const StepList = (props: Props) => {
 					eyebrow: HomebrewEditorLogic.getStepLabel(step.type),
 					title: HomebrewEditorLogic.describeStep(step, props.character),
 					subtitle: (step.type !== ShowPlayerType.StorytellerAction) && step.text ? `“${step.text}”` : undefined,
-					content: <StepEditor character={props.character} step={step} onChange={s => props.onChange(Utility.replaceAt(props.steps, index, s))} />
+					content: <StepEditor character={props.character} reminderWake={props.reminderWake} step={step} onChange={s => props.onChange(Utility.replaceAt(props.steps, index, s))} />
 				}))}
 				openID={openID}
 				onOpen={setOpenID}

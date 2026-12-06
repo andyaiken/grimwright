@@ -95,7 +95,15 @@ export const Townsfolk: Character[] = [
 				id: 'amnesiac_unknown',
 				label: '?',
 				type: 'self',
-				text: 'The Amnesiac\'s hidden ability.'
+				setup: 'yes',
+				chooseInBag: true,
+				text: 'Choose the Amnesiac\'s hidden ability.',
+				effects: [
+					Factory.createEffectHasSecret({
+						id: 'amnesiac_unknown_secret',
+						label: 'Secret ability'
+					})
+				]
 			})
 		]
 	}),
@@ -1056,7 +1064,7 @@ export const Townsfolk: Character[] = [
 		modifiers: [
 			Factory.createPlayerModifier({
 				id: 'king_demon',
-				label: 'Knows the King',
+				label: 'Knows',
 				type: 'assigned',
 				setup: 'yes',
 				text: 'The Demon: knows who the King is.',
@@ -1068,11 +1076,13 @@ export const Townsfolk: Character[] = [
 						show: [
 							Factory.createShowPlayerPlayer({
 								id: 'king_demon_woken_player',
+								fromOwner: true,
 								text: 'The King is',
 								note: 'The King'
 							}),
 							Factory.createShowPlayerCharacter({
 								id: 'king_demon_woken_character',
+								fromOwner: true,
 								text: 'They are the',
 								note: 'The King character'
 							})

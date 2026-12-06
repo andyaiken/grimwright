@@ -27,6 +27,9 @@ interface Props {
 	onSelect: (id: string) => void;
 }
 
+// Wide enough for the longest one-word character name (Nightwatchman, 89px at the title's font) to fit on a line without breaking
+const itemWidth = '96px';
+
 const styles = stylex.create({
 	rail: {
 		position: 'relative',
@@ -38,7 +41,9 @@ const styles = stylex.create({
 	},
 	item: {
 		position: 'relative',
-		flex: '0 0 64px',
+		flex: `0 0 ${itemWidth}`,
+		// Without this a flex item won't shrink below its content, so a long unwrapped title widens the step
+		minWidth: 0,
 		appearance: 'none',
 		margin: 0,
 		// The top leaves room above the selected chip's ring
@@ -63,7 +68,7 @@ const styles = stylex.create({
 	},
 	itemFill: {
 		flex: '1 1 0',
-		minWidth: '64px'
+		minWidth: itemWidth
 	},
 	selected: {
 		backgroundColor: {
@@ -116,19 +121,13 @@ const styles = stylex.create({
 		color: palette.onOk,
 		boxShadow: `0 0 0 2px ${palette.background}`
 	},
+	// A longer title takes more lines rather than being cut off; only a word too long for the step (eg a homebrew name) breaks
 	title: {
 		maxWidth: '100%',
 		fontSize: font.xs,
 		fontWeight: '600',
 		lineHeight: 1.15,
 		textAlign: 'center',
-		overflow: 'hidden',
-		textOverflow: 'ellipsis',
-		whiteSpace: 'nowrap'
-	},
-	// With the width shared out, a longer title can take two lines rather than being cut off
-	titleWrap: {
-		whiteSpace: 'normal',
 		overflowWrap: 'break-word'
 	},
 	detail: {
@@ -179,7 +178,7 @@ export const NightRail = (props: Props) => {
 							{Icon ? <Icon size={20} /> : item.monogram}
 							{item.complete ? <span {...stylex.props(styles.tick)}><Check size={12} strokeWidth={3} /></span> : null}
 						</span>
-						<span aria-hidden='true' {...stylex.props(styles.title, props.fill && styles.titleWrap)}>{item.title}</span>
+						<span aria-hidden='true' {...stylex.props(styles.title)}>{item.title}</span>
 						<span aria-hidden='true' {...stylex.props(styles.detail)}>{item.detail || ' '}</span>
 					</button>
 				);

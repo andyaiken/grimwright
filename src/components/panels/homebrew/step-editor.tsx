@@ -30,8 +30,13 @@ const styles = stylex.create({
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+// Stands for the character a reminder belongs to among the reminders a step can be filled in from
+const ownerID = '__owner';
+
 interface Props {
 	character: Character;
+	// Whether this is a step a reminder wakes someone for, so it can be filled in from the character it belongs to
+	reminderWake?: boolean;
 	step: ShowPlayer;
 	onChange: (step: ShowPlayer) => void;
 }
@@ -44,6 +49,8 @@ export const StepEditor = (props: Props) => {
 	const secretOptions = reminders.filter(r => GameLogic.getSecretEffects(r).length > 0).map(r => ({ id: r.id, label: r.label || 'Untitled reminder' }));
 	// A choice can only place a reminder that goes on another player
 	const outcomeOptions = reminders.filter(r => r.data.type === 'assigned').map(r => ({ id: r.id, label: r.label || 'Untitled reminder' }));
+	// For a reminder's wake: the character the reminder belongs to, or its player
+	const ownerOptions = props.reminderWake ? [ { id: ownerID, label: HomebrewEditorLogic.ownerLabel(props.character) } ] : [];
 	const update = (changes: Partial<ShowPlayer>) => props.onChange({ ...step, ...changes } as ShowPlayer);
 
 	// The answer the app can work out from the grimoire, for steps that have one
@@ -100,11 +107,14 @@ export const StepEditor = (props: Props) => {
 					<>
 						<Field label='Fill in from a reminder' hint='The character of the player holding it'>
 							<PickerButton
-								label={reminderOptions.find(r => r.id === step.data.fromReminder)?.label ?? 'None'}
+								label={[ ...ownerOptions, ...reminderOptions ].find(r => r.id === (step.data.fromOwner ? ownerID : step.data.fromReminder))?.label ?? 'None'}
 								title='Fill in from a reminder'
-								options={[ { id: 'none', label: 'None' }, ...reminderOptions ]}
-								selectedID={step.data.fromReminder ?? 'none'}
-								onChange={id => update({ data: { ...step.data, fromReminder: id === 'none' ? null : id } })}
+								options={[ { id: 'none', label: 'None' }, ...ownerOptions, ...reminderOptions ]}
+								selectedID={step.data.fromOwner ? ownerID : (step.data.fromReminder ?? 'none')}
+								onChange={id => {
+									const { fromOwner: _, ...data } = step.data;
+									update({ data: id === ownerID ? { ...data, fromReminder: null, fromOwner: true } : { ...data, fromReminder: id === 'none' ? null : id } });
+								}}
 							/>
 						</Field>
 						{getAnswer()}
@@ -117,9 +127,16 @@ export const StepEditor = (props: Props) => {
 							<Stepper label='How many players' value={step.data.count} min={1} max={6} onChange={value => update({ data: { ...step.data, count: value } })} />
 						</Field>
 						{
-							reminderOptions.length > 0 ?
+							(ownerOptions.length + reminderOptions.length) > 0 ?
 								<Field label='Fill in from reminders' hint='The players holding them, in seat order'>
-									<Chips options={reminderOptions} selectedIDs={step.data.fromReminders} onToggle={id => update({ data: { ...step.data, fromReminders: Utility.toggle(step.data.fromReminders, id) } })} />
+									<Chips
+										options={[ ...ownerOptions, ...reminderOptions ]}
+										selectedIDs={step.data.fromOwner ? [ ownerID, ...step.data.fromReminders ] : step.data.fromReminders}
+										onToggle={id => {
+											const { fromOwner, ...data } = step.data;
+											update({ data: id === ownerID ? { ...data, ...(fromOwner ? {} : { fromOwner: true }) } : { ...step.data, fromReminders: Utility.toggle(step.data.fromReminders, id) } });
+										}}
+									/>
 								</Field>
 								: null
 						}

@@ -234,6 +234,8 @@ export const WakePanel = (props: Props) => {
 						<Group>
 							<Spacer>
 								<RevealItemEditor
+									// Each question starts afresh, so a choice nobody has been picked for opens
+									key={questionIndex}
 									game={props.game}
 									item={question}
 									ownerID={props.wake.playerID}
@@ -244,7 +246,7 @@ export const WakePanel = (props: Props) => {
 									started && !shown && !NightLogic.hasAnswer(question) ?
 										<Button label={complete ? 'Done' : 'Done (No Answer)'} disabled={complete} onClick={() => props.onAnswerDone(questionIndex, question)} />
 										:
-										<Button type={!complete && NightLogic.isAnswerValid(question) && NightLogic.isAnswerFull(question) ? 'primary' : 'default'} label={complete ? 'Done' : 'Done Recording Answer'} disabled={complete || !NightLogic.isAnswerValid(question)} onClick={() => props.onAnswerDone(questionIndex, question)} />
+										<Button type={!complete && NightLogic.isAnswerValid(question) && NightLogic.isAnswerFull(question) ? 'primary' : 'default'} label={complete ? 'Done' : 'Done Recording Answer'} disabled={complete || (NightLogic.hasAnswer(question) && !NightLogic.isAnswerValid(question))} onClick={() => props.onAnswerDone(questionIndex, question)} />
 								}
 							</Spacer>
 						</Group>

@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, Flame, Moon, Sun, Users } from 'lucide-react
 import { NIGHT_COMMAND_EVENT, type NightCommand } from '../../../../../hooks/use-shortcuts';
 import { NightRail, type RailItem } from './night-rail';
 import type { Reveal, RevealItem } from '../../../../../models/reveal';
-import { palette, space } from '../../../../../tokens.stylex';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../../controls/button';
 import { Callout } from '../../../../controls/callout';
@@ -16,6 +15,7 @@ import { Spacer } from '../../../../controls/spacer';
 import { Text } from '../../../../controls/text';
 import type { Wake } from '../../../../../logic/night-logic';
 import { WakePanel } from './wake-panel.tsx';
+import { space } from '../../../../../tokens.stylex';
 
 export type NightDrafts = Record<string, (RevealItem | null)[]>;
 
@@ -36,22 +36,17 @@ const styles = stylex.create({
 		flexDirection: 'column',
 		gap: space.md
 	},
-	// Back and Next stay in the same place however long the step is
-	navigation: {
-		position: 'sticky',
-		bottom: `calc(-1 * ${space.md})`,
-		zIndex: 2,
+	// The night's title, with Back and Next at the right
+	heading: {
 		display: 'flex',
 		alignItems: 'center',
-		justifyContent: 'center',
-		gap: space.sm,
-		// Cancels the scrolling panel's padding, so the bar runs edge to edge
-		margin: `0 calc(-1 * ${space.md}) calc(-1 * ${space.md})`,
-		padding: space.md,
-		backgroundColor: palette.backgroundDark,
-		borderTopWidth: '1px',
-		borderTopStyle: 'solid',
-		borderTopColor: palette.controlBorder
+		justifyContent: 'space-between',
+		gap: space.sm
+	},
+	navigation: {
+		display: 'flex',
+		alignItems: 'center',
+		gap: space.xs
 	}
 });
 
@@ -293,7 +288,21 @@ export const NightSidebar = (props: Props) => {
 
 	return (
 		<div {...stylex.props(styles.nightSidebar)}>
-			<Text type='h2'>Night {NightLogic.getNightNumber(props.game)}</Text>
+			<div {...stylex.props(styles.heading)}>
+				<Text type='h2'>Night {NightLogic.getNightNumber(props.game)}</Text>
+				<div {...stylex.props(styles.navigation)}>
+					<Button type='quiet' icon={ChevronLeft} iconOnly={true} label='Back' disabled={selectedIndex <= 0} onClick={() => goTo(-1)} />
+					<Button
+						// Once this wake is done, Next stands out as the way on
+						type={selected && isComplete(selected) && wakes.some(w => !isComplete(w)) ? 'primary' : 'quiet'}
+						icon={ChevronRight}
+						iconOnly={true}
+						label='Next'
+						disabled={(selectedIndex < 0) || (selectedIndex >= wakes.length - 1)}
+						onClick={() => goTo(1)}
+					/>
+				</div>
+			</div>
 			{
 				wakes.length === 0 ?
 					<Callout type='information'>No-one is due to wake tonight.</Callout>
@@ -306,27 +315,18 @@ export const NightSidebar = (props: Props) => {
 				onSelect={setSelectedKey}
 			/>
 			{
-				// Once every pick is made, the answer is offered as ready, here where the eye already is; it's still the Storyteller's tap
-				pick && pick.started && NightLogic.isAnswerFull(pick.item) ?
+				// Picking seats on the grimoire needs no prompt here: the step's own answer shows who's picked
+				!pick && waiting ?
 					<Callout type='information'>
 						<Spacer>
-							<Text>{pick.wake.players.map(p => p.name).join(', ')} chose {nameList(pick.pickedIDs)}. Tap a seat to change it.</Text>
-							<Button type='primary' block={true} label='Done' onClick={() => doneAnswer(pick.wake, pick.items, pick.index, pick.item)} />
+							<Text>{waiting.wake.players.map(p => p.name).join(', ')} chose {nameList(waiting.playerIDs)}.</Text>
+							<Spacer orientation='horizontal'>
+								<Button type='primary' label={`Place ${waiting.label} On ${nameList(waiting.playerIDs)}`} onClick={() => props.onChange(NightLogic.applyChoiceOutcome(props.game, waiting.wake, waiting.index, waiting.playerIDs))} />
+								<Button label='Skip' onClick={() => props.onChange(NightLogic.skipChoiceOutcome(props.game, waiting.wake, waiting.index))} />
+							</Spacer>
 						</Spacer>
 					</Callout>
-					: pick ?
-						<Callout type='information'>Tap the seats {pick.wake.players.map(p => p.name).join(', ')} chose{pick.max > 1 ? ` (up to ${pick.max})` : ''}; tap again to un-pick.</Callout>
-						: waiting ?
-							<Callout type='information'>
-								<Spacer>
-									<Text>{waiting.wake.players.map(p => p.name).join(', ')} chose {nameList(waiting.playerIDs)}.</Text>
-									<Spacer orientation='horizontal'>
-										<Button type='primary' label={`Place ${waiting.label} On ${nameList(waiting.playerIDs)}`} onClick={() => props.onChange(NightLogic.applyChoiceOutcome(props.game, waiting.wake, waiting.index, waiting.playerIDs))} />
-										<Button label='Skip' onClick={() => props.onChange(NightLogic.skipChoiceOutcome(props.game, waiting.wake, waiting.index))} />
-									</Spacer>
-								</Spacer>
-							</Callout>
-							: null
+					: null
 			}
 			<div
 				onPointerDown={e => {
@@ -346,16 +346,6 @@ export const NightSidebar = (props: Props) => {
 				}}
 			>
 				{selected ? getWake(selected) : null}
-			</div>
-			<div {...stylex.props(styles.navigation)}>
-				<Button icon={ChevronLeft} label='Back' disabled={selectedIndex <= 0} onClick={() => goTo(-1)} />
-				<Button
-					type={selected && isComplete(selected) && wakes.some(w => !isComplete(w)) ? 'primary' : 'default'}
-					icon={ChevronRight}
-					label='Next'
-					disabled={(selectedIndex < 0) || (selectedIndex >= wakes.length - 1)}
-					onClick={() => goTo(1)}
-				/>
 			</div>
 		</div>
 	);

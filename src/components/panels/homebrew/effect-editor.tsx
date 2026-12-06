@@ -74,7 +74,7 @@ export const EffectEditor = (props: { character: Character, effect: Effect, onCh
 					</Field>
 					<Toggle label='Every night the reminder is on them' description='Otherwise only the first time, eg to learn they have been chosen' checked={!!e.data.repeats} onChange={value => update({ ...e.data, repeats: value })} />
 					<Field label='When they wake'>
-						<StepList character={props.character} steps={e.data.show} emptyText='Nothing happens yet.' onChange={steps => update({ ...e.data, show: steps })} />
+						<StepList character={props.character} reminderWake={true} steps={e.data.show} emptyText='Nothing happens yet.' onChange={steps => update({ ...e.data, show: steps })} />
 					</Field>
 				</>
 			);

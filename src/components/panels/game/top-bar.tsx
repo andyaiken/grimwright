@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { BookOpen, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Drama, Ellipsis, Eye, EyeOff, FileText, Flag, History, Image as ImageIcon, Keyboard, Moon, NotebookPen, Settings, Share, Sparkles, Sun, UserPlus, VenetianMask } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Drama, Ellipsis, EyeOff, FileText, Flag, History, Image as ImageIcon, Keyboard, Moon, NotebookPen, Settings, Share, Sparkles, Sun, UserPlus, VenetianMask } from 'lucide-react';
 import { font, palette, radius, size, space } from '../../../tokens.stylex';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { Button } from '../../controls/button';
@@ -8,7 +8,6 @@ import { Divider } from '../../controls/divider';
 import type { Game } from '../../../models/game';
 import { GameLogic } from '../../../logic/game-logic';
 import { HistoryLogic } from '../../../logic/history-logic';
-import { HoldButton } from '../../controls/hold-button';
 import { PhaseLogic } from '../../../logic/phase-logic';
 import { PhaseType } from '../../../enums/phase-type';
 import { Popover } from '../../controls/popover';
@@ -146,8 +145,9 @@ export const TopBar = (props: Props) => {
 	return (
 		<div {...stylex.props(styles.topBar)}>
 			{
+				// Nothing up here while the grimoire is hidden: it's shown again from the curtain
 				props.privacy ?
-					<HoldButton icon={Eye} label='Hold To Show' block={true} onHold={props.onTogglePrivacy} />
+					null
 					:
 					<>
 						<Button type='quiet' icon={ChevronLeft} iconOnly={true} label='Home (the game is saved)' onClick={props.onHome} />
