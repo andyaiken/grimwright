@@ -31,4 +31,7 @@ export interface Reveal {
 	items: RevealItem[];
 	// The player being shown it, so maps can mark their seat 'You'; null for a group
 	playerID?: string | null;
+	// If given, the player answers the reveal's question (eg 'Choose a player') on the reveal screen itself,
+	// and their answer is passed back here once they confirm it
+	onAnswer?: (item: RevealItem) => void;
 }

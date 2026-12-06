@@ -1,7 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
+import { Check, Hand } from 'lucide-react';
 import type { Reveal, RevealItem } from '../../../../models/reveal.ts';
 import { useMemo, useState } from 'react';
 import { AlignmentType } from '../../../../enums/alignment-type.ts';
+import { Button } from '../../../controls/button.tsx';
 import type { Character } from '../../../../models/character.ts';
 import { CharacterCard } from './character-card.tsx';
 import { CharacterLogic } from '../../../../logic/character-logic.ts';
@@ -10,9 +12,12 @@ import type { Game } from '../../../../models/game.ts';
 import { GameLogic } from '../../../../logic/game-logic.ts';
 import { GrimoirePanel } from '../../game/grimoire/grimoire-panel.tsx';
 import { GrimoireViewLogic } from '../../../../logic/grimoire-view-logic.ts';
-import { Hand } from 'lucide-react';
+import { NightLogic } from '../../../../logic/night-logic.ts';
+import { RevealLogic } from '../../../../logic/reveal-logic.ts';
 import { RevealMap } from './reveal-map.tsx';
 import type { RoleType } from '../../../../enums/role-type.ts';
+import { ScriptLogic } from '../../../../logic/script-logic.ts';
+import { Utility } from '../../../../utils/utility.ts';
 import { darkTheme } from '../../../../themes.ts';
 import { palette } from '../../../../tokens.stylex.ts';
 import { useSettings } from '../../../../context/settings-context.ts';
@@ -35,8 +40,10 @@ const styles = stylex.create({
 		flexDirection: 'column',
 		padding: '40px',
 		overflowY: 'auto',
-		cursor: 'pointer',
 		userSelect: 'none'
+	},
+	tappable: {
+		cursor: 'pointer'
 	},
 	content: {
 		margin: 'auto',
@@ -146,18 +153,94 @@ const styles = stylex.create({
 		fontSize: '52px',
 		fontWeight: '700',
 		lineHeight: 1.15
+	},
+	// A character or yes / no the player can tap; the chosen one is outlined and the others fade
+	option: {
+		appearance: 'none',
+		margin: 0,
+		padding: 0,
+		display: 'flex',
+		borderWidth: '3px',
+		borderStyle: 'solid',
+		borderColor: 'transparent',
+		borderRadius: '28px',
+		backgroundColor: 'transparent',
+		cursor: 'pointer',
+		font: 'inherit',
+		color: 'inherit',
+		transition: {
+			'default': 'opacity 150ms ease, border-color 150ms ease',
+			'@media (prefers-reduced-motion: reduce)': 'none'
+		}
+	},
+	characterOption: {
+		flex: '1 1 0',
+		minWidth: '140px',
+		maxWidth: '220px'
+	},
+	yesNoOption: {
+		minWidth: '220px',
+		justifyContent: 'center',
+		padding: '24px 40px',
+		backgroundColor: palette.controlFace,
+		fontSize: '96px',
+		fontWeight: '700',
+		color: '#ffffff'
+	},
+	chosen: {
+		borderColor: '#ffffff'
+	},
+	unchosen: {
+		opacity: 0.45
+	},
+	actions: {
+		display: 'flex',
+		justifyContent: 'center',
+		gap: '16px'
 	}
 });
 
 // What a player is shown: big type for across a table, with nothing of the Storyteller's on screen
 export const RevealOverlay = (props: Props) => {
 	const { settings } = useSettings();
-	const viewer = props.reveal.playerID ? GameLogic.findPlayer(props.game, props.reveal.playerID) : null;
+	const reveal = props.reveal;
+	const viewer = reveal.playerID ? GameLogic.findPlayer(props.game, reveal.playerID) : null;
 	// With the hand-over screen on: a cover naming who to hand it to, then the reveal, then a cover to hand it back
 	const [ stage, setStage ] = useState<'before' | 'reveal' | 'after'>(settings.handOver && viewer ? 'before' : 'reveal');
 	const handOver = settings.handOver && !!viewer;
 
+	// The question the player answers here, if they're asked one; their answer so far starts from any already recorded
+	const question = reveal.onAnswer ? (reveal.items.find(NightLogic.isQuestion) ?? null) : null;
+	const [ answer, setAnswer ] = useState<RevealItem | null>(question);
+	const asking = (stage === 'reveal') && !!question && !!answer;
+
+	const onConfirm = () => {
+		if (answer && NightLogic.isAnswerValid(answer)) {
+			reveal.onAnswer?.(answer);
+			if (handOver) {
+				setStage('after');
+			} else {
+				props.onClose();
+			}
+		}
+	};
+
+	// Picks or unpicks one of the choices: a choice of one swaps to the new pick, and a full choice takes no more
+	const toggle = (ids: string[], id: string, max: number) => {
+		if (ids.includes(id)) {
+			return ids.filter(x => x !== id);
+		}
+		if (max === 1) {
+			return [ id ];
+		}
+		return ids.length < max ? Utility.toggle(ids, id) : ids;
+	};
+
 	const onTap = () => {
+		if (asking) {
+			// Only Confirm moves on, so a stray tap doesn't lose the answer
+			return;
+		}
 		if (stage === 'before') {
 			setStage('reveal');
 		} else if ((stage === 'reveal') && handOver) {
@@ -174,9 +257,14 @@ export const RevealOverlay = (props: Props) => {
 		</div>
 	);
 
+	const askingHints: Record<string, string> = {
+		choose_players: 'Tap a seat, then confirm',
+		choose_characters: 'Tap a character, then confirm',
+		choose_yes_no: 'Tap yes or no, then confirm'
+	};
 	const hints = {
 		before: 'Tap when they have it',
-		reveal: handOver ? 'Tap when you\'re done' : 'Tap anywhere to close',
+		reveal: asking ? (askingHints[ answer.content.type ] ?? 'Answer, then confirm') : (handOver ? 'Tap when you\'re done' : 'Tap anywhere to close'),
 		after: 'Tap to close'
 	};
 
@@ -201,6 +289,90 @@ export const RevealOverlay = (props: Props) => {
 	const getRole = (role: RoleType) => (
 		<div {...stylex.props(styles.role)} style={{ backgroundColor: ColourLogic.roleColour(role), color: '#0b0b0d' }}>{role}</div>
 	);
+
+	// The player's answer to the question, made by tapping
+	const getAnswer = (item: RevealItem) => {
+		const content = item.content;
+		const set = (updated: RevealItem[ 'content' ]) => setAnswer({ ...item, content: updated });
+		switch (content.type) {
+			case 'choose_players': {
+				const pickableIDs = RevealLogic.getChoosablePlayers(props.game, content.restrictions, reveal.playerID ?? null).map(p => p.id);
+				const names = GameLogic.getPlayers(props.game, content.playerIDs).map(p => p.name).join(', ');
+				return (
+					<>
+						<RevealMap
+							game={props.game}
+							litIDs={content.playerIDs}
+							viewerID={reveal.playerID ?? null}
+							pickableIDs={pickableIDs}
+							onPick={id => set({ ...content, playerIDs: toggle(content.playerIDs, id, content.max) })}
+						/>
+						<div {...stylex.props(styles.names)}>{names || '\u00a0'}</div>
+					</>
+				);
+			}
+			case 'choose_characters': {
+				// Every character of the right type on the script, even when only some can be chosen (eg those not in play),
+				// so the list doesn't give away what's in play; the Storyteller deals with a choice that can't be made
+				const options = GameLogic.filterCharacters(props.game, ScriptLogic.getCharacters(props.game.script), { types: content.types, inPlay: null });
+				return (
+					<div role='listbox' aria-label='Characters' aria-multiselectable={content.max > 1} {...stylex.props(styles.row)}>
+						{
+							options.map(c => {
+								const selected = content.characterIDs.includes(c.id);
+								return (
+									<button
+										key={c.id}
+										type='button'
+										role='option'
+										aria-selected={selected}
+										{...stylex.props(styles.option, styles.characterOption, selected && styles.chosen, (content.characterIDs.length > 0) && !selected && styles.unchosen)}
+										onClick={() => set({ ...content, characterIDs: toggle(content.characterIDs, c.id, content.max) })}
+									>
+										<CharacterCard character={c} monogram={monograms.get(c.id) ?? CharacterLogic.getMonogram(c.name)} size='compact' />
+									</button>
+								);
+							})
+						}
+					</div>
+				);
+			}
+			case 'choose_yes_no':
+				return (
+					<div role='radiogroup' aria-label='Yes or no' {...stylex.props(styles.row)}>
+						{
+							[ true, false ].map(value => {
+								const selected = content.value === value;
+								return (
+									<button
+										key={`${value}`}
+										type='button'
+										role='radio'
+										aria-checked={selected}
+										{...stylex.props(styles.option, styles.yesNoOption, selected && styles.chosen, (content.value !== null) && !selected && styles.unchosen)}
+										onClick={() => set({ ...content, value: value })}
+									>
+										{value ? 'Yes' : 'No'}
+									</button>
+								);
+							})
+						}
+					</div>
+				);
+			default:
+				return null;
+		}
+	};
+
+	const getConfirm = (item: RevealItem) => {
+		const valid = NightLogic.isAnswerValid(item);
+		const label = !valid ? 'Confirm' : (NightLogic.hasAnswer(item) ? 'Confirm' : 'Choose Nobody');
+		return (
+			<div {...stylex.props(styles.actions)}>
+				<Button type='primary' icon={Check} label={label} disabled={!valid} onClick={onConfirm} />
+			</div>
+		);
+	};
 
 	const getContent = (item: RevealItem) => {
 		const content = item.content;
@@ -231,7 +403,7 @@ export const RevealOverlay = (props: Props) => {
 				const players = GameLogic.getPlayers(props.game, content.playerIDs);
 				return (
 					<>
-						<RevealMap game={props.game} litIDs={content.playerIDs} viewerID={props.reveal.playerID ?? null} />
+						<RevealMap game={props.game} litIDs={content.playerIDs} viewerID={reveal.playerID ?? null} />
 						<div {...stylex.props(styles.names)}>{players.map(p => p.name).join(', ')}</div>
 					</>
 				);
@@ -254,7 +426,7 @@ export const RevealOverlay = (props: Props) => {
 							onSetupSelectionChange={() => null}
 							onChange={() => null}
 							onPlayerSelected={() => null}
-							viewerID={props.reveal.playerID ?? null}
+							viewerID={reveal.playerID ?? null}
 						/>
 					</div>
 				);
@@ -266,7 +438,7 @@ export const RevealOverlay = (props: Props) => {
 			role='dialog'
 			aria-modal='true'
 			aria-label='Shown to player'
-			{...stylex.props(darkTheme, styles.overlay)}
+			{...stylex.props(darkTheme, styles.overlay, !asking && styles.tappable)}
 			onClick={onTap}
 		>
 			{stage === 'before' ? <div {...stylex.props(styles.content)}>{getCover(`Hand the iPad to ${viewer?.name}`)}</div> : null}
@@ -276,14 +448,15 @@ export const RevealOverlay = (props: Props) => {
 					<div {...stylex.props(styles.content)}>
 						<div {...stylex.props(styles.items)}>
 							{
-								props.reveal.items.map(item => (
+								reveal.items.map(item => (
 									<div key={item.id} {...stylex.props(styles.item)}>
 										{item.text ? <div {...stylex.props(styles.title)}>{item.text}</div> : null}
-										{getContent(item)}
+										{asking && (item.id === answer.id) ? getAnswer(answer) : getContent(item)}
 									</div>
 								))
 							}
 						</div>
+						{asking ? getConfirm(answer) : null}
 					</div>
 					: null
 			}

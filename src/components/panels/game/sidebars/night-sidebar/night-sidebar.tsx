@@ -11,7 +11,6 @@ import { GrimoireViewLogic } from '../../../../../logic/grimoire-view-logic';
 import { NightLogic } from '../../../../../logic/night-logic';
 import { RevealLogic } from '../../../../../logic/reveal-logic';
 import type { SeatPick } from '../../../../../models/seat-pick';
-import { Spacer } from '../../../../controls/spacer';
 import { Text } from '../../../../controls/text';
 import type { Wake } from '../../../../../logic/night-logic';
 import { WakePanel } from './wake-panel.tsx';
@@ -100,8 +99,15 @@ export const NightSidebar = (props: Props) => {
 		// Answers that depend on this choice (eg the Fortune Teller's yes or no) can now be worked out
 		const answered = items.map((current, i) => i === index ? item : current);
 		props.onDraftsChange({ ...props.drafts, [ wake.key ]: NightLogic.fillChosenAnswers(props.game, wake, answered, index) });
+		// A question answered in the sidebar without being shown (eg the player pointed) counts as shown, so the choice is kept
+		// for the rules that look back at it (eg the Exorcist's); one skipped without an answer counts as ignored
+		const stage = NightLogic.getStages(answered).find(st => st.includes(index)) ?? [ index ];
+		let game = props.game;
+		if (!NightLogic.isStarted(game, wake, stage)) {
+			game = NightLogic.hasAnswer(item) ? NightLogic.recordShown(game, wake, answered, stage) : NightLogic.recordIgnored(game, wake, answered, stage);
+		}
 		// A no to 'Do you want to use your ability?' skips the rest of the wake
-		props.onChange(NightLogic.applyGate(NightLogic.completeAnswer(props.game, wake, item, index), wake, answered, index));
+		props.onChange(NightLogic.applyGate(NightLogic.completeAnswer(game, wake, item, index), wake, answered, index));
 	};
 
 	// While the selected wake is waiting for a player's choice of players, it's made by tapping their seats,
@@ -120,7 +126,6 @@ export const NightSidebar = (props: Props) => {
 				return {
 					wake: selected,
 					items: items,
-					stage: stage,
 					started: NightLogic.isStarted(props.game, selected, stage),
 					index: questionIndex,
 					item: question,
@@ -129,33 +134,6 @@ export const NightSidebar = (props: Props) => {
 					max: content.max
 				};
 			}
-		}
-		return null;
-	})();
-
-	// A reminder the selected wake's answer places, waiting to be placed or skipped (eg the Poisoner's Poisoned).
-	// It's offered with the player's choice as its target, up top where the eye already is; changing who is done in the wake.
-	// Kills and character changes are left to the wake, where their warnings are.
-	const waiting = (() => {
-		if (!selected) {
-			return null;
-		}
-		const items = getItems(selected);
-		for (const stage of NightLogic.getStages(items)) {
-			const { questionIndex } = NightLogic.getStageInfo(items, stage);
-			if ((questionIndex === null) || !NightLogic.isComplete(props.game, selected, stage) || NightLogic.isStageDone(props.game, selected, stage)) {
-				continue;
-			}
-			const choice = NightLogic.getChoiceOutcome(props.game, selected, questionIndex);
-			if (!choice || (choice.outcome.action !== 'place') || (choice.inOrder.length > 0) || NightLogic.getCharacterChange(props.game, selected, questionIndex)) {
-				return null;
-			}
-			const targetIDs = NightLogic.getOutcomeTargets(props.game, 'place').map(p => p.id);
-			const playerIDs = NightLogic.getChosenForOutcome(props.game, items[ questionIndex ]).filter(id => targetIDs.includes(id));
-			if (!NightLogic.isOutcomeSelectionValid(choice.modifier, playerIDs, choice.inOrder)) {
-				return null;
-			}
-			return { wake: selected, index: questionIndex, label: choice.modifier.label, playerIDs: playerIDs };
 		}
 		return null;
 	})();
@@ -181,11 +159,8 @@ export const NightSidebar = (props: Props) => {
 		if (pick.started) {
 			changeAnswer(pick.wake, pick.items, pick.index, item);
 		} else {
-			// The first tap starts the stage, as Show would without the reveal, so the answer can be finished with Done.
-			// It counts as shown, not ignored, so the choice is kept for the rules that look back at it (eg the Exorcist's)
-			const updated = pick.items.map((current, i) => i === pick.index ? item : current);
-			props.onDraftsChange({ ...props.drafts, [ pick.wake.key ]: updated });
-			props.onChange(NightLogic.recordShown(props.game, pick.wake, updated, pick.stage));
+			// Before the stage is started, it's a draft, finished with Done or brought to the reveal screen with Show
+			props.onDraftsChange({ ...props.drafts, [ pick.wake.key ]: pick.items.map((current, i) => i === pick.index ? item : current) });
 		}
 	};
 
@@ -201,8 +176,6 @@ export const NightSidebar = (props: Props) => {
 
 	useEffect(() => () => onSeatPickChange(null), [ onSeatPickChange ]);
 
-	const nameList = (ids: string[]) => props.game.players.filter(p => ids.includes(p.id)).map(p => p.name).join(', ');
-
 	const monograms = useMemo(() => GrimoireViewLogic.getMonograms(props.game), [ props.game ]);
 	const getRailItem = (w: Wake): RailItem => {
 		const icons: Record<string, RailItem[ 'icon' ]> = { 'Dusk': Moon, 'Dawn': Sun, 'Minion info': Users, 'Demon info': Flame };
@@ -217,12 +190,29 @@ export const NightSidebar = (props: Props) => {
 		};
 	};
 
+	// An answer the player gave on the reveal screen; the latest handler, as the night will have moved on since the reveal opened
+	const answerRef = useRef<(wakeKey: string, index: number, item: RevealItem) => void>(() => null);
+	answerRef.current = (wakeKey: string, index: number, item: RevealItem) => {
+		const wake = wakes.find(w => w.key === wakeKey);
+		if (!wake || !NightLogic.isStarted(props.game, wake, [ index ]) || !NightLogic.isAnswerValid(item)) {
+			return;
+		}
+		doneAnswer(wake, getItems(wake), index, item);
+	};
+
 	// Shows (and records) the steps at these indices
 	const showStage = (wake: Wake, items: (RevealItem | null)[], indices: number[]) => {
 		const toShow = NightLogic.getItemsToShow(items, indices);
 		if (toShow.length > 0) {
-			// A group wake with only one player (eg the Demon's info) still has a viewer to orient maps to
-			props.onShowReveal({ items: toShow, playerID: wake.playerID ?? (wake.players.length === 1 ? wake.players[ 0 ].id : null) });
+			// A question still waiting for its answer (eg 'Choose a player') is answered on the reveal screen itself
+			const { questionIndex } = NightLogic.getStageInfo(items, indices);
+			const ask = (questionIndex !== null) && !NightLogic.isComplete(props.game, wake, [ questionIndex ]);
+			props.onShowReveal({
+				items: toShow,
+				// A group wake with only one player (eg the Demon's info) still has a viewer to orient maps to
+				playerID: wake.playerID ?? (wake.players.length === 1 ? wake.players[ 0 ].id : null),
+				onAnswer: ask ? item => answerRef.current(wake.key, questionIndex, item) : undefined
+			});
 		}
 		props.onChange(NightLogic.recordShown(props.game, wake, items, indices));
 	};
@@ -281,7 +271,6 @@ export const NightSidebar = (props: Props) => {
 				onApplyOutcome={(index, playerIDs) => props.onChange(NightLogic.applyChoiceOutcome(props.game, wake, index, playerIDs))}
 				onSkipOutcome={index => props.onChange(NightLogic.skipChoiceOutcome(props.game, wake, index))}
 				onApplyChange={index => props.onChange(NightLogic.applyCharacterChange(props.game, wake, index))}
-				outcomeOfferedAbove={waiting && (waiting.wake.key === wake.key) ? waiting.index : null}
 			/>
 		);
 	};
@@ -314,20 +303,6 @@ export const NightSidebar = (props: Props) => {
 				selectedID={selected?.key ?? null}
 				onSelect={setSelectedKey}
 			/>
-			{
-				// Picking seats on the grimoire needs no prompt here: the step's own answer shows who's picked
-				!pick && waiting ?
-					<Callout type='information'>
-						<Spacer>
-							<Text>{waiting.wake.players.map(p => p.name).join(', ')} chose {nameList(waiting.playerIDs)}.</Text>
-							<Spacer orientation='horizontal'>
-								<Button type='primary' label={`Place ${waiting.label} On ${nameList(waiting.playerIDs)}`} onClick={() => props.onChange(NightLogic.applyChoiceOutcome(props.game, waiting.wake, waiting.index, waiting.playerIDs))} />
-								<Button label='Skip' onClick={() => props.onChange(NightLogic.skipChoiceOutcome(props.game, waiting.wake, waiting.index))} />
-							</Spacer>
-						</Spacer>
-					</Callout>
-					: null
-			}
 			<div
 				onPointerDown={e => {
 					swipe.current = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;

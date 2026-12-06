@@ -339,9 +339,9 @@ export const HelpContent: HelpSection[] = [
 				title: 'Showing, ignoring and answers',
 				summary: 'Each step says what to show the player. Show opens it full screen for them; Ignore skips it. Space shows the current step. Steps shown together, like Demon info\'s Minions and bluffs, share one card.',
 				steps: [
-					'When a player chooses players, tap their choice on the circle straight away, without Show if you don\'t need it (or use the list in the panel).',
-					'The step\'s answer shows who they chose. Nothing is marked done until you tap Done Recording Answer.',
-					'Choices that place a reminder, like the Poisoner\'s, then offer it at the top of the panel: "Place Poisoned On Ada", or Skip. To place it on someone else, use Change who in the step.',
+					'When a player is asked something (to choose players or characters, or to answer yes or no), Show asks them on the reveal screen: they tap their answer and confirm it, and it\'s recorded.',
+					'If they point instead, tap their choice on the circle (or use the list in the step), then tap Done. With no answer, Skip passes over the question.',
+					'Choices that place a reminder, like the Poisoner\'s, then offer it in the step, on the player they chose: Place Reminder, or Skip. To place it on someone else, use Change who.',
 					'Kills and character changes are applied from the step itself, beside any warnings.'
 				],
 				tips: [ 'Applying an outcome is a separate game change; undoing its wake does not undo the outcome.' ],

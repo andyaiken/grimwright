@@ -35,9 +35,6 @@ interface Props {
 	onApplyOutcome: (index: number, playerIDs: string[]) => void;
 	onSkipOutcome: (index: number) => void;
 	onApplyChange: (index: number) => void;
-	// The step whose reminder the sidebar is already offering to place, above the wake;
-	// its own button here is then secondary, and it doesn't scroll itself into view, which would take that offer out of it
-	outcomeOfferedAbove?: number | null;
 }
 
 export const WakePanel = (props: Props) => {
@@ -202,21 +199,56 @@ export const WakePanel = (props: Props) => {
 		const { hasAnythingToShow, questionIndex } = NightLogic.getStageInfo(props.items, stage);
 		const question = questionIndex === null ? null : props.items[ questionIndex ];
 
-		// The buttons act on the whole stage, so they sit at the end of its last step
+		// A question's answer can be entered here (eg when the player points), or on the reveal screen with Show;
+		// before the stage is started it's only a draft, and once it's started, it's kept in the night's record
+		const answerEditor = question && (questionIndex !== null) ?
+			<RevealItemEditor
+				// Each question starts afresh
+				key={questionIndex}
+				game={props.game}
+				item={question}
+				ownerID={props.wake.playerID}
+				part='answer'
+				onChange={updated => started ? props.onAnswerChange(questionIndex, updated) : props.onItemsChange(props.items.map((i, n) => n === questionIndex ? updated : i))}
+			/>
+			: null;
+
+		// The buttons act on the whole stage, so they sit at the end of its last step.
+		// A question is either shown (and answered on the reveal screen), or answered here with Done; with no answer, Skip ignores it
+		const getQuestionButtons = (item: RevealItem, index: number) => {
+			const answered = NightLogic.hasAnswer(item);
+			const ready = answered && NightLogic.isAnswerValid(item);
+			return (
+				<>
+					<Button type={!ready && !complete ? 'primary' : 'default'} label={shown ? 'Show Again' : 'Show'} onClick={() => props.onShow(stage)} />
+					<Button
+						type={ready && !complete ? 'primary' : 'default'}
+						label={answered ? 'Done' : 'Skip'}
+						disabled={complete || (answered && !ready)}
+						onClick={() => props.onAnswerDone(index, item)}
+					/>
+				</>
+			);
+		};
 		const actions = (
-			<Spacer orientation='horizontal'>
-				{
-					hasAnythingToShow ?
-						<>
-							<Button type={started ? 'default' : 'primary'} label={shown ? 'Show Again' : 'Show'} onClick={() => props.onShow(stage)} />
-							<Button label={started && !shown ? 'Ignored' : 'Ignore'} disabled={started && !shown} onClick={() => props.onIgnore(stage)} />
-						</>
-						: <Button label='Done' disabled={complete} onClick={() => props.onShow(stage)} />
-				}
+			<Spacer>
+				{answerEditor}
+				<Spacer orientation='horizontal'>
+					{
+						question && (questionIndex !== null) ?
+							getQuestionButtons(question, questionIndex)
+							: hasAnythingToShow ?
+								<>
+									<Button type={started ? 'default' : 'primary'} label={shown ? 'Show Again' : 'Show'} onClick={() => props.onShow(stage)} />
+									<Button label={started && !shown ? 'Ignored' : 'Ignore'} disabled={started && !shown} onClick={() => props.onIgnore(stage)} />
+								</>
+								: <Button label='Done' disabled={complete} onClick={() => props.onShow(stage)} />
+					}
+				</Spacer>
 			</Spacer>
 		);
 
-		// The prompt and the answer to it
+		// The prompt, its answer, and what to do with them
 		const body = (
 			<div {...stylex.props(styles.stage)}>
 				<Group>
@@ -229,29 +261,6 @@ export const WakePanel = (props: Props) => {
 						}
 					</Spacer>
 				</Group>
-				{
-					started && question && questionIndex !== null ?
-						<Group>
-							<Spacer>
-								<RevealItemEditor
-									// Each question starts afresh, so a choice nobody has been picked for opens
-									key={questionIndex}
-									game={props.game}
-									item={question}
-									ownerID={props.wake.playerID}
-									part='answer'
-									onChange={updated => props.onAnswerChange(questionIndex, updated)}
-								/>
-								{
-									started && !shown && !NightLogic.hasAnswer(question) ?
-										<Button label={complete ? 'Done' : 'Done (No Answer)'} disabled={complete} onClick={() => props.onAnswerDone(questionIndex, question)} />
-										:
-										<Button type={!complete && NightLogic.isAnswerValid(question) && NightLogic.isAnswerFull(question) ? 'primary' : 'default'} label={complete ? 'Done' : 'Done Recording Answer'} disabled={complete || (NightLogic.hasAnswer(question) && !NightLogic.isAnswerValid(question))} onClick={() => props.onAnswerDone(questionIndex, question)} />
-								}
-							</Spacer>
-						</Group>
-						: null
-				}
 			</div>
 		);
 
@@ -277,8 +286,7 @@ export const WakePanel = (props: Props) => {
 					wake={props.wake}
 					index={questionIndex}
 					chosenIDs={NightLogic.getChosenForOutcome(props.game, question)}
-					focus={!NightLogic.isStageDone(props.game, props.wake, stage) && (props.outcomeOfferedAbove !== questionIndex)}
-					primary={props.outcomeOfferedAbove !== questionIndex}
+					focus={!NightLogic.isStageDone(props.game, props.wake, stage)}
 					onApply={ids => props.onApplyOutcome(questionIndex, ids)}
 					onSkip={() => props.onSkipOutcome(questionIndex)}
 				/>

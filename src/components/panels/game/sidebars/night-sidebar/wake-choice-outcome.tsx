@@ -16,7 +16,7 @@ import { Utility } from '../../../../../utils/utility.ts';
 import type { Wake } from '../../../../../logic/night-logic.ts';
 import { styles } from './wake-panel.styles.ts';
 
-export const WakeChoiceOutcome = (props: { game: Game, wake: Wake, index: number, chosenIDs: string[], focus: boolean, primary?: boolean, onApply: (ids: string[]) => void, onSkip: () => void }) => {
+export const WakeChoiceOutcome = (props: { game: Game, wake: Wake, index: number, chosenIDs: string[], focus: boolean, onApply: (ids: string[]) => void, onSkip: () => void }) => {
 	const [ selectedIDs, setSelectedIDs ] = useState(props.chosenIDs);
 	const ref = useRef<HTMLDivElement>(null);
 	const focus = props.focus;
@@ -73,7 +73,7 @@ export const WakeChoiceOutcome = (props: { game: Game, wake: Wake, index: number
 					{outcome.orSelf ? toggles : null}
 					<Spacer orientation='horizontal'>
 						<Button
-							type={(props.primary ?? true) ? 'primary' : 'default'}
+							type='primary'
 							label={labels.button}
 							disabled={!valid || props.game.phase.type !== PhaseType.Night}
 							onClick={() => props.onApply(selected)}

@@ -344,21 +344,21 @@ const main = async () => {
 		await run(() => help.radio('Poisoner'));
 		await shot('night');
 		await run(async () => {
+			// The Poisoner answers on the reveal screen
 			await help.click('Show');
-			await help.closeReveal();
-			await help.tapSeat('Ada');
-			await help.click('Done Recording Answer');
+			document.querySelector('[role=dialog] [role=button][aria-label="Ada"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			await help.wait(250);
+			await help.click('Confirm');
 		});
-		// The reminder to place is offered at the top of the panel, with the rail above it
+		// The reminder to place is offered in the step, below the answered choice
 		await shot('night-choice');
 		await run(async () => {
 			await help.click('Place Reminder');
 			await help.radio('Fortune Teller');
-			await help.click('Show');
-			await help.closeReveal();
+			// The Fortune Teller points, and their choice is tapped on the circle
 			await help.tapSeat('Gwen');
 			await help.tapSeat('Dev');
-			await help.click('Done Recording Answer');
+			await help.confirm('Done');
 			[ ...document.querySelectorAll('div') ].find(d => d.textContent === 'Worked out from the grimoire')?.scrollIntoView({ block: 'center' });
 		});
 		await shot('night-answer');

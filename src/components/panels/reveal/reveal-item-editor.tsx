@@ -37,12 +37,12 @@ export const RevealItemEditor = (props: Props) => {
 		return <ChipsButton title={props.item.text.trim() || 'Characters'} placeholder='Choose a character' options={options} selectedIDs={selectedIDs} onToggle={onToggle} />;
 	};
 
-	// Players always sit in an expander, which says who's selected while it's closed;
-	// a choice nobody has been picked for yet starts open, as it's waiting to be recorded
-	const getPlayerChips = (options: typeof playerOptions, selectedIDs: string[], onToggle: (id: string) => void, choice = false) => {
+	// Players always sit in an expander, which says who's selected while it's closed
+	// (a player's choice is usually made on the reveal screen, or by tapping seats on the grimoire)
+	const getPlayerChips = (options: typeof playerOptions, selectedIDs: string[], onToggle: (id: string) => void) => {
 		const selected = options.filter(o => selectedIDs.includes(o.id)).map(o => o.label);
 		return (
-			<Expander label={selected.length > 0 ? selected.join(', ') : 'Choose players'} startOpen={choice && (selectedIDs.length === 0)}>
+			<Expander label={selected.length > 0 ? selected.join(', ') : 'Choose players'}>
 				<Chips options={options} selectedIDs={selectedIDs} onToggle={onToggle} />
 			</Expander>
 		);
@@ -103,7 +103,7 @@ export const RevealItemEditor = (props: Props) => {
 				return (
 					<>
 						<Text type='h3'>{RevealLogic.getChoiceLabel(content.playerIDs.length, content.min, content.max)}</Text>
-						{getPlayerChips(options, content.playerIDs, id => setContent({ ...content, playerIDs: Utility.toggle(content.playerIDs, id) }), true)}
+						{getPlayerChips(options, content.playerIDs, id => setContent({ ...content, playerIDs: Utility.toggle(content.playerIDs, id) }))}
 					</>
 				);
 			}
