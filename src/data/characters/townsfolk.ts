@@ -353,7 +353,8 @@ export const Townsfolk: Character[] = [
 			Factory.createShowPlayerNumber({
 				id: 'chambermaid_first_2',
 				text: 'How many of them woke tonight',
-				note: 'How many of them woke tonight because of their ability'
+				note: 'How many of them woke tonight because of their ability',
+				answer: { type: 'chosen_woke_tonight' }
 			})
 		],
 		wakesOtherNights: [
@@ -367,7 +368,8 @@ export const Townsfolk: Character[] = [
 			Factory.createShowPlayerNumber({
 				id: 'chambermaid_other_2',
 				text: 'How many of them woke tonight',
-				note: 'How many of them woke tonight because of their ability'
+				note: 'How many of them woke tonight because of their ability',
+				answer: { type: 'chosen_woke_tonight' }
 			})
 		]
 	}),
@@ -526,7 +528,8 @@ export const Townsfolk: Character[] = [
 			Factory.createShowPlayerCharacter({
 				id: 'dreamer_first_2',
 				text: 'They are one of these characters',
-				note: 'One good and one evil character, one of which is theirs'
+				note: 'One good and one evil character, one of which is theirs',
+				answer: { type: 'chosen_character_with_other' }
 			})
 		],
 		wakesOtherNights: [
@@ -541,7 +544,8 @@ export const Townsfolk: Character[] = [
 			Factory.createShowPlayerCharacter({
 				id: 'dreamer_other_2',
 				text: 'They are one of these characters',
-				note: 'One good and one evil character, one of which is theirs'
+				note: 'One good and one evil character, one of which is theirs',
+				answer: { type: 'chosen_character_with_other' }
 			})
 		]
 	}),
@@ -1036,7 +1040,8 @@ export const Townsfolk: Character[] = [
 			Factory.createShowPlayerNumber({
 				id: 'juggler_other_1',
 				text: 'Your correct guesses',
-				note: 'Correct guesses; only after the Juggler\'s first day'
+				note: 'Correct guesses; only after the Juggler\'s first day',
+				answer: { type: 'reminder_count', modifierID: 'juggler_correct' }
 			})
 		],
 		modifiers: [
@@ -1212,14 +1217,16 @@ export const Townsfolk: Character[] = [
 			Factory.createShowPlayerNumber({
 				id: 'mathematician_first_1',
 				text: 'Abilities that worked abnormally since dawn',
-				note: 'Abilities that worked abnormally since dawn'
+				note: 'Abilities that worked abnormally since dawn',
+				answer: { type: 'reminder_count', modifierID: 'mathematician_abnormal' }
 			})
 		],
 		wakesOtherNights: [
 			Factory.createShowPlayerNumber({
 				id: 'mathematician_other_1',
 				text: 'Abilities that worked abnormally since dawn',
-				note: 'Abilities that worked abnormally since dawn'
+				note: 'Abilities that worked abnormally since dawn',
+				answer: { type: 'reminder_count', modifierID: 'mathematician_abnormal' }
 			})
 		],
 		modifiers: [
@@ -1228,7 +1235,8 @@ export const Townsfolk: Character[] = [
 				label: 'Abnormal',
 				type: 'assigned',
 				text: 'This player\'s ability worked abnormally because of another character.',
-				max: null
+				max: null,
+				expires: 'dawn'
 			})
 		]
 	}),
@@ -1777,7 +1785,8 @@ export const Townsfolk: Character[] = [
 			Factory.createShowPlayerPrompt({
 				id: 'shugenja_first_1',
 				note: 'The direction of the nearest evil player',
-				text: 'Your nearest evil player is this way'
+				text: 'Your nearest evil player is this way',
+				answer: { type: 'nearest_evil_direction' }
 			})
 		]
 	}),

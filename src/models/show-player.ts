@@ -13,9 +13,12 @@ interface _ShowPlayer {
 // Text only, with nothing else shown
 export interface ShowPlayerPrompt extends _ShowPlayer {
 	type: ShowPlayerType.Prompt;
-	// Fills in the secret text on this reminder of the waking character (eg the Mezepheles' word); null if there's nothing to fill in
+	// fromReminder: fills in the secret text on this reminder of the waking character (eg the Mezepheles' word)
+	// answer: how to work out the true answer from the grimoire, if it can be (eg the Shugenja's direction)
+	// null if there's nothing to fill in or work out
 	data: {
-		fromReminder: string;
+		fromReminder?: string;
+		answer?: AnswerRule | null;
 	} | null
 }
 
@@ -159,6 +162,14 @@ export type AnswerRule =
 	| { type: 'executed_character' }
 	// The character of the chosen player
 	| { type: 'chosen_character' }
+	// The character of the chosen player, for the Storyteller to show alongside a character of the other alignment (eg the Dreamer's)
+	| { type: 'chosen_character_with_other' }
+	// How many of the chosen players woke tonight for their own ability, before now (eg the Chambermaid's)
+	| { type: 'chosen_woke_tonight' }
+	// How many players hold this reminder of the waking character (eg the Juggler's Correct)
+	| { type: 'reminder_count', modifierID: string }
+	// Which way round the circle the nearest evil player sits (eg the Shugenja's)
+	| { type: 'nearest_evil_direction' }
 	// Whether any chosen player is of this role (counting reminders that make them register as it to the waking player)
 	| { type: 'chosen_include', role: RoleType }
 	// Whether the chosen players are all the same alignment

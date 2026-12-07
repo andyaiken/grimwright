@@ -1,5 +1,5 @@
+import type { AnswerRule, CharacterChange, ChoiceOutcome, ShowPlayer } from '../models/show-player';
 import type { BagModifier, PlayerModifier } from '../models/modifier';
-import type { CharacterChange, ChoiceOutcome, ShowPlayer } from '../models/show-player';
 import { AbilityStyle } from '../enums/ability-style';
 import { BagAdjustmentType } from '../enums/bag-adjustment-type';
 import type { Character } from '../models/character';
@@ -195,9 +195,20 @@ export class HomebrewCharacterLogic {
 		const change = (c: CharacterChange | null | undefined): CharacterChange | null =>
 			(c?.type === 'swap_with_demon') && (c.modifierID === id) ? { ...c, modifierID: null } : (c ?? null);
 
+		// A count of a reminder that's gone can't be worked out any more
+		const answer = (rule: AnswerRule | null | undefined): AnswerRule | null =>
+			(rule?.type === 'reminder_count') && (rule.modifierID === id) ? null : (rule ?? null);
+
 		switch (step.type) {
-			case ShowPlayerType.Prompt:
-				return step.data?.fromReminder === id ? { ...step, data: null } : step;
+			case ShowPlayerType.Prompt: {
+				if (step.data?.fromReminder !== id) {
+					return step;
+				}
+				const { fromReminder: _, ...rest } = step.data;
+				return { ...step, data: rest.answer ? rest : null };
+			}
+			case ShowPlayerType.Number:
+				return step.data?.answer ? { ...step, data: { answer: answer(step.data.answer) } } : step;
 			case ShowPlayerType.Character:
 				return step.data.fromReminder === id ? { ...step, data: { ...step.data, fromReminder: null } } : step;
 			case ShowPlayerType.Player:

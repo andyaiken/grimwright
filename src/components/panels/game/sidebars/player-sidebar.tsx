@@ -1,4 +1,4 @@
-import { ArrowUpToLine, RotateCcw, RotateCw } from 'lucide-react';
+import { ArrowUpToLine, Plus, RotateCcw, RotateCw } from 'lucide-react';
 import { AlertLogic } from '../../../../logic/alert-logic.ts';
 import { AlignmentType } from '../../../../enums/alignment-type.ts';
 import { Button } from '../../../controls/button.tsx';
@@ -138,6 +138,8 @@ export const PlayerSidebar = (props: Props) => {
 	const day = DayLogic.getDay(props.game);
 	const executedToday = day ? DayLogic.getExecutedPlayerIDs(day).length : 0;
 	const told = HistoryLogic.getPlayerRecords(props.game, player);
+	// Setup reminders of a character they were given once the game was under way (eg the Drunk's); during setup, the setup list covers them
+	const unplaced = props.game.phase.type === PhaseType.Setup ? [] : SetupLogic.getUnplacedSetupModifiers(player);
 
 	return (
 		<Spacer>
@@ -145,6 +147,35 @@ export const PlayerSidebar = (props: Props) => {
 				player.character ?
 					<CharacterPanel character={player.character} wakes={false} />
 					: null
+			}
+			{
+				unplaced.map(modifier => (
+					<Callout key={modifier.id} type='warning'>
+						<Spacer>
+							<Text>
+								{
+									modifier.data.type === 'self'
+										? `The ${player.character?.name} has a setup reminder: ${modifier.label || modifier.data.text}. Place it, then make any choice on it under Reminders.`
+										: `The ${player.character?.name} has a setup reminder: ${modifier.label || modifier.data.text}. Choose who gets it.`
+								}
+							</Text>
+							{
+								modifier.data.type === 'self' ?
+									<Button icon={Plus} label='Place Reminder' onClick={() => props.onChange(GameLogic.placeModifier(props.game, player.id, modifier.id, player.id))} />
+									:
+									<Chips
+										options={props.game.players
+											.filter(p => SetupLogic.isModifierEligible(props.game, player, modifier, p))
+											.map(p => ({ id: p.id, label: p.name, role: p.character?.role ?? null }))}
+										selectedIDs={modifier.data.playerIDs}
+										onToggle={id => props.onChange(modifier.data.playerIDs.includes(id)
+											? GameLogic.removeModifier(props.game, player.id, modifier.id, id)
+											: GameLogic.placeModifier(props.game, player.id, modifier.id, id))}
+									/>
+							}
+						</Spacer>
+					</Callout>
+				))
 			}
 			{
 				player.character?.role === RoleType.Traveller ?

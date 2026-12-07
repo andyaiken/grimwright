@@ -1,6 +1,7 @@
 import type { AnswerRule, ShowPlayer } from '../models/show-player';
 import type { RevealContent, RevealItem } from '../models/reveal';
 import { AlignmentType } from '../enums/alignment-type';
+import { CharacterLogic } from './character-logic';
 import { DayLogic } from './day-logic';
 import { EffectType } from '../enums/effect-type';
 import type { Game } from '../models/game';
@@ -21,11 +22,16 @@ export interface WorkedAnswer {
 	working: string[];
 	// Reasons the Storyteller might give a different answer, eg the player is poisoned
 	cautions: string[];
+	// Only part of what to show: the Storyteller adds the rest (eg a character of the other alignment, for the Dreamer)
+	partial?: boolean;
+	// The answer in a few words, for answers that aren't shown as content (eg 'Clockwise', which the Storyteller points out)
+	summary?: string;
 }
 
 export class AnswerLogic {
 	static getRule = (step: ShowPlayer | undefined): AnswerRule | null => {
 		switch (step?.type) {
+			case ShowPlayerType.Prompt:
 			case ShowPlayerType.Number:
 			case ShowPlayerType.YesNo:
 			case ShowPlayerType.Alignment:
@@ -67,7 +73,13 @@ export class AnswerLogic {
 			}
 		});
 
-		return { content: result.content, working: result.working, cautions: cautions.filter((c, n) => cautions.indexOf(c) === n) };
+		return {
+			content: result.content,
+			working: result.working,
+			cautions: cautions.filter((c, n) => cautions.indexOf(c) === n),
+			...(result.partial ? { partial: true } : {}),
+			...(result.summary ? { summary: result.summary } : {})
+		};
 	};
 
 	// The players picked in the nearest earlier choice in this wake
@@ -85,7 +97,7 @@ export class AnswerLogic {
 
 	private static describe = (player: Player) => `${player.name}: ${AnswerLogic.isEvil(player) ? 'evil' : 'good'}`;
 
-	private static evaluate = (game: Game, rule: AnswerRule, owner: Player, chosen: Player[] | null): { content: RevealContent, working: string[], involved: Player[] } | null => {
+	private static evaluate = (game: Game, rule: AnswerRule, owner: Player, chosen: Player[] | null): { content: RevealContent, working: string[], involved: Player[], partial?: boolean, summary?: string } | null => {
 		const players = game.players;
 		const count = players.length;
 
@@ -170,6 +182,86 @@ export class AnswerLogic {
 					involved: [ target ]
 				};
 			}
+			case 'chosen_character_with_other': {
+				const target = chosen?.[ 0 ];
+				if (!target?.character) {
+					return null;
+				}
+				const good = (target.character.role === RoleType.Townsfolk) || (target.character.role === RoleType.Outsider);
+				const evil = (target.character.role === RoleType.Minion) || (target.character.role === RoleType.Demon);
+				const other = good ? 'evil' : (evil ? 'good' : 'other');
+				return {
+					content: { type: 'characters', characterIDs: [ target.character.id ] },
+					working: [ `${target.name} is the ${target.character.name}`, `Add a character of the ${other} alignment` ],
+					involved: [ target ],
+					partial: true,
+					summary: `${target.character.name}, and one ${other === 'other' ? 'of the other alignment' : other}`
+				};
+			}
+			case 'chosen_woke_tonight': {
+				if (!chosen || (chosen.length === 0)) {
+					return null;
+				}
+				const records = AnswerLogic.getTonight(game)?.steps ?? [];
+				const working = chosen.map(p => {
+					// Steps of their own character, or the one they believe they are (eg the Drunk's), not anyone else's reminder
+					const believed = GameLogic.getEffectsOnPlayer(game, p).find(e => e.type === EffectType.BelievesTheyAre);
+					const believedID = believed?.type === EffectType.BelievesTheyAre ? believed.data.characterID : null;
+					const own = [ p.character, believedID ? CharacterLogic.getCharacters().find(c => c.id === believedID) : null ]
+						.flatMap(c => c ? [ ...c.wakesFirstNight, ...c.wakesOtherNights ] : [])
+						.map(s => s.id);
+					const woke = records.some(r => (r.playerID === p.id) && !r.ignored && own.includes(r.stepID));
+					return { woke, text: `${p.name} (${p.character?.name ?? 'no character'}): ${woke ? 'woke' : 'has not woken'}` };
+				});
+				return {
+					content: { type: 'number', value: working.filter(w => w.woke).length },
+					working: working.map(w => w.text),
+					involved: chosen
+				};
+			}
+			case 'reminder_count': {
+				const modifier = GameLogic.findPlayerModifier(game, owner.id, rule.modifierID);
+				if (!modifier) {
+					return null;
+				}
+				const holders = GameLogic.getPlacedPlayers(game, modifier);
+				const label = modifier.label || 'this reminder';
+				return {
+					content: { type: 'number', value: holders.length },
+					working: holders.length > 0 ? holders.map(p => `${p.name} has ${label}`) : [ `Nobody has ${label}` ],
+					involved: []
+				};
+			}
+			case 'nearest_evil_direction': {
+				const index = players.findIndex(p => p.id === owner.id);
+				const find = (step: number) => {
+					for (let i = 1; i < count; i++) {
+						const p = players[ (((index + (step * i)) % count) + count) % count ];
+						if (AnswerLogic.isEvil(p)) {
+							return { player: p, seats: i };
+						}
+					}
+					return null;
+				};
+				const clockwise = find(1);
+				const anticlockwise = find(-1);
+				if (!clockwise || !anticlockwise) {
+					return null;
+				}
+				const summary = clockwise.seats < anticlockwise.seats
+					? 'Clockwise'
+					: (anticlockwise.seats < clockwise.seats ? 'Anticlockwise' : 'Equally close: either way');
+				const seats = (n: number) => `${n} ${n === 1 ? 'seat' : 'seats'}`;
+				return {
+					content: { type: 'none' },
+					working: [
+						`Clockwise: ${clockwise.player.name}, ${seats(clockwise.seats)} away`,
+						`Anticlockwise: ${anticlockwise.player.name}, ${seats(anticlockwise.seats)} away`
+					],
+					involved: [ clockwise.player, anticlockwise.player ].filter((p, n, all) => all.indexOf(p) === n),
+					summary: summary
+				};
+			}
 			case 'chosen_include': {
 				if (!chosen || (chosen.length === 0)) {
 					return null;
@@ -243,16 +335,28 @@ export class AnswerLogic {
 		}
 	};
 
+	// Tonight's records, or during the day, those of the night to come
+	private static getTonight = (game: Game) => {
+		const night = game.phase.type === PhaseType.Night ? Math.max(1, game.phase.number) : game.phase.number + 1;
+		return game.history.nights.find(n => n.number === night) ?? null;
+	};
+
 	// The day before tonight (the night after Day N is Night N + 1), or the current day
 	private static getDayJustGone = (game: Game) => {
 		const night = game.phase.type === PhaseType.Night ? game.phase.number : game.phase.number + 1;
 		return game.history.days.find(d => d.number === night - 1) ?? null;
 	};
 
+	// Whether the answer can be put into the item, rather than only told to the Storyteller (eg a direction to point in)
+	static canApply = (answer: WorkedAnswer) => answer.content.type !== 'none';
+
 	// Whether the item already shows this answer
 	static matches = (item: RevealItem, answer: WorkedAnswer) => {
 		const a = item.content;
 		const b = answer.content;
+		if ((a.type === 'characters') && (b.type === 'characters') && answer.partial) {
+			return b.characterIDs.every(id => a.characterIDs.includes(id));
+		}
 		if ((a.type === 'number') && (b.type === 'number')) {
 			return a.value === b.value;
 		}
@@ -270,11 +374,27 @@ export class AnswerLogic {
 
 	// The item with the worked-out answer in place
 	static apply = (item: RevealItem, answer: WorkedAnswer): RevealItem => {
+		const a = item.content;
+		const b = answer.content;
+		if ((a.type === 'characters') && (b.type === 'characters') && answer.partial) {
+			// Keeps whatever the Storyteller has added alongside, in character type order (good first),
+			// so where the true answer sits doesn't give it away
+			const order = [ RoleType.Townsfolk, RoleType.Outsider, RoleType.Minion, RoleType.Demon, RoleType.Traveller ];
+			const rank = (id: string) => {
+				const index = order.indexOf(CharacterLogic.getCharacter(id).role);
+				return index === -1 ? order.length : index;
+			};
+			const ids = [ ...a.characterIDs, ...b.characterIDs.filter(id => !a.characterIDs.includes(id)) ];
+			return { ...item, content: { ...a, characterIDs: [ ...ids ].sort((x, y) => rank(x) - rank(y)) } };
+		}
 		return (item.content.type === answer.content.type) ? { ...item, content: answer.content } : item;
 	};
 
 	// A short form of the answer, eg '1', 'Yes' or 'Imp'
 	static describeAnswer = (answer: WorkedAnswer, characterName: (id: string) => string) => {
+		if (answer.summary) {
+			return answer.summary;
+		}
 		const c = answer.content;
 		switch (c.type) {
 			case 'number':

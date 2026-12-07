@@ -11,6 +11,7 @@ import { GrimoireViewLogic } from '../../../logic/grimoire-view-logic.ts';
 import type { Player } from '../../../models/player.ts';
 import { Tag } from '../../controls/tag.tsx';
 import { Text } from '../../controls/text.tsx';
+import { TextBox } from '../../controls/textbox.tsx';
 
 interface Props {
 	game: Game;
@@ -152,6 +153,18 @@ export const PlayerRemindersPanel = (props: Props) => {
 											? <Expander key={effect.id} label='Change character' secondary={DescriptionLogic.describeCharacter(effect.data.characterID)}>{chips}</Expander>
 											: <div key={effect.id} {...stylex.props(styles.choice)}><Text type='dimmed'>Choose a character</Text>{chips}</div>;
 									})
+								}
+								{
+									// Secret text a reminder holds (eg the Amnesiac's ability), as chosen during setup
+									GameLogic.getSecretEffects(modifier).map(effect => (
+										<TextBox
+											key={effect.id}
+											value={effect.data.text}
+											placeholder={`${effect.data.label || 'Secret'} (optional)`}
+											maxLength={100}
+											onChange={value => props.onChange(GameLogic.setEffectSecret(props.game, owner.id, modifier.id, effect.id, value))}
+										/>
+									))
 								}
 							</li>
 						))}

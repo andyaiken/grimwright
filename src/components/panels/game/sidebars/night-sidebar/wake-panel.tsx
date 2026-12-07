@@ -84,9 +84,11 @@ export const WakePanel = (props: Props) => {
 						<div {...stylex.props(styles.workedValue)}>{AnswerLogic.describeAnswer(answer, id => CharacterLogic.getCharacter(id).name)}</div>
 					</div>
 					{
-						matches ?
-							<Tag>Filled in</Tag>
-							: <Button icon={Sparkles} label='Use This Answer' onClick={() => props.onItemsChange(props.items.map((i, n) => (n === index) && i ? AnswerLogic.apply(i, answer) : i))} />
+						!AnswerLogic.canApply(answer) ?
+							null
+							: matches ?
+								<Tag>Filled in</Tag>
+								: <Button icon={Sparkles} label='Use This Answer' onClick={() => props.onItemsChange(props.items.map((i, n) => (n === index) && i ? AnswerLogic.apply(i, answer) : i))} />
 					}
 				</div>
 				<ul {...stylex.props(styles.working)}>

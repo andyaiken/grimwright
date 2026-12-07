@@ -123,7 +123,7 @@ export class HomebrewEditorLogic {
 			case ShowPlayerType.StorytellerAction:
 				return step.data.action.trim() || 'Something the Storyteller does';
 			case ShowPlayerType.Prompt:
-				return step.data?.fromReminder ? `Shows text, from ${HomebrewEditorLogic.reminderLabel(character, step.data.fromReminder)}` : 'Shows text';
+				return (step.data?.fromReminder ? `Shows text, from ${HomebrewEditorLogic.reminderLabel(character, step.data.fromReminder)}` : 'Shows text') + answer(step.data?.answer);
 			case ShowPlayerType.YouAre:
 				return step.data.includeAlignment ? 'Shows their character and alignment' : 'Shows their character';
 			case ShowPlayerType.Character: {
@@ -177,10 +177,12 @@ export class HomebrewEditorLogic {
 	// The answers the app can work out for each kind of step
 	static getAnswerRuleTypes = (type: ShowPlayerType): AnswerRuleType[] => {
 		switch (type) {
+			case ShowPlayerType.Prompt:
+				return [ 'nearest_evil_direction' ];
 			case ShowPlayerType.Number:
-				return [ 'evil_living_neighbours', 'evil_pairs', 'dead_evil', 'demon_to_minion' ];
+				return [ 'evil_living_neighbours', 'evil_pairs', 'dead_evil', 'demon_to_minion', 'chosen_woke_tonight', 'reminder_count' ];
 			case ShowPlayerType.Character:
-				return [ 'executed_character', 'chosen_character', 'in_play' ];
+				return [ 'executed_character', 'chosen_character', 'chosen_character_with_other', 'in_play' ];
 			case ShowPlayerType.YesNo:
 				return [ 'chosen_include', 'chosen_same_alignment', 'nominated_today', 'voted_today' ];
 			case ShowPlayerType.Alignment:
@@ -199,6 +201,9 @@ export class HomebrewEditorLogic {
 				return { type: type, role: RoleType.Minion };
 			case 'in_play':
 				return { type: type, role: RoleType.Outsider };
+			case 'reminder_count':
+				// The editor asks which reminder
+				return { type: type, modifierID: '' };
 			default:
 				return { type: type };
 		}
@@ -219,6 +224,14 @@ export class HomebrewEditorLogic {
 				return 'who was executed today';
 			case 'chosen_character':
 				return 'the chosen player\'s character';
+			case 'chosen_character_with_other':
+				return 'the chosen player\'s character, and one of the other alignment';
+			case 'chosen_woke_tonight':
+				return 'how many chosen players woke tonight';
+			case 'reminder_count':
+				return 'how many players have a reminder';
+			case 'nearest_evil_direction':
+				return 'which way the nearest evil player sits';
 			case 'chosen_include': {
 				const role = typeof rule === 'string' ? null : (rule as { role?: RoleType }).role;
 				return `whether a chosen player is ${role ? `a ${role}` : 'a character type'}`;

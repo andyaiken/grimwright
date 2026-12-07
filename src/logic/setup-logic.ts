@@ -434,6 +434,14 @@ export class SetupLogic {
 			&& GameLogic.getCharacterEffects(modifier).every(e => e.data.characterID !== '');
 	};
 
+	// A player's own setup reminders that still need placing, eg the Drunk's when someone becomes the Drunk partway through the game;
+	// the Storyteller places them, and then makes any choice on them (eg who the Drunk thinks they are)
+	static getUnplacedSetupModifiers = (player: Player): PlayerModifier[] => {
+		return (player.character?.modifiers ?? [])
+			.filter(m => m.type === ModifierType.PlayerModifier)
+			.filter(m => (m.data.setup === 'yes') && (m.data.playerIDs.length < (m.data.max ?? 1)));
+	};
+
 	// Places each required setup modifier that has no real choice of seat, eg the Drunk's own reminder,
 	// or one whose only eligible players are exactly as many as it still needs
 	static autoPlaceModifiers = (game: Game): Game => {

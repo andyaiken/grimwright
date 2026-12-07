@@ -55,7 +55,7 @@ export const StepEditor = (props: Props) => {
 
 	// The answer the app can work out from the grimoire, for steps that have one
 	const getAnswer = () => {
-		if ((step.type !== ShowPlayerType.Character) && (step.type !== ShowPlayerType.YesNo) && (step.type !== ShowPlayerType.Number) && (step.type !== ShowPlayerType.Alignment)) {
+		if ((step.type !== ShowPlayerType.Prompt) && (step.type !== ShowPlayerType.Character) && (step.type !== ShowPlayerType.YesNo) && (step.type !== ShowPlayerType.Number) && (step.type !== ShowPlayerType.Alignment)) {
 			return null;
 		}
 		const rule = step.data?.answer ?? null;
@@ -82,6 +82,19 @@ export const StepEditor = (props: Props) => {
 						</Field>
 						: null
 				}
+				{
+					rule?.type === 'reminder_count' ?
+						<Field label='Reminder' hint={reminders.length > 0 ? 'Counts the players who have it' : 'Add a reminder to count'}>
+							<PickerButton
+								label={reminders.find(r => r.id === rule.modifierID)?.label || 'Choose a reminder'}
+								title='Reminder'
+								options={reminders.map(r => ({ id: r.id, label: r.label || 'Untitled reminder' }))}
+								selectedID={rule.modifierID}
+								onChange={id => setRule({ ...rule, modifierID: id })}
+							/>
+						</Field>
+						: null
+				}
 			</FieldRow>
 		);
 	};
@@ -90,15 +103,22 @@ export const StepEditor = (props: Props) => {
 		switch (step.type) {
 			case ShowPlayerType.Prompt:
 				return (
-					<Field label='Fill in from a reminder' hint={secretOptions.length > 0 ? 'Adds the secret text chosen on it, eg the secret word' : 'Needs a reminder with a secret text effect'}>
-						<PickerButton
-							label={secretOptions.find(r => r.id === step.data?.fromReminder)?.label ?? 'None'}
-							title='Fill in from a reminder'
-							options={[ { id: 'none', label: 'None' }, ...secretOptions ]}
-							selectedID={step.data?.fromReminder ?? 'none'}
-							onChange={id => update({ data: id === 'none' ? null : { fromReminder: id } })}
-						/>
-					</Field>
+					<>
+						<Field label='Fill in from a reminder' hint={secretOptions.length > 0 ? 'Adds the secret text chosen on it, eg the secret word' : 'Needs a reminder with a secret text effect'}>
+							<PickerButton
+								label={secretOptions.find(r => r.id === step.data?.fromReminder)?.label ?? 'None'}
+								title='Fill in from a reminder'
+								options={[ { id: 'none', label: 'None' }, ...secretOptions ]}
+								selectedID={step.data?.fromReminder ?? 'none'}
+								onChange={id => {
+									const answer = step.data?.answer ?? null;
+									const data = { ...(id === 'none' ? {} : { fromReminder: id }), ...(answer ? { answer: answer } : {}) };
+									update({ data: Object.keys(data).length > 0 ? data : null });
+								}}
+							/>
+						</Field>
+						{getAnswer()}
+					</>
 				);
 			case ShowPlayerType.YouAre:
 				return <Toggle label='Include their alignment' checked={step.data.includeAlignment} onChange={value => update({ data: { includeAlignment: value } })} />;

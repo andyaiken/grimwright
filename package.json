@@ -1,7 +1,7 @@
 {
 	"name": "grimwright",
 	"private": true,
-	"version": "3.3.1",
+	"version": "3.3.2",
 	"type": "module",
 	"scripts": {
 		"start": "vite",
@@ -15,7 +15,7 @@
 	"dependencies": {
 		"@fontsource-variable/figtree": "^5.3.0",
 		"@stylexjs/stylex": "^0.19.2",
-		"lucide-react": "^1.83.0",
+		"lucide-react": "^1.84.0",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"uuid": "^14.0.3"
@@ -42,5 +42,8 @@
 	},
 	"engines": {
 		"node": ">=24"
+	},
+	"allowScripts": {
+		"@parcel/watcher@2.6.0": true
 	}
 }

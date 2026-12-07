@@ -329,13 +329,15 @@ export class Factory {
 		};
 	};
 
-	static createShowPlayerPrompt = (data: { id: string, text: string, note?: string, fromReminder?: string }): ShowPlayerPrompt => {
+	static createShowPlayerPrompt = (data: { id: string, text: string, note?: string, fromReminder?: string, answer?: AnswerRule }): ShowPlayerPrompt => {
 		return {
 			id: data.id,
 			text: data.text || '',
 			note: data.note || '',
 			type: ShowPlayerType.Prompt,
-			data: data.fromReminder ? { fromReminder: data.fromReminder } : null
+			data: (data.fromReminder || data.answer)
+				? { ...(data.fromReminder ? { fromReminder: data.fromReminder } : {}), ...(data.answer ? { answer: data.answer } : {}) }
+				: null
 		};
 	};
 
