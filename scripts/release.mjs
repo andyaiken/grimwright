@@ -31,6 +31,6 @@ console.log(`\nVersion ${before} -> ${after}\n`);
 
 // Builds first, so a broken build stops here rather than after the screenshots
 run('run', 'build');
-run('run', 'help:screenshots');
+run('run', 'screenshots');
 
 console.log(`\nGrimwright ${after} is ready to commit.`);

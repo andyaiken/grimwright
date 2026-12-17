@@ -9,8 +9,8 @@
 		"update": "npx npm-check-updates --peer --interactive --format group",
 		"lint": "eslint .",
 		"typecheck": "tsc -b",
-		"help:screenshots": "node scripts/help-screenshots.mjs",
-		"flag:hash": "node scripts/feature-flag-hash.mjs",
+		"screenshots": "node scripts/help-screenshots.mjs",
+		"hash": "node scripts/feature-flag-hash.mjs",
 		"release": "node scripts/release.mjs"
 	},
 	"dependencies": {

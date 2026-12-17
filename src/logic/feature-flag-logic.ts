@@ -3,7 +3,7 @@
 // (this keeps features out of sight, it isn't security: anyone can still edit their own local storage).
 //
 // To add a flag, get its code word's hash with
-//   npm run flag:hash -- "the code word"
+//   npm run hash -- "the code word"
 // and add an entry to featureFlags. This file has no imports, so that script can load it directly.
 
 export interface FeatureFlag {

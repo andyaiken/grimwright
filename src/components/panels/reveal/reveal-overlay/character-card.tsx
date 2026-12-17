@@ -1,9 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
-import { AlignmentType } from '../../../../enums/alignment-type.ts';
+import type { AlignmentType } from '../../../../enums/alignment-type.ts';
 import type { Character } from '../../../../models/character.ts';
 import { CharacterArt } from '../../character-art.tsx';
 import { ColourLogic } from '../../../../logic/colour-logic.ts';
-import { RoleType } from '../../../../enums/role-type.ts';
 
 interface Props {
 	character: Character;
@@ -11,7 +10,7 @@ interface Props {
 	// 'standard' is the full card, with the ability; 'compact' is a tile for showing several characters at once;
 	// 'offer' is a tile with the ability, for a player choosing between a few characters
 	size: 'standard' | 'compact' | 'offer';
-	// Shown as a pill on the card, when the player is told their alignment
+	// Picks the art for that alignment, when the player is told it; the alignment itself is shown beside the card, not on it
 	alignment?: AlignmentType | null;
 	// Sushi Buffet with Tor: the player drafts blind, so the card shows only the type and how the ability is used
 	abilityStyleOnly?: boolean;
@@ -109,21 +108,6 @@ const styles = stylex.create({
 	},
 	ruleOffer: {
 		margin: '16px 0 14px'
-	},
-	alignment: {
-		display: 'inline-flex',
-		alignItems: 'center',
-		gap: '10px',
-		marginTop: '28px',
-		padding: '8px 18px 8px 14px',
-		borderRadius: '999px',
-		fontSize: '20px',
-		fontWeight: '700'
-	},
-	dot: {
-		width: '10px',
-		height: '10px',
-		borderRadius: '50%'
 	}
 });
 
@@ -136,8 +120,6 @@ export const CharacterCard = (props: Props) => {
 	const blind = !!props.abilityStyleOnly;
 	const sizeStyle = { standard: styles.standard, compact: styles.compact, offer: styles.offer }[ props.size ];
 	const mix = (percent: number) => `color-mix(in srgb, ${colour} ${percent}%, transparent)`;
-	// The alignment's colour is good's or evil's, whatever the character's role
-	const teamColour = ColourLogic.roleColour(props.alignment === AlignmentType.Evil ? RoleType.Demon : RoleType.Townsfolk);
 
 	return (
 		<div
@@ -163,14 +145,6 @@ export const CharacterCard = (props: Props) => {
 						<div {...stylex.props(styles.rule, offer && styles.ruleOffer)} style={{ backgroundColor: mix(60) }} />
 						<div {...stylex.props(styles.ability, offer && styles.abilityOffer)}>{c.ability}</div>
 					</>
-					: null
-			}
-			{
-				standard && props.alignment ?
-					<div {...stylex.props(styles.alignment)} style={{ color: teamColour, backgroundColor: `color-mix(in srgb, ${teamColour} 16%, transparent)` }}>
-						<span {...stylex.props(styles.dot)} style={{ backgroundColor: teamColour }} />
-						{props.alignment}
-					</div>
 					: null
 			}
 		</div>

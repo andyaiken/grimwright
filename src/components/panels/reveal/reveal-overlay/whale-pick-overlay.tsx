@@ -12,7 +12,6 @@ import { RoleType } from '../../../../enums/role-type.ts';
 import { SetupLogic } from '../../../../logic/setup-logic.ts';
 import { darkTheme } from '../../../../themes.ts';
 import { palette } from '../../../../tokens.stylex.ts';
-import { useSettings } from '../../../../context/settings-context.ts';
 
 interface Props {
 	game: Game;
@@ -136,15 +135,14 @@ const styles = stylex.create({
 	}
 });
 
-type Stage = 'before' | 'choose' | 'after';
+type Stage = 'choose' | 'after';
 
 // Whale Buffet: the player is told the type their seat was dealt and picks any character of it from a row of cards, then hands the iPad back.
 // The Storyteller has to tap to close the last screen, so the next player never sees this one's pick.
 export const WhalePickOverlay = (props: Props) => {
-	const { settings } = useSettings();
 	const player = GameLogic.findPlayer(props.game, props.playerID);
 	const role = player?.dealtRole ?? null;
-	const [ stage, setStage ] = useState<Stage>(settings.handOver ? 'before' : 'choose');
+	const [ stage, setStage ] = useState<Stage>('choose');
 	// A player asked to reconsider has no pick, so this only starts filled when the Storyteller reopens a seat that has one
 	const [ chosenID, setChosenID ] = useState<string | null>(player?.character?.id ?? null);
 	const monograms = useMemo(() => GrimoireViewLogic.getMonograms(props.game), [ props.game ]);
@@ -209,7 +207,6 @@ export const WhalePickOverlay = (props: Props) => {
 	);
 
 	const hints: Record<Stage, string> = {
-		before: 'Tap when they have it',
 		choose: 'Scroll left and right for more characters, then tap one and confirm it',
 		after: 'Tap to close'
 	};
@@ -223,14 +220,11 @@ export const WhalePickOverlay = (props: Props) => {
 			aria-label={`${player?.name ?? 'Player'} picks a character`}
 			{...stylex.props(darkTheme, styles.overlay, tappable && styles.tappable)}
 			onClick={() => {
-				if (stage === 'before') {
-					setStage('choose');
-				} else if (stage === 'after') {
+				if (stage === 'after') {
 					props.onClose();
 				}
 			}}
 		>
-			{stage === 'before' ? getCover(`Hand the iPad to ${player?.name}`) : null}
 			{stage === 'choose' ? getChoose() : null}
 			{stage === 'after' ? getCover('Pass the iPad back to the Storyteller') : null}
 			<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>

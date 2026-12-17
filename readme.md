@@ -47,7 +47,7 @@ Vite serves the app locally. It is served under the `/grimwright/` path, so open
 | `npm run build` | Type-checks and builds the app into `dist/` |
 | `npm run typecheck` | Type-checks only |
 | `npm run lint` | Runs ESLint |
-| `npm run help:screenshots` | Retakes the Help page's screenshots in `public/help/` (needs Chrome installed; set `CHROME_PATH` to use another browser) |
+| `npm run screenshots` | Retakes the Help page's screenshots in `public/help/` (needs Chrome installed; set `CHROME_PATH` to use another browser) |
 | `npm run release [patch\|minor\|major]` | Bumps the version, builds, and retakes the Help screenshots. Nothing is committed or tagged |
 | `npm run update` | Checks dependencies for updates, interactively |
 

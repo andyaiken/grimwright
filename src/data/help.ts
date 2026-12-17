@@ -1,5 +1,5 @@
 // The Help page's content: every feature, grouped by what you're doing.
-// Screenshots live in public/help/<screenshot>.jpg and are made by `npm run help:screenshots`;
+// Screenshots live in public/help/<screenshot>.jpg and are made by `npm run screenshots`;
 // a topic whose screenshot is missing still reads fine without it.
 
 export interface HelpTopic {
@@ -48,8 +48,7 @@ export const HelpContent: HelpSection[] = [
 					'Appearance: Auto follows the iPad\'s light or dark mode; Light and Dark override it.',
 					'Sidebar position: put the game panel on the left or right of the grimoire.',
 					'Phase tint (on by default): a cool night sky or a warm day behind the circle, so the phase is obvious from across the table.',
-					'Chimes (off by default): a soft bell at dusk and dawn.',
-					'Hand-over screen (off by default): reveals start with "Hand the iPad to …" and end with a cover, so you never have to look at what a player is shown.'
+					'Chimes (off by default): a soft bell at dusk and dawn.'
 				],
 				screenshot: 'settings'
 			},
@@ -157,7 +156,6 @@ export const HelpContent: HelpSection[] = [
 				],
 				tips: [
 					'The cards don\'t say who else has picked a character, so players can\'t learn each other\'s choices.',
-					'With the hand-over screen turned on in Settings, it starts with a screen naming who to hand the iPad to.',
 					'Press Escape to close it without a pick. Opening it again for a player who has picked starts with their pick chosen.'
 				],
 				screenshot: 'whale-pick'
@@ -187,7 +185,6 @@ export const HelpContent: HelpSection[] = [
 					'Once they confirm, the screen says to pass the iPad back. Tap it to close, so the next player doesn\'t see the pick.'
 				],
 				tips: [
-					'With the hand-over screen turned on in Settings, the offer starts with a screen naming who to hand the iPad to.',
 					'Press Escape to close the offer without a pick. Show (their name) Again opens the same offer again.'
 				],
 				screenshot: 'draft-offer'
@@ -339,7 +336,7 @@ export const HelpContent: HelpSection[] = [
 				title: 'Showing, ignoring and answers',
 				summary: 'Each step says what to show the player. Show opens it full screen for them; Ignore skips it. Space shows the current step. Steps shown together, like Demon info\'s Minions and bluffs, share one card.',
 				steps: [
-					'When a player is asked something (to choose players or characters, or to answer yes or no), Show asks them on the reveal screen: they tap their answer and confirm it, and it\'s recorded.',
+					'When a player is asked something (to choose players or characters, or to answer yes or no), Show asks them on the reveal screen: they tap their answer and confirm it, and it\'s recorded. The screen then says to pass the iPad back; tap it to close.',
 					'If they point instead, tap their choice on the circle (or use the list in the step), then tap Done. With no answer, Skip passes over the question.',
 					'Choices that place a reminder, like the Poisoner\'s, then offer it in the step, on the player they chose: Place Reminder, or Skip. To place it on someone else, use Change who.',
 					'Kills and character changes are applied from the step itself, beside any warnings.'
@@ -434,7 +431,7 @@ export const HelpContent: HelpSection[] = [
 					'The builder opens over the game with the first type selected. Choose another from the horizontal row or ⋯, fill in its details, then tap Show at the bottom. Each custom reveal shows one item. Close the builder with ✕, Escape or a tap outside it.',
 					'During the night, use Reveal beside End Night to build a reveal for the group.',
 					'When a reveal names players, it shows a map of the table with their seats lit and the viewer\'s own seat at the bottom, marked "You".',
-					'Tap anywhere to close it. With the hand-over screen on, it starts and ends with a cover.'
+					'Tap anywhere to close it.'
 				],
 				screenshot: 'reveal'
 			}

@@ -10,7 +10,6 @@ import { GameLogic } from '../../../../logic/game-logic.ts';
 import { GrimoireViewLogic } from '../../../../logic/grimoire-view-logic.ts';
 import { darkTheme } from '../../../../themes.ts';
 import { palette } from '../../../../tokens.stylex.ts';
-import { useSettings } from '../../../../context/settings-context.ts';
 
 interface Props {
 	game: Game;
@@ -121,12 +120,11 @@ const styles = stylex.create({
 // Sushi Buffet: a player chooses their character from the offer, then hands the iPad back.
 // The Storyteller has to tap to close the last screen, so the next player never sees this one's pick.
 export const DraftOverlay = (props: Props) => {
-	const { settings } = useSettings();
 	const player = GameLogic.findPlayer(props.game, props.playerID);
 	const seat = DraftLogic.getSeat(props.game, props.playerID);
 	const offer = seat ? DraftLogic.getOpenOffer(seat) : null;
 	const mulliganSize = seat ? DraftLogic.getMulliganSize(props.game, seat) : null;
-	const [ stage, setStage ] = useState<'before' | 'choose' | 'after'>(settings.handOver ? 'before' : 'choose');
+	const [ stage, setStage ] = useState<'choose' | 'after'>('choose');
 	const [ chosenID, setChosenID ] = useState<string | null>(null);
 	const monograms = useMemo(() => GrimoireViewLogic.getMonograms(props.game), [ props.game ]);
 
@@ -200,7 +198,6 @@ export const DraftOverlay = (props: Props) => {
 	};
 
 	const hints = {
-		before: 'Tap when they have it',
 		choose: 'Choose a character, then confirm it',
 		after: 'Tap to close'
 	};
@@ -214,14 +211,11 @@ export const DraftOverlay = (props: Props) => {
 			aria-label={`${player?.name ?? 'Player'} chooses a character`}
 			{...stylex.props(darkTheme, styles.overlay, tappable && styles.tappable)}
 			onClick={() => {
-				if (stage === 'before') {
-					setStage('choose');
-				} else if (stage === 'after') {
+				if (stage === 'after') {
 					props.onClose();
 				}
 			}}
 		>
-			{stage === 'before' ? <div {...stylex.props(styles.content)}>{getCover(`Hand the iPad to ${player?.name}`)}</div> : null}
 			{stage === 'choose' ? getChoose() : null}
 			{stage === 'after' ? <div {...stylex.props(styles.content)}>{getCover('Pass the iPad back to the Storyteller')}</div> : null}
 			<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>

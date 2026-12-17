@@ -1,7 +1,7 @@
 // Regenerates the Help page's screenshots in public/help/.
 //
-//   npm run help:screenshots              all of them
-//   npm run help:screenshots ink night    just these (the game is still played through, so they match)
+//   npm run screenshots              all of them
+//   npm run screenshots ink night    just these (the game is still played through, so they match)
 //
 // It starts the app's dev server, opens it in headless Chrome (your installed Chrome; set CHROME_PATH to use another),
 // and plays through the same 8-player Trouble Brewing game each time, taking a picture at each step the Help page shows.
@@ -148,14 +148,21 @@ const main = async () => {
 		await run(async () => {
 			await help.click('Next: Script');
 			await help.radio('Trouble Brewing');
+			await help.click('Next: Bag');
 		});
 		await run(async ({ table, bluffs }) => {
 			for (const [ , character ] of table) {
 				await help.click(`Add ${character}`);
 			}
-			await help.radio('Add to bluffs');
+			// Bluffs are chips in their own section of the bag
+			const bluffSection = [ ...document.querySelectorAll('section') ].find(s => s.textContent.trim().startsWith('Bluffs:'));
 			for (const character of bluffs) {
-				await help.click(`Add ${character}`);
+				const chip = [ ...(bluffSection?.querySelectorAll('button[aria-pressed]') ?? []) ].find(b => b.innerText.split('\n').some(line => line.trim() === character));
+				if (!chip) {
+					throw new Error(`No bluff: ${character}`);
+				}
+				chip.click();
+				await help.wait(250);
 			}
 		}, { table: TABLE, bluffs: BLUFFS });
 		await shot('setup-bag');
@@ -349,6 +356,8 @@ const main = async () => {
 			document.querySelector('[role=dialog] [role=button][aria-label="Ada"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
 			await help.wait(250);
 			await help.click('Confirm');
+			// The hand-back cover needs a tap to close
+			await help.closeReveal();
 		});
 		// The reminder to place is offered in the step, below the answered choice
 		await shot('night-choice');

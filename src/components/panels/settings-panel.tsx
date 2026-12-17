@@ -101,7 +101,7 @@ const FeatureFlags = () => {
 	);
 };
 
-// Appearance, the sidebar position, phase tint, chimes and hand-over screen, feature flags, and which version this is
+// Appearance, the sidebar position, phase tint and chimes, feature flags, and which version this is
 export const SettingsPanel = () => {
 	const { settings, appearance, onSettingsChange, onAppearanceChange } = useSettings();
 
@@ -145,13 +145,6 @@ export const SettingsPanel = () => {
 				description='A soft bell at dusk and dawn'
 				checked={settings.chimes}
 				onChange={value => onSettingsChange({ ...settings, chimes: value })}
-			/>
-			<Toggle
-				block={true}
-				label='Hand-over screen'
-				description='Reveals start with ‘Hand the iPad to …’ and end with a cover, so you never have to look at the screen'
-				checked={settings.handOver}
-				onChange={value => onSettingsChange({ ...settings, handOver: value })}
 			/>
 			<FeatureFlags />
 			<footer {...stylex.props(styles.footer)}>

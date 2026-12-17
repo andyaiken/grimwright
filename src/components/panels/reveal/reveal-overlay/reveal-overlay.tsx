@@ -20,7 +20,6 @@ import { ScriptLogic } from '../../../../logic/script-logic.ts';
 import { Utility } from '../../../../utils/utility.ts';
 import { darkTheme } from '../../../../themes.ts';
 import { palette } from '../../../../tokens.stylex.ts';
-import { useSettings } from '../../../../context/settings-context.ts';
 
 interface Props {
 	game: Game;
@@ -71,6 +70,21 @@ const styles = stylex.create({
 		alignItems: 'center',
 		gap: '24px'
 	},
+	// Room for a character card with their alignment beside it
+	itemWide: {
+		maxWidth: '960px'
+	},
+	// A character card and their alignment, side by side
+	beside: {
+		// Full width, so the card and the alignment get their full size rather than shrinking to fit the content
+		width: '100%',
+		display: 'flex',
+		flexDirection: 'row',
+		// The alignment is as tall as the card, so the two read as a pair
+		alignItems: 'stretch',
+		justifyContent: 'center',
+		gap: '40px'
+	},
 	title: {
 		fontSize: '40px',
 		fontWeight: '600',
@@ -86,6 +100,17 @@ const styles = stylex.create({
 		alignItems: 'stretch',
 		maxWidth: '100%',
 		gap: '24px'
+	},
+	// Beside a character card, the team field is the card's size and shape (its width and corners match the standard card's), so the two read as a pair
+	teamBeside: {
+		boxSizing: 'border-box',
+		flex: '0 1 440px',
+		minWidth: 0,
+		borderRadius: '32px',
+		padding: '48px 56px',
+		display: 'flex',
+		alignItems: 'center',
+		justifyContent: 'center'
 	},
 	// Team: a full field in the team's colour
 	team: {
@@ -140,7 +165,7 @@ const styles = stylex.create({
 		fontSize: '15px',
 		color: palette.textDimmed
 	},
-	// The hand-over cover, before and after the reveal
+	// The hand-back cover, after a player confirms an answer
 	cover: {
 		display: 'flex',
 		flexDirection: 'column',
@@ -206,12 +231,9 @@ const styles = stylex.create({
 
 // What a player is shown: big type for across a table, with nothing of the Storyteller's on screen
 export const RevealOverlay = (props: Props) => {
-	const { settings } = useSettings();
 	const reveal = props.reveal;
-	const viewer = reveal.playerID ? GameLogic.findPlayer(props.game, reveal.playerID) : null;
-	// With the hand-over screen on: a cover naming who to hand it to, then the reveal, then a cover to hand it back
-	const [ stage, setStage ] = useState<'before' | 'reveal' | 'after'>(settings.handOver && viewer ? 'before' : 'reveal');
-	const handOver = settings.handOver && !!viewer;
+	// Once a player confirms an answer, a cover asks them to hand the iPad back, so the Storyteller doesn't see the grimoire flash up
+	const [ stage, setStage ] = useState<'reveal' | 'after'>('reveal');
 
 	// The question the player answers here, if they're asked one; their answer so far starts from any already recorded
 	const question = reveal.onAnswer ? (reveal.items.find(NightLogic.isQuestion) ?? null) : null;
@@ -221,11 +243,7 @@ export const RevealOverlay = (props: Props) => {
 	const onConfirm = () => {
 		if (answer && NightLogic.isAnswerValid(answer)) {
 			reveal.onAnswer?.(answer);
-			if (handOver) {
-				setStage('after');
-			} else {
-				props.onClose();
-			}
+			setStage('after');
 		}
 	};
 
@@ -245,13 +263,7 @@ export const RevealOverlay = (props: Props) => {
 			// Only Confirm moves on, so a stray tap doesn't lose the answer
 			return;
 		}
-		if (stage === 'before') {
-			setStage('reveal');
-		} else if ((stage === 'reveal') && handOver) {
-			setStage('after');
-		} else {
-			props.onClose();
-		}
+		props.onClose();
 	};
 
 	const getCover = (text: string) => (
@@ -267,8 +279,7 @@ export const RevealOverlay = (props: Props) => {
 		choose_yes_no: 'Tap yes or no, then confirm'
 	};
 	const hints = {
-		before: 'Tap when they have it',
-		reveal: asking ? (askingHints[ answer.content.type ] ?? 'Answer, then confirm') : (handOver ? 'Tap when you\'re done' : 'Tap anywhere to close'),
+		reveal: asking ? (askingHints[ answer.content.type ] ?? 'Answer, then confirm') : 'Tap anywhere to close',
 		after: 'Tap to close'
 	};
 
@@ -286,8 +297,11 @@ export const RevealOverlay = (props: Props) => {
 
 	const findCharacter = (id: string) => GameLogic.findCharacter(props.game, id);
 
-	const getTeam = (alignment: AlignmentType) => (
-		<div {...stylex.props(styles.team, alignment === AlignmentType.Good ? styles.good : styles.evil)}>{alignment}</div>
+	// A 'you are' with both a character and an alignment shows them side by side, so it needs more room
+	const isCharacterWithAlignment = (item: RevealItem) => (item.content.type === 'you_are') && !!item.content.characterID && !!item.content.alignment;
+
+	const getTeam = (alignment: AlignmentType, beside = false) => (
+		<div {...stylex.props(styles.team, alignment === AlignmentType.Good ? styles.good : styles.evil, beside && styles.teamBeside)}>{alignment}</div>
 	);
 
 	const getRole = (role: RoleType) => (
@@ -388,9 +402,17 @@ export const RevealOverlay = (props: Props) => {
 				return null;
 			case 'you_are': {
 				const character = content.characterID ? findCharacter(content.characterID) : null;
-				// Their alignment goes on their card; without a character, it's shown on its own
+				// Their character's card, with their alignment as a field of its own beside it
+				if (character && content.alignment) {
+					return (
+						<div {...stylex.props(styles.beside)}>
+							{getCharacter(character, 'standard', content.alignment)}
+							{getTeam(content.alignment, true)}
+						</div>
+					);
+				}
 				return character ?
-					getCharacter(character, 'standard', content.alignment)
+					getCharacter(character, 'standard')
 					:
 					(content.alignment ? getTeam(content.alignment) : null);
 			}
@@ -445,7 +467,6 @@ export const RevealOverlay = (props: Props) => {
 			{...stylex.props(darkTheme, styles.overlay, !asking && styles.tappable)}
 			onClick={onTap}
 		>
-			{stage === 'before' ? <div {...stylex.props(styles.content)}>{getCover(`Hand the iPad to ${viewer?.name}`)}</div> : null}
 			{stage === 'after' ? <div {...stylex.props(styles.content)}>{getCover('Hand the iPad back to the Storyteller')}</div> : null}
 			{
 				stage === 'reveal' ?
@@ -453,7 +474,7 @@ export const RevealOverlay = (props: Props) => {
 						<div {...stylex.props(styles.items)}>
 							{
 								reveal.items.map(item => (
-									<div key={item.id} {...stylex.props(styles.item)}>
+									<div key={item.id} {...stylex.props(styles.item, isCharacterWithAlignment(item) && styles.itemWide)}>
 										{item.text ? <div {...stylex.props(styles.title)}>{item.text}</div> : null}
 										{asking && (item.id === answer.id) ? getAnswer(answer) : getContent(item)}
 									</div>
