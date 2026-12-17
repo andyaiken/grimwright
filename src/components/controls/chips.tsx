@@ -1,13 +1,27 @@
 import * as stylex from '@stylexjs/stylex';
+import { type CSSProperties, useState } from 'react';
 import { font, palette, radius, size, space } from '../../tokens.stylex';
-import type { CSSProperties } from 'react';
+import type { AlignmentType } from '../../enums/alignment-type';
+import type { Character } from '../../models/character';
+import { CharacterLogic } from '../../logic/character-logic';
 import { Check } from 'lucide-react';
 import { ColourLogic } from '../../logic/colour-logic';
 import type { RoleType } from '../../enums/role-type';
+import { useFeatureFlag } from '../../context/settings-context';
+
+// role tints the chip in that role's colour, eg for a character or the player who has it;
+// character (with alignment, for a player's) shows that character's artwork in place of the tick, when the 'artwork' feature flag is on
+export interface ChipOption {
+	id: string;
+	label: string;
+	secondary?: string | null;
+	role?: RoleType | null;
+	character?: Character | null;
+	alignment?: AlignmentType | null;
+}
 
 interface Props {
-	// role tints the chip in that role's colour, eg for a character or the player who has it
-	options: { id: string, label: string, secondary?: string | null, role?: RoleType | null }[];
+	options: ChipOption[];
 	selectedIDs: string[];
 	onToggle: (id: string) => void;
 }
@@ -85,6 +99,26 @@ const styles = stylex.create({
 		backgroundColor: palette.controlBorderSelected,
 		color: '#ffffff'
 	},
+	// Artwork in place of the tick, a little taller than it: faint when off, like the empty ring, and solid when on
+	art: {
+		flexShrink: 0,
+		width: '26px',
+		height: '26px',
+		marginBlock: '-4px',
+		marginInline: '-3px -2px',
+		display: 'block',
+		objectFit: 'contain',
+		pointerEvents: 'none',
+		userSelect: 'none',
+		opacity: 0.35,
+		transition: {
+			'default': 'opacity 120ms ease',
+			'@media (prefers-reduced-motion: reduce)': 'none'
+		}
+	},
+	artOn: {
+		opacity: 1
+	},
 	content: {
 		display: 'flex',
 		flexDirection: 'column',
@@ -116,6 +150,10 @@ const styles = stylex.create({
 
 // A wrapping set of chips, any number of which can be on; a single choice passes at most one ID in selectedIDs
 export const Chips = (props: Props) => {
+	const artwork = useFeatureFlag('artwork');
+	// Artwork that wouldn't load (eg offline), whose chips show the tick instead
+	const [ failed, setFailed ] = useState<string[]>([]);
+
 	return (
 		<div {...stylex.props(styles.chips)}>
 			{props.options.map(o => {
@@ -124,6 +162,17 @@ export const Chips = (props: Props) => {
 				const tinted: CSSProperties | undefined = colour
 					? { backgroundColor: ColourLogic.tint(colour, on ? 26 : 10), borderColor: on ? colour : ColourLogic.tint(colour, 45), color: on ? palette.text : undefined }
 					: undefined;
+				const image = artwork && o.character ? CharacterLogic.getImage(o.character, o.alignment) : null;
+				// An empty ring when off, and a filled disc with a tick when on; the artwork takes its place if there is any
+				const tick = (
+					<span
+						aria-hidden='true'
+						{...stylex.props(styles.tick, on && styles.tickOn)}
+						style={colour ? (on ? { borderColor: colour, backgroundColor: colour } : { color: colour }) : undefined}
+					>
+						{on ? <Check size={11} strokeWidth={3.5} /> : null}
+					</span>
+				);
 				return (
 					<button
 						key={o.id}
@@ -133,13 +182,18 @@ export const Chips = (props: Props) => {
 						style={tinted}
 						onClick={() => props.onToggle(o.id)}
 					>
-						<span
-							aria-hidden='true'
-							{...stylex.props(styles.tick, on && styles.tickOn)}
-							style={colour ? (on ? { borderColor: colour, backgroundColor: colour } : { color: colour }) : undefined}
-						>
-							{on ? <Check size={11} strokeWidth={3.5} /> : null}
-						</span>
+						{
+							image && !failed.includes(image) ?
+								<img
+									src={image}
+									alt=''
+									aria-hidden='true'
+									draggable={false}
+									{...stylex.props(styles.art, on && styles.artOn)}
+									onError={() => setFailed(list => [ ...list, image ])}
+								/>
+								: tick
+						}
 						<span {...stylex.props(styles.content)}>
 							<span {...stylex.props(styles.label)}>
 								<span {...stylex.props(styles.labelLayer)}>{o.label}</span>

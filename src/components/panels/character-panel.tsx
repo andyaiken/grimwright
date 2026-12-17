@@ -1,16 +1,22 @@
 import * as stylex from '@stylexjs/stylex';
 import { font, palette, radius, space } from '../../tokens.stylex';
+import type { AlignmentType } from '../../enums/alignment-type';
 import type { Character } from '../../models/character';
+import { CharacterArt } from './character-art';
+import { CharacterLogic } from '../../logic/character-logic';
 import { ColourLogic } from '../../logic/colour-logic';
 import { ModifierPanel } from './modifier/modifier-panel';
 import { ShowPlayerPanel } from './reveal/show-player-panel';
 import { Spacer } from '../controls/spacer';
 import { Text } from '../controls/text';
+import { useFeatureFlag } from '../../context/settings-context';
 
 interface Props {
 	character: Character | null;
 	// Whether to list how the character wakes; a player's panel shows what they were actually told instead
 	wakes?: boolean;
+	// Which side's artwork to show, if not the character's own, eg a player's Townsfolk turned evil
+	alignment?: AlignmentType | null;
 }
 
 // A card tinted with the role's colour: enough to tell roles apart at a glance, without a wall of colour
@@ -55,14 +61,27 @@ const styles = stylex.create({
 		fontSize: font.base,
 		lineHeight: 1.45
 	},
+	header: {
+		display: 'flex',
+		alignItems: 'center',
+		gap: space.md
+	},
 	heading: {
+		flex: '1 1 auto',
+		minWidth: 0,
 		display: 'flex',
 		flexDirection: 'column',
 		gap: space.xs
+	},
+	art: {
+		flex: '0 0 auto',
+		width: '72px',
+		height: '72px'
 	}
 });
 
 export const CharacterPanel = (props: Props) => {
+	const artwork = useFeatureFlag('artwork');
 	const c = props.character;
 	const wakes = props.wakes ?? true;
 	if (!c) {
@@ -84,9 +103,17 @@ export const CharacterPanel = (props: Props) => {
 
 	return (
 		<div {...stylex.props(styles.card)} style={tint}>
-			<div {...stylex.props(styles.heading)}>
-				{role}
-				<div {...stylex.props(styles.name)}>{c.name}</div>
+			<div {...stylex.props(styles.header)}>
+				<div {...stylex.props(styles.heading)}>
+					{role}
+					<div {...stylex.props(styles.name)}>{c.name}</div>
+				</div>
+				{
+					// The artwork, when the 'artwork' feature flag is on and the character has some
+					artwork && CharacterLogic.getImage(c, props.alignment) ?
+						<div aria-hidden='true' {...stylex.props(styles.art)}><CharacterArt character={c} alignment={props.alignment} fallback={null} /></div>
+						: null
+				}
 			</div>
 			<div {...stylex.props(styles.ability)}>{c.ability}</div>
 			{

@@ -40,14 +40,15 @@ export const lightColours = stylex.defineConsts({
 	roleTraveller: '#8250df',
 	roleFabled: '#b88a00',
 	roleLoric: '#1f9d63',
-	// Text on a role colour
+	// Text on a role colour: white on all of them, as dark text on these mid-tones is hard to read at small sizes
+	// (WCAG prefers dark text on the teal, orange, gold and green, but APCA, which better fits small bold text, prefers white)
 	onRoleTownsfolk: '#ffffff',
-	onRoleOutsider: '#1c1c1f',
-	onRoleMinion: '#1c1c1f',
+	onRoleOutsider: '#ffffff',
+	onRoleMinion: '#ffffff',
 	onRoleDemon: '#ffffff',
 	onRoleTraveller: '#ffffff',
-	onRoleFabled: '#1c1c1f',
-	onRoleLoric: '#1c1c1f',
+	onRoleFabled: '#ffffff',
+	onRoleLoric: '#ffffff',
 	// Drunk, poisoned and other things to watch
 	warning: '#a85400',
 	onWarning: '#ffffff',

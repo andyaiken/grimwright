@@ -25,8 +25,8 @@ interface Props {
 
 export const RevealItemEditor = (props: Props) => {
 	const characters = GameLogic.getAvailableCharacters(props.game);
-	const characterOptions = characters.map(c => ({ id: c.id, label: c.name, role: c.role }));
-	const playerOptions = props.game.players.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null }));
+	const characterOptions = characters.map(c => ({ id: c.id, label: c.name, role: c.role, character: c }));
+	const playerOptions = props.game.players.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null, character: p.character, alignment: p.alignment }));
 
 	// A long list of characters (eg every character in the game) sits behind a button, which says what's selected and opens the list in an overlay;
 	// a short one (eg just the Demons) is shown as it is
@@ -99,7 +99,7 @@ export const RevealItemEditor = (props: Props) => {
 				);
 			case 'choose_players': {
 				const options = RevealLogic.getChoosablePlayers(props.game, content.restrictions, props.ownerID ?? null)
-					.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null }));
+					.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null, character: p.character, alignment: p.alignment }));
 				return (
 					<>
 						<Text type='h3'>{RevealLogic.getChoiceLabel(content.playerIDs.length, content.min, content.max)}</Text>
@@ -109,7 +109,7 @@ export const RevealItemEditor = (props: Props) => {
 			}
 			case 'choose_characters': {
 				const options = GameLogic.filterCharacters(props.game, characters, { types: content.types, inPlay: content.inPlay })
-					.map(c => ({ id: c.id, label: c.name, role: c.role }));
+					.map(c => ({ id: c.id, label: c.name, role: c.role, character: c }));
 				return (
 					<>
 						<Text type='h3'>{RevealLogic.getChoiceLabel(content.characterIDs.length, content.min, content.max)}</Text>

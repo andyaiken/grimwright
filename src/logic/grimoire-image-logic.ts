@@ -1,3 +1,4 @@
+import type { Character } from '../models/character';
 import { CharacterLogic } from './character-logic';
 import { DescriptionLogic } from './description-logic';
 import type { Game } from '../models/game';
@@ -33,13 +34,17 @@ const CENTRE = { x: WIDTH / 2, y: 1160 };
 const RING = 760;
 const INNER = 260;
 
+// image: the URL of the artwork for that side, drawn when the export asks for artwork
 interface ImageSeat {
 	name: string;
-	character: { name: string, monogram: string, role: RoleType } | null;
+	character: { name: string, monogram: string, role: RoleType, image: string | null } | null;
 	dead: boolean;
 	ghostVote: boolean;
-	reminders: { label: string, role: RoleType | null }[];
+	reminders: { label: string, role: RoleType | null, image: string | null }[];
 }
+
+// The artwork, fetched and decoded, by URL; one that couldn't be fetched is missing, and its monogram or dot is drawn instead
+type Artwork = Map<string, ImageBitmap>;
 
 // A colour washed towards white
 const tint = (colour: string, percent: number) => {
@@ -52,7 +57,8 @@ const tint = (colour: string, percent: number) => {
 
 // A picture of the grimoire to share: every seat round the circle with its character and reminders, the phase, the bluffs, and any Fabled and Loric
 export class GrimoireImageLogic {
-	static getExport = async (game: Game) => {
+	// With artwork (the 'artwork' feature flag), official characters' discs and reminders show their artwork
+	static getExport = async (game: Game, options: { artwork?: boolean } = {}) => {
 		const canvas = document.createElement('canvas');
 		canvas.width = WIDTH;
 		canvas.height = HEIGHT;
@@ -63,7 +69,9 @@ export class GrimoireImageLogic {
 
 		// A canvas draws with the fallback font if the app's font hasn't loaded yet
 		await Promise.all([ 500, 600, 700 ].map(weight => document.fonts.load(`${weight} 16px "Figtree Variable"`))).catch(() => undefined);
-		GrimoireImageLogic.draw(ctx, game);
+		const seats = GrimoireImageLogic.getSeats(game);
+		const artwork = options.artwork ? await GrimoireImageLogic.loadArtwork(seats, [ ...game.bluffs, ...game.otherCharacters ].map(c => CharacterLogic.getImage(c))) : new Map<string, ImageBitmap>();
+		GrimoireImageLogic.draw(ctx, game, seats, artwork);
 
 		const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
 		if (!blob) {
@@ -79,17 +87,21 @@ export class GrimoireImageLogic {
 		const monograms = GrimoireViewLogic.getMonograms(game);
 		const monogram = (id: string, name: string) => monograms.get(id) ?? CharacterLogic.getMonogram(name);
 		return game.players.map(player => {
+			// Artwork for the side each is on: the player's, or for a reminder the side of the player who placed it
 			const reminders = GameLogic.getModifiersOnPlayer(game, player).map(pm => ({
 				label: DescriptionLogic.getReminderLabel(pm.modifier),
-				role: pm.player.character?.role ?? null
+				role: pm.player.character?.role ?? null,
+				image: pm.player.character ? CharacterLogic.getImage(pm.player.character, pm.player.alignment) : null
 			}));
 			const believed = GrimoireViewLogic.getBelieved(game, player);
 			if (believed) {
-				reminders.push({ label: `Thinks ${believed.name}`, role: believed.role });
+				reminders.push({ label: `Thinks ${believed.name}`, role: believed.role, image: CharacterLogic.getImage(believed) });
 			}
 			return {
 				name: player.name,
-				character: player.character ? { name: player.character.name, monogram: monogram(player.character.id, player.character.name), role: player.character.role } : null,
+				character: player.character
+					? { name: player.character.name, monogram: monogram(player.character.id, player.character.name), role: player.character.role, image: CharacterLogic.getImage(player.character, player.alignment) }
+					: null,
 				dead: player.state !== PlayerState.Alive,
 				ghostVote: player.state === PlayerState.DeadWithGhostVote,
 				reminders: reminders
@@ -97,7 +109,29 @@ export class GrimoireImageLogic {
 		});
 	};
 
-	private static draw = (ctx: CanvasRenderingContext2D, game: Game) => {
+	// Fetched rather than loaded as an <img>, so the cross-origin pictures don't stop the canvas being saved
+	private static loadArtwork = async (seats: ImageSeat[], others: (string | null)[]): Promise<Artwork> => {
+		const urls = new Set<string>(others.filter(url => url !== null));
+		seats.forEach(seat => {
+			if (seat.character?.image) {
+				urls.add(seat.character.image);
+			}
+			seat.reminders.forEach(r => r.image ? urls.add(r.image) : null);
+		});
+		const loaded = await Promise.all(Array.from(urls).map(async url => {
+			try {
+				const response = await fetch(url);
+				return response.ok ? { url: url, bitmap: await createImageBitmap(await response.blob()) } : null;
+			} catch {
+				return null;
+			}
+		}));
+		const artwork: Artwork = new Map();
+		loaded.forEach(l => l ? artwork.set(l.url, l.bitmap) : null);
+		return artwork;
+	};
+
+	private static draw = (ctx: CanvasRenderingContext2D, game: Game, seats: ImageSeat[], artwork: Artwork) => {
 		ctx.fillStyle = background;
 		ctx.fillRect(0, 0, WIDTH, HEIGHT);
 		ctx.textBaseline = 'alphabetic';
@@ -116,7 +150,6 @@ export class GrimoireImageLogic {
 		ctx.strokeStyle = lightColours.backgroundDark;
 		ctx.stroke();
 
-		const seats = GrimoireImageLogic.getSeats(game);
 		const count = Math.max(seats.length, 1);
 		// The seat drawn at the top, as on the iPad
 		const top = game.topSeat ?? 0;
@@ -129,12 +162,12 @@ export class GrimoireImageLogic {
 			const angle = angleOf(index);
 			const x = CENTRE.x + (Math.cos(angle) * RING);
 			const y = CENTRE.y + (Math.sin(angle) * RING);
-			GrimoireImageLogic.drawSeat(ctx, seat, x, y, discR, arc * 0.92);
+			GrimoireImageLogic.drawSeat(ctx, seat, x, y, discR, arc * 0.92, artwork);
 
 			// Reminders run in towards the centre
 			const shown = seat.reminders.slice(0, 5);
 			const more = seat.reminders.length - shown.length;
-			const labels = [ ...shown, ...(more > 0 ? [ { label: `+${more} more`, role: null } ] : []) ];
+			const labels = [ ...shown, ...(more > 0 ? [ { label: `+${more} more`, role: null, image: null } ] : []) ];
 			labels.forEach((reminder, n) => {
 				// Clear of the names, which hang inwards on the top half of the table
 				const r = RING - discR - 160 - (n * 62);
@@ -142,28 +175,72 @@ export class GrimoireImageLogic {
 					return;
 				}
 				const maxWidth = Math.min(340, ((Math.PI * 2 * r) / count) * 0.9);
-				GrimoireImageLogic.drawPill(ctx, reminder.label, reminder.role, CENTRE.x + (Math.cos(angle) * r), CENTRE.y + (Math.sin(angle) * r), maxWidth);
+				const art = reminder.image ? (artwork.get(reminder.image) ?? null) : null;
+				GrimoireImageLogic.drawPill(ctx, reminder.label, reminder.role, CENTRE.x + (Math.cos(angle) * r), CENTRE.y + (Math.sin(angle) * r), maxWidth, art);
 			});
 		});
 
 		// The bluffs, and any Fabled and Loric, along the bottom
-		const bluffs = game.bluffs.map(c => c.name);
-		const others = game.otherCharacters.map(c => c.name);
+		const withArt = (characters: Character[]) => characters.map(c => {
+			const url = CharacterLogic.getImage(c);
+			return { name: c.name, art: url ? (artwork.get(url) ?? null) : null };
+		});
 		const footerY = HEIGHT - 90;
-		ctx.textAlign = 'left';
-		if (bluffs.length > 0) {
+		if (game.bluffs.length > 0) {
+			ctx.textAlign = 'left';
 			GrimoireImageLogic.text(ctx, 'BLUFFS', 100, footerY - 44, 24, 700, dimmed, 800);
-			GrimoireImageLogic.text(ctx, bluffs.join(', '), 100, footerY, 32, 500, ink, 820);
+			GrimoireImageLogic.drawList(ctx, withArt(game.bluffs), 100, footerY, 'left');
 		}
-		if (others.length > 0) {
+		if (game.otherCharacters.length > 0) {
 			ctx.textAlign = 'right';
 			GrimoireImageLogic.text(ctx, 'FABLED AND LORIC', WIDTH - 100, footerY - 44, 24, 700, dimmed, 800);
-			GrimoireImageLogic.text(ctx, others.join(', '), WIDTH - 100, footerY, 32, 500, ink, 820);
+			GrimoireImageLogic.drawList(ctx, withArt(game.otherCharacters), WIDTH - 100, footerY, 'right');
 		}
 	};
 
-	// A monogram disc in the character's colour, with the player's name and character under it; a dead player is drawn faded
-	private static drawSeat = (ctx: CanvasRenderingContext2D, seat: ImageSeat, x: number, y: number, r: number, width: number) => {
+	// Character names in a row, each after its artwork if it has any, starting or ending at x;
+	// with no artwork at all, a plain list
+	private static drawList = (ctx: CanvasRenderingContext2D, items: { name: string, art: ImageBitmap | null }[], x: number, y: number, align: 'left' | 'right') => {
+		const maxWidth = 820;
+		const size = 32;
+		if (!items.some(i => i.art)) {
+			ctx.textAlign = align;
+			GrimoireImageLogic.text(ctx, items.map(i => i.name).join(', '), x, y, size, 500, ink, maxWidth);
+			return;
+		}
+
+		// A long row shrinks as a whole (to two thirds of its size), so the names stay the same size as each other
+		const measure = (scale: number) => {
+			ctx.font = `500 ${size * scale}px ${font}`;
+			const widths = items.map(i => (i.art ? (icon + iconGap) * scale : 0) + ctx.measureText(i.name).width);
+			return { widths: widths, total: widths.reduce((sum, w) => sum + w, 0) + (gap * scale * (items.length - 1)) };
+		};
+		const icon = 52;
+		const iconGap = 8;
+		const gap = 36;
+		const natural = measure(1).total;
+		const scale = Math.max(0.67, Math.min(1, maxWidth / natural));
+		const { widths, total } = measure(scale);
+		// Still too long: each gets an equal share, and long names are cut short
+		const share = total > maxWidth ? ((maxWidth + (gap * scale)) / items.length) - (gap * scale) : null;
+		const slots = widths.map(w => share ?? w);
+		let left = align === 'left' ? x : x - (slots.reduce((sum, w) => sum + w, 0) + (gap * scale * (items.length - 1)));
+		items.forEach((item, n) => {
+			const iconSize = icon * scale;
+			if (item.art) {
+				ctx.drawImage(item.art, left, y - (11 * scale) - (iconSize / 2), iconSize, iconSize);
+			}
+			const textX = item.art ? left + ((icon + iconGap) * scale) : left;
+			ctx.textAlign = 'left';
+			ctx.font = `500 ${size * scale}px ${font}`;
+			ctx.fillStyle = ink;
+			ctx.fillText(GrimoireImageLogic.fit(ctx, item.name, slots[ n ] - (textX - left)), textX, y);
+			left += slots[ n ] + (gap * scale);
+		});
+	};
+
+	// A disc in the character's colour with their monogram or artwork, and the player's name and character under it; a dead player is drawn faded
+	private static drawSeat = (ctx: CanvasRenderingContext2D, seat: ImageSeat, x: number, y: number, r: number, width: number, artwork: Artwork) => {
 		const colour = seat.character ? roleColours[ seat.character.role ] : faint;
 		ctx.globalAlpha = seat.dead ? 0.45 : 1;
 
@@ -176,7 +253,12 @@ export class GrimoireImageLogic {
 		ctx.stroke();
 
 		ctx.textAlign = 'center';
-		if (seat.character) {
+		const art = seat.character?.image ? (artwork.get(seat.character.image) ?? null) : null;
+		if (art) {
+			// Inside the ring
+			const size = r * 1.84;
+			ctx.drawImage(art, x - (size / 2), y - (size / 2), size, size);
+		} else if (seat.character) {
 			GrimoireImageLogic.text(ctx, seat.character.monogram, x, y + (r * 0.24), r * 0.66, 700, ink, r * 1.7);
 		}
 		const nameSize = Math.min(40, r * 0.42);
@@ -188,13 +270,14 @@ export class GrimoireImageLogic {
 		ctx.globalAlpha = 1;
 	};
 
-	// A reminder: a rounded label with a dot in the colour of the character that placed it
-	private static drawPill = (ctx: CanvasRenderingContext2D, label: string, role: RoleType | null, x: number, y: number, maxWidth: number) => {
+	// A reminder: a rounded label with a dot in the colour of the character that placed it, or their artwork
+	private static drawPill = (ctx: CanvasRenderingContext2D, label: string, role: RoleType | null, x: number, y: number, maxWidth: number, art: ImageBitmap | null) => {
 		const size = 28;
-		const dot = role ? 14 : 0;
+		const dot = art ? 40 : (role ? 14 : 0);
 		ctx.font = `600 ${size}px ${font}`;
 		const text = GrimoireImageLogic.fit(ctx, label, maxWidth - 36 - dot);
-		const width = ctx.measureText(text).width + 36 + (dot ? dot + 10 : 0);
+		// The artwork sits closer to the edge than a dot does
+		const width = ctx.measureText(text).width + (art ? 8 + dot + 6 + 18 : 36 + (dot ? dot + 10 : 0));
 		const height = 50;
 		const left = x - (width / 2);
 
@@ -206,8 +289,11 @@ export class GrimoireImageLogic {
 		ctx.strokeStyle = lightColours.controlBorder;
 		ctx.stroke();
 
-		let textX = left + 18;
-		if (role) {
+		let textX = left + (art ? 8 : 18);
+		if (art) {
+			ctx.drawImage(art, textX, y - (dot / 2), dot, dot);
+			textX += dot + 6;
+		} else if (role) {
 			ctx.beginPath();
 			ctx.arc(textX + (dot / 2), y, dot / 2, 0, Math.PI * 2);
 			ctx.fillStyle = roleColours[ role ];

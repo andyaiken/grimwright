@@ -144,7 +144,7 @@ export const PlayerRemindersPanel = (props: Props) => {
 									GameLogic.getCharacterEffects(modifier).map(effect => {
 										const chips = (
 											<Chips
-												options={GameLogic.getCharacterEffectOptions(props.game, effect.data.restrictions).map(c => ({ id: c.id, label: c.name, role: c.role }))}
+												options={GameLogic.getCharacterEffectOptions(props.game, effect.data.restrictions).map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 												selectedIDs={effect.data.characterID ? [ effect.data.characterID ] : []}
 												onToggle={id => props.onChange(GameLogic.setEffectCharacter(props.game, owner.id, modifier.id, effect.id, effect.data.characterID === id ? '' : id))}
 											/>

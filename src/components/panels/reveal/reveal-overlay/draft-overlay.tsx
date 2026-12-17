@@ -68,21 +68,24 @@ const styles = stylex.create({
 		minWidth: '220px',
 		maxWidth: '340px',
 		display: 'flex',
-		borderWidth: '3px',
-		borderStyle: 'solid',
-		borderColor: 'transparent',
-		borderRadius: '28px',
+		borderWidth: 0,
+		// The card inside has its own rounded edge, so the highlight is an outline just outside it, following the same curve
+		borderRadius: '24px',
+		outlineWidth: '3px',
+		outlineStyle: 'solid',
+		outlineColor: 'transparent',
+		outlineOffset: '3px',
 		backgroundColor: 'transparent',
 		cursor: 'pointer',
 		font: 'inherit',
 		color: 'inherit',
 		transition: {
-			'default': 'opacity 150ms ease, border-color 150ms ease',
+			'default': 'opacity 150ms ease, outline-color 150ms ease',
 			'@media (prefers-reduced-motion: reduce)': 'none'
 		}
 	},
 	chosen: {
-		borderColor: '#ffffff'
+		outlineColor: '#ffffff'
 	},
 	unchosen: {
 		opacity: 0.45

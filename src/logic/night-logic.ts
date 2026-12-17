@@ -37,6 +37,12 @@ export interface Wake {
 }
 
 export class NightLogic {
+	// The side of the players being woken, for showing the right artwork; null if they're on different sides (or there are none)
+	static getWakeAlignment = (wake: Wake): AlignmentType | null => {
+		const first = wake.players[ 0 ]?.alignment ?? null;
+		return wake.players.every(p => p.alignment === first) ? first : null;
+	};
+
 	// The night being run, or during the day, the night that comes next
 	static getNightNumber = (game: Game) => {
 		if (game.phase.type === PhaseType.Day) {

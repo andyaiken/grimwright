@@ -171,7 +171,7 @@ const styles = stylex.create({
 		minHeight: size.control,
 		padding: `${space.xs} ${space.xs} ${space.xs} ${space.md}`,
 		backgroundColor: palette.backgroundDark,
-		borderRadius: radius.medium
+		borderRadius: `${radius.medium} 29px 29px ${radius.medium}`
 	},
 	disclaimer: {
 		flex: '1 1 auto',

@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { BookMarked, Check, Plus } from 'lucide-react';
 import { font, palette, radius, space } from '../../tokens.stylex';
 import type { Character } from '../../models/character';
+import { CharacterArt } from './character-art';
 import { CharacterLogic } from '../../logic/character-logic';
 import { ColourLogic } from '../../logic/colour-logic';
 import { ExternalLinkButton } from '../controls/external-link-button';
@@ -86,7 +87,7 @@ const styles = stylex.create({
 	}
 });
 
-// One character as a script sheet shows them: monogram, name and full ability
+// One character as a script sheet shows them: monogram (or artwork), name and full ability
 export const CharacterRow = (props: Props) => {
 	const colour = ColourLogic.roleColour(props.character.role);
 	const setupModifiers = props.character.modifiers
@@ -102,7 +103,7 @@ export const CharacterRow = (props: Props) => {
 
 	const content = (
 		<>
-			<span aria-hidden='true' {...stylex.props(styles.disc)} style={{ backgroundColor: ColourLogic.tint(colour, 18), boxShadow: `inset 0 0 0 2.5px ${colour}` }}>{props.monogram}</span>
+			<span aria-hidden='true' {...stylex.props(styles.disc)} style={{ backgroundColor: ColourLogic.tint(colour, 18), boxShadow: `inset 0 0 0 2.5px ${colour}` }}><CharacterArt character={props.character} fallback={props.monogram} /></span>
 			<span>
 				<span {...stylex.props(styles.name)}>{props.character.name}</span>
 				{props.character.abilityStyle ? <span {...stylex.props(styles.ability)}> · {props.character.abilityStyle}</span> : null}

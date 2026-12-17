@@ -48,7 +48,7 @@ export const PlayerSidebar = (props: Props) => {
 				/>
 				<Expander label='Change character'>
 					<Chips
-						options={GameLogic.getAvailableCharacters(props.game).map(c => ({ id: c.id, label: c.name, role: c.role }))}
+						options={GameLogic.getAvailableCharacters(props.game).map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 						selectedIDs={player.character ? [ player.character.id ] : []}
 						onToggle={id => props.onChange(PhaseLogic.changeCharacter(props.game, player.id, id))}
 					/>
@@ -145,7 +145,7 @@ export const PlayerSidebar = (props: Props) => {
 		<Spacer>
 			{
 				player.character ?
-					<CharacterPanel character={player.character} wakes={false} />
+					<CharacterPanel character={player.character} wakes={false} alignment={player.alignment} />
 					: null
 			}
 			{
@@ -166,7 +166,7 @@ export const PlayerSidebar = (props: Props) => {
 									<Chips
 										options={props.game.players
 											.filter(p => SetupLogic.isModifierEligible(props.game, player, modifier, p))
-											.map(p => ({ id: p.id, label: p.name, role: p.character?.role ?? null }))}
+											.map(p => ({ id: p.id, label: p.name, role: p.character?.role ?? null, character: p.character, alignment: p.alignment }))}
 										selectedIDs={modifier.data.playerIDs}
 										onToggle={id => props.onChange(modifier.data.playerIDs.includes(id)
 											? GameLogic.removeModifier(props.game, player.id, modifier.id, id)

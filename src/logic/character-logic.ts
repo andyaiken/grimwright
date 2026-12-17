@@ -79,6 +79,20 @@ export class CharacterLogic {
 
 	// Where to read about a character: the wiki page for an official one, the given page for a homebrew one.
 	// Only web links are returned, so a pasted 'javascript:' URL can't run anything.
+	// An official character's artwork, for their own alignment unless another is given (eg a Townsfolk turned evil);
+	// a Traveller with no alignment given gets the neutral one. Null for homebrew characters, which have none
+	static getImage = (character: Character, alignment?: AlignmentType | null): string | null => {
+		// A game saves its own copy of each character, so one saved before artwork existed looks it up
+		const images = character.images ?? (character.isHomebrew ? undefined : CharacterLogic.getOfficialCharacters().find(c => c.id === character.id)?.images) ?? [];
+		if (images.length < 2) {
+			return images[ 0 ] ?? null;
+		}
+		// Most have good then evil; Travellers have neutral, good, then evil
+		const [ good, evil ] = images.slice(-2);
+		const side = alignment ?? CharacterLogic.getAlignment(character.role);
+		return side === AlignmentType.Evil ? evil : (side === AlignmentType.Good ? good : images[ 0 ]);
+	};
+
 	static getAlmanacLink = (character: Character): string | null => {
 		if (character.isHomebrew) {
 			const url = character.almanac?.trim() ?? '';

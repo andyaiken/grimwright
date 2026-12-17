@@ -1,5 +1,6 @@
 import { Button } from './button';
 import { ChevronRight } from 'lucide-react';
+import type { ChipOption } from './chips';
 import { Chips } from './chips';
 import { RoleType } from '../../enums/role-type';
 import { SearchBox } from './search-box';
@@ -14,7 +15,7 @@ interface Props {
 	placeholder: string;
 	// The heading of the overlay
 	title: string;
-	options: { id: string, label: string, secondary?: string | null, role?: RoleType | null }[];
+	options: ChipOption[];
 	selectedIDs: string[];
 	onToggle: (id: string) => void;
 }

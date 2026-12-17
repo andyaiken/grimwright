@@ -1,7 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 import { font, palette, radius, space } from '../../tokens.stylex';
 import type { Character } from '../../models/character';
+import { CharacterLogic } from '../../logic/character-logic';
 import { ColourLogic } from '../../logic/colour-logic';
+import { useFeatureFlag } from '../../context/settings-context';
 
 interface Props {
 	character: Character | null;
@@ -21,7 +23,26 @@ const styles = stylex.create({
 		height: '100%',
 		gap: space.xs,
 		padding: space.md,
-		borderRadius: radius.medium
+		borderRadius: radius.medium,
+		position: 'relative',
+		overflow: 'hidden',
+		// So the watermark can sit behind the text but above the card's own tint
+		isolation: 'isolate'
+	},
+	// The character's artwork, faint and to the right, behind the text
+	watermark: {
+		position: 'absolute',
+		zIndex: -1,
+		top: '50%',
+		right: '-12px',
+		height: '120%',
+		maxHeight: '140px',
+		aspectRatio: '1',
+		transform: 'translateY(-50%)',
+		objectFit: 'contain',
+		opacity: 0.16,
+		pointerEvents: 'none',
+		userSelect: 'none'
 	},
 	role: {
 		display: 'flex',
@@ -68,6 +89,7 @@ const styles = stylex.create({
 });
 
 export const CompactCharacterPanel = (props: Props) => {
+	const artwork = useFeatureFlag('artwork');
 	const c = props.character;
 	if (!c) {
 		return null;
@@ -79,6 +101,8 @@ export const CompactCharacterPanel = (props: Props) => {
 		borderColor: ColourLogic.tint(colour, 40)
 	};
 
+	const image = artwork ? CharacterLogic.getImage(c) : null;
+
 	const role = (
 		<div {...stylex.props(styles.role)}>
 			<span {...stylex.props(styles.dot)} style={{ backgroundColor: colour }} />
@@ -88,6 +112,7 @@ export const CompactCharacterPanel = (props: Props) => {
 
 	return (
 		<div {...stylex.props(styles.card)} style={tint}>
+			{image ? <img src={image} alt='' draggable={false} {...stylex.props(styles.watermark)} /> : null}
 			{role}
 			<div {...stylex.props(styles.nameRow)}>
 				<div {...stylex.props(styles.name)}>{c.name}</div>

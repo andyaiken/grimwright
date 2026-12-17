@@ -239,7 +239,7 @@ export const SetupSection = (props: Props) => {
 							<Text type='h3'>Reconsidered</Text>
 							<Text type='dimmed'>Evil learns these characters on Night 1. Deselect one to keep it from them.</Text>
 							<Chips
-								options={reconsidered.map(id => CharacterLogic.getCharacters().find(c => c.id === id)).filter(c => c !== undefined).map(c => ({ id: c.id, label: c.name, role: c.role }))}
+								options={reconsidered.map(id => CharacterLogic.getCharacters().find(c => c.id === id)).filter(c => c !== undefined).map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 								selectedIDs={reconsidered}
 								onToggle={id => props.onChange(BuffetLogic.removeReconsidered(props.game, id))}
 							/>
@@ -429,7 +429,7 @@ export const SetupSection = (props: Props) => {
 						(GameLogic.isChosenInBag(modifier) ? [] : GameLogic.getCharacterEffects(modifier)).map(effect => (
 							<Chips
 								key={effect.id}
-								options={GameLogic.getCharacterEffectOptions(props.game, effect.data.restrictions).map(c => ({ id: c.id, label: c.name, role: c.role }))}
+								options={GameLogic.getCharacterEffectOptions(props.game, effect.data.restrictions).map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 								selectedIDs={effect.data.characterID ? [ effect.data.characterID ] : []}
 								onToggle={id => {
 									const updated = GameLogic.setEffectCharacter(props.game, owner.id, modifier.id, effect.id, effect.data.characterID === id ? '' : id);

@@ -1,8 +1,8 @@
+import type { PDFColour, PDFImage } from '../utils/pdf-writer';
 import type { Character } from '../models/character';
 import { CharacterLogic } from './character-logic';
 import { DescriptionLogic } from './description-logic';
 import { ModifierType } from '../enums/modifier-type';
-import type { PDFColour } from '../utils/pdf-writer';
 import { PDFWriter } from '../utils/pdf-writer';
 import { RoleType } from '../enums/role-type';
 import type { Script } from '../models/script';
@@ -25,6 +25,8 @@ const ink = lightColours.text;
 const dimmed = lightColours.textDimmed;
 const rule = lightColours.controlBorder;
 const margin = 40;
+// Artwork is drawn at this many pixels across: sharp at print resolution for the sheet's small discs
+const artworkPixels = 128;
 const gutter = 20;
 
 // A colour washed towards white, like the screen's disc fill
@@ -43,19 +45,21 @@ const getPaperSize = () => {
 };
 
 export class ScriptPDFLogic {
-	// The script as a printable PDF: the characters sheet, then the night order
-	static getExport = (script: Script) => {
+	// The script as a printable PDF: the characters sheet, then the night order.
+	// With artwork (the 'artwork' feature flag), official characters' discs show their artwork instead of a monogram
+	static getExport = async (script: Script, options: { artwork?: boolean } = {}) => {
 		const characters = ScriptLogic.getCharacters(script);
 		const monograms = CharacterLogic.getMonograms(characters);
 		const paper = getPaperSize();
+		const images = options.artwork ? await ScriptPDFLogic.loadArtwork(characters) : new Map<string, PDFImage>();
 
 		// Shrink the text a little, rather than let a big script spill onto a second sheet
-		let pdf = ScriptPDFLogic.drawSheet(script, characters, monograms, paper, 1);
+		let pdf = ScriptPDFLogic.drawSheet(script, characters, monograms, images, paper, 1);
 		for (const scale of [ 0.92, 0.85, 0.78 ]) {
 			if (pdf.pageCount <= 1) {
 				break;
 			}
-			pdf = ScriptPDFLogic.drawSheet(script, characters, monograms, paper, scale);
+			pdf = ScriptPDFLogic.drawSheet(script, characters, monograms, images, paper, scale);
 		}
 		pdf.addPage();
 		ScriptPDFLogic.drawNightOrder(pdf, script, characters, monograms);
@@ -64,6 +68,21 @@ export class ScriptPDFLogic {
 			filename: `${Utility.toFilename(script.name, 'script')}.pdf`,
 			bytes: pdf.toBytes(script.name || 'Script')
 		};
+	};
+
+	// Each character's artwork, by character ID; any that can't be fetched (eg offline) are left out, and keep their monogram
+	private static loadArtwork = async (characters: Character[]) => {
+		const loaded = await Promise.all(characters.map(async c => {
+			const url = CharacterLogic.getImage(c);
+			return { id: c.id, image: url ? await PDFWriter.loadImage(url, artworkPixels) : null };
+		}));
+		const images = new Map<string, PDFImage>();
+		loaded.forEach(l => {
+			if (l.image) {
+				images.set(l.id, l.image);
+			}
+		});
+		return images;
 	};
 
 	private static drawTitle = (pdf: PDFWriter, script: Script, subtitle: string) => {
@@ -76,13 +95,16 @@ export class ScriptPDFLogic {
 	private static drawDisc = (pdf: PDFWriter, x: number, y: number, r: number, character: Character | null, monogram: string) => {
 		const colour = character ? roleColours[ character.role ] : rule;
 		pdf.circle(x + r, y + r, r, tint(colour, 18), { colour: colour, thickness: r * 0.14 });
-		if (monogram) {
+		if (character && pdf.hasImage(character.id)) {
+			pdf.image(character.id, x, y, r * 2, r * 2);
+		} else if (monogram) {
 			pdf.text(monogram, x + r, y + r + (r * 0.32), 'bold', r * 0.8, ink, 'center');
 		}
 	};
 
-	private static drawSheet = (script: Script, characters: Character[], monograms: Map<string, string>, paper: { width: number, height: number }, scale: number) => {
+	private static drawSheet = (script: Script, characters: Character[], monograms: Map<string, string>, images: Map<string, PDFImage>, paper: { width: number, height: number }, scale: number) => {
 		const pdf = new PDFWriter(paper.width, paper.height);
+		images.forEach((image, id) => pdf.addImage(id, image));
 		const bottom = pdf.height - margin;
 		const columnWidth = (pdf.width - (margin * 2) - gutter) / 2;
 		const discR = 11 * scale;

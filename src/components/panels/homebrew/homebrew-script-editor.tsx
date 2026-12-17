@@ -120,7 +120,7 @@ export const HomebrewScriptEditor = (props: Props) => {
 				<Text type='h3'>Fabled and Loric</Text>
 				<Text type='dimmed'>Added to the game when this script is chosen</Text>
 				<Chips
-					options={CharacterLogic.getFabledAndLoric().map(c => ({ id: c.id, label: c.name, role: c.role }))}
+					options={CharacterLogic.getFabledAndLoric().map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 					selectedIDs={s.otherCharacterIDs ?? []}
 					onToggle={id => update(ScriptLogic.toggleOtherCharacter(s, id))}
 				/>

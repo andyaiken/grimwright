@@ -2,16 +2,24 @@ import * as stylex from '@stylexjs/stylex';
 import { type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Hand, Skull } from 'lucide-react';
 import { palette, radius, shadow } from '../../tokens.stylex';
+import type { AlignmentType } from '../../enums/alignment-type';
+import type { Character } from '../../models/character';
+import { CharacterArt } from './character-art';
+import { CharacterLogic } from '../../logic/character-logic';
 import { ColourLogic } from '../../logic/colour-logic';
 import type { InkStroke } from '../../models/game';
 import type { RoleType } from '../../enums/role-type';
 import type { SeatBadge } from '../../logic/grimoire-view-logic';
+import { useFeatureFlag } from '../../context/settings-context';
 
 export interface SeatReminder {
 	key: string;
 	// The monogram and role of the character that placed it
 	monogram: string;
 	role: RoleType | null;
+	// The character that placed it, and the side it's on, for its artwork if that's turned on
+	character?: Character | null;
+	alignment?: AlignmentType | null;
 	label: string;
 	// Can be dragged to another seat
 	movable?: boolean;
@@ -21,7 +29,8 @@ export interface Seat {
 	id: string;
 	name: string;
 	// dealt: in the buffet modes, the seat has only been dealt this type so far, and its name is the type's
-	character: { name: string, role: RoleType, dealt?: boolean } | null;
+	// image: the character's artwork, drawn faintly behind the seat when the 'artwork' feature flag is on
+	character: { name: string, role: RoleType, dealt?: boolean, image?: string | null } | null;
 	dead: boolean;
 	ghostVote: boolean;
 	reminders: SeatReminder[];
@@ -263,6 +272,15 @@ const styles = stylex.create({
 	bandDead: {
 		opacity: 0.45
 	},
+	// The character's artwork as a faint watermark behind the seat's names and reminders
+	watermark: {
+		opacity: 0.16,
+		pointerEvents: 'none'
+	},
+	watermarkDead: {
+		opacity: 0.08,
+		filter: 'grayscale(1)'
+	},
 	label: {
 		position: 'absolute',
 		zIndex: 2,
@@ -388,6 +406,17 @@ export const SeatRing = (props: Props) => {
 	const span = 360 / Math.max(count, 1);
 	const fit = getFit(count);
 	const topSeat = count > 0 ? wrap(props.topSeat, count) : 0;
+
+	// A reminder's dot is filled with its role's colour, or, with its character's artwork, tinted and ringed like the other character discs
+	const artwork = useFeatureFlag('artwork');
+	const hasArt = (r: SeatReminder) => artwork && !!r.character && (CharacterLogic.getImage(r.character, r.alignment) !== null);
+	const dotStyle = (r: SeatReminder): CSSProperties => {
+		const colour = ColourLogic.roleColour(r.role);
+		return hasArt(r)
+			? { backgroundColor: ColourLogic.tint(colour, 18), boxShadow: `inset 0 0 0 1.5px ${colour}`, color: palette.text }
+			: { backgroundColor: colour, color: ColourLogic.onRoleColour(r.role) };
+	};
+	const getDotContent = (r: SeatReminder) => r.character ? <CharacterArt character={r.character} alignment={r.alignment} fallback={r.monogram} /> : r.monogram;
 
 	// How far the drawing is turned from where topSeat puts it, in degrees: while dragging, and while settling after a turn
 	const [ offset, setOffset ] = useState(0);
@@ -764,6 +793,7 @@ export const SeatRing = (props: Props) => {
 					}}
 					onKeyDown={e => onSeatKeyDown(e, index)}
 				/>
+				{getWatermark(seat, mid, dead)}
 				<path
 					d={sector(R_OUT - BAND, R_OUT, a0, a1)}
 					{...stylex.props(styles.band, dead && styles.bandDead)}
@@ -771,6 +801,30 @@ export const SeatRing = (props: Props) => {
 				/>
 				{getName(seat, index, dead)}
 			</g>
+		);
+	};
+
+	// Centred in the slice and kept upright, as large as fits between the rims and across the slice
+	const getWatermark = (seat: Seat, mid: number, dead: boolean) => {
+		const image = (artwork && !props.privacy) ? seat.character?.image : null;
+		if (!image) {
+			return null;
+		}
+		const r = (R_IN + R_OUT - BAND) / 2;
+		const across = 2 * r * Math.sin(Math.min(span, 180) * Math.PI / 360);
+		const size = Math.min((R_OUT - BAND - R_IN) * 0.85, across * 0.8);
+		const centre = polar(r, mid);
+		return (
+			<image
+				href={image}
+				x={centre.x - (size / 2)}
+				y={centre.y - (size / 2)}
+				width={size}
+				height={size}
+				preserveAspectRatio='xMidYMid meet'
+				aria-hidden='true'
+				{...stylex.props(styles.watermark, dead && styles.watermarkDead)}
+			/>
 		);
 	};
 
@@ -873,7 +927,6 @@ export const SeatRing = (props: Props) => {
 		const limit = fit === 'mid' ? 3 : 4;
 		const shown = seat.reminders.slice(0, limit);
 		const more = seat.reminders.length > limit ? <span {...stylex.props(styles.more)}>+{seat.reminders.length - limit}</span> : null;
-		const dotStyle = (r: SeatReminder): CSSProperties => ({ backgroundColor: ColourLogic.roleColour(r.role), color: ColourLogic.onRoleColour(r.role) });
 
 		if (fit !== 'tight') {
 			const small = fit === 'mid';
@@ -881,7 +934,7 @@ export const SeatRing = (props: Props) => {
 				<div {...stylex.props(styles.reminders, small && styles.remindersMid)}>
 					{shown.map(r => (
 						<span key={r.key} title={r.label} {...grab(r)} {...stylex.props(styles.pill, small && styles.pillMid, (r.movable && props.onMoveReminder) && styles.grabbable)}>
-							<span {...stylex.props(styles.dot, small && styles.dotMid)} style={dotStyle(r)}>{r.monogram}</span>
+							<span {...stylex.props(styles.dot, small && styles.dotMid)} style={dotStyle(r)}>{getDotContent(r)}</span>
 							<span {...stylex.props(styles.pillText)}>{r.label}</span>
 						</span>
 					))}
@@ -892,7 +945,7 @@ export const SeatRing = (props: Props) => {
 
 		return (
 			<div {...stylex.props(styles.reminders, styles.reminderDots)}>
-				{shown.map(r => <span key={r.key} title={r.label} {...grab(r)} {...stylex.props(styles.dot, styles.dotLarge, (r.movable && props.onMoveReminder) && styles.grabbable)} style={dotStyle(r)}>{r.monogram}</span>)}
+				{shown.map(r => <span key={r.key} title={r.label} {...grab(r)} {...stylex.props(styles.dot, styles.dotLarge, (r.movable && props.onMoveReminder) && styles.grabbable)} style={dotStyle(r)}>{getDotContent(r)}</span>)}
 				{more}
 			</div>
 		);
@@ -984,7 +1037,7 @@ export const SeatRing = (props: Props) => {
 			{
 				ghost ?
 					<span aria-hidden='true' {...stylex.props(styles.pill, styles.ghost)} style={{ left: ghost.x, top: ghost.y, fontSize: '14px', height: '28px' }}>
-						<span {...stylex.props(styles.dot)} style={{ backgroundColor: ColourLogic.roleColour(ghost.reminder.role), color: ColourLogic.onRoleColour(ghost.reminder.role), width: '20px', height: '20px', fontSize: '10px' }}>{ghost.reminder.monogram}</span>
+						<span {...stylex.props(styles.dot)} style={{ ...dotStyle(ghost.reminder), width: '20px', height: '20px', fontSize: '10px' }}>{getDotContent(ghost.reminder)}</span>
 						{ghost.reminder.label}
 					</span>
 					: null

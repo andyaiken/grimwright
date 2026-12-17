@@ -215,7 +215,14 @@ export const SetupPage = (props: Props) => {
 	const [ mode, setMode ] = useState<GameMode>(setupInfo?.mode ?? GameMode.Standard);
 	const buffet = GameLogic.isBuffet(mode);
 	const steps = getSteps(mode);
-	const [ script, setScript ] = useState<Script | null>(() => initialScript ? Utility.copy(initialScript) : null);
+	// With nothing else to go on, a Standard game starts on Trouble Brewing, if it suits the player count
+	const getDefaultScript = (count: number, gameMode: GameMode) => {
+		const tb = GameLogic.isBuffet(gameMode) ? undefined : props.scripts.find(s => s.id === 'tb');
+		return tb && SetupLogic.isScriptSuitable(tb, count) ? Utility.copy(tb) : null;
+	};
+	const [ script, setScript ] = useState<Script | null>(() => initialScript ? Utility.copy(initialScript) : getDefaultScript(playerNames?.length ?? 8, setupInfo?.mode ?? GameMode.Standard));
+	// Whether the Storyteller picked the script (here or while browsing), rather than it being the default
+	const [ scriptPicked, setScriptPicked ] = useState(initialScript !== null);
 	const [ bagIDs, setBagIDs ] = useState<string[]>([]);
 	const [ bagChoices, setBagChoices ] = useState<BagChoices>([]);
 	const [ bluffIDs, setBluffIDs ] = useState<string[]>([]);
@@ -225,7 +232,6 @@ export const SetupPage = (props: Props) => {
 	const fixed = (setupInfo?.kind === 'rerack') && (initialScript !== null);
 	// Re-racking keeps the players and script, so it starts on the bag; otherwise it starts with the players
 	const [ step, setStep ] = useState<Step>(fixed ? (GameLogic.isBuffet(setupInfo?.mode ?? GameMode.Standard) ? 'types' : 'bag') : 'players');
-	const [ pot, setPot ] = useState<'bag' | 'bluffs'>('bag');
 	// A small game can use a full script too, but only if the Storyteller asks; not saved between setups
 	const [ showFullScripts, setShowFullScripts ] = useState(false);
 	const allowFullScripts = showFullScripts && SetupLogic.canOfferFullScripts(players);
@@ -246,9 +252,8 @@ export const SetupPage = (props: Props) => {
 	const getMaxCopies = (c: Character) => SetupLogic.getMaxCopies(players, c, bagCharacters, others);
 	const scriptCharacters = useMemo(() => script ? ScriptLogic.getCharacters(script) : [], [ script ]);
 	const monograms = useMemo(() => CharacterLogic.getMonograms(scriptCharacters), [ scriptCharacters ]);
-	// Teensyville games have no bluffs, so there's nothing to add them to
+	// Teensyville games have no bluffs
 	const bluffCount = SetupLogic.getBluffCount(players);
-	const addTo = bluffCount > 0 ? pot : 'bag';
 
 	// Hiding the full scripts drops one that was chosen, as it can no longer be seen
 	const onShowFullScripts = (value: boolean) => {
@@ -271,16 +276,19 @@ export const SetupPage = (props: Props) => {
 		// The changes were made for the old player count
 		setRoleCountChanges({});
 		if ((script !== null) && !ScriptLogic.isAllCharacters(script) && !SetupLogic.isScriptSuitable(script, value, showFullScripts)) {
-			setScript(null);
+			setScript(getDefaultScript(value, mode));
 			setBagIDs([]);
 			setBagChoices([]);
 			setBluffIDs([]);
+		} else if (script === null) {
+			setScript(getDefaultScript(value, mode));
 		}
 	};
 
 	const onSelectScript = (id: string) => {
 		const s = id === ScriptLogic.allCharactersID ? ScriptLogic.getAllCharactersScript() : props.scripts.find(s => s.id === id);
 		setScript(s || null);
+		setScriptPicked(true);
 		// Which hidden characters can be drafted depends on the pool
 		setDraftSettings(null);
 		setBagIDs([]);
@@ -304,16 +312,13 @@ export const SetupPage = (props: Props) => {
 			setScript(ScriptLogic.getAllCharactersScript());
 		}
 		if (!GameLogic.isBuffet(value) && (script !== null) && ScriptLogic.isAllCharacters(script)) {
-			setScript(null);
+			setScript(getDefaultScript(players, value));
 		}
 	};
 
-	// A role has room while fewer of its characters are in the bag than it needs; bluffs are good characters, up to three
+	// A role has room while fewer of its characters are in the bag than it needs
 	// (a duplicate can take another role's place, eg the Pope's, so the counts are worked out again with it in)
 	const hasRoom = (c: Character) => {
-		if (addTo === 'bluffs') {
-			return SetupLogic.bluffRoles.includes(c.role) && (bluffIDs.length < bluffCount) && !bagIDs.includes(c.id);
-		}
 		const ids = [ ...bagIDs, c.id ];
 		const after = GameLogic.getRoleCounts(players, ids.map(CharacterLogic.getCharacter), others, roleCountChanges).counts;
 		return (ids.length <= players) && bagRoles.every(r => SetupLogic.getBagCharacters(scriptCharacters, ids, r).length <= Math.max(after[ r ], SetupLogic.getBagCharacters(scriptCharacters, bagIDs, r).length));
@@ -323,11 +328,7 @@ export const SetupPage = (props: Props) => {
 		if (!hasRoom(c)) {
 			return;
 		}
-		if (addTo === 'bag') {
-			setBagIDs(ids => SetupLogic.addToBag(ids, c.id, getMaxCopies(c)));
-		} else {
-			setBluffIDs(ids => SetupLogic.addToBluffs(players, ids, c.id));
-		}
+		setBagIDs(ids => SetupLogic.addToBag(ids, c.id, getMaxCopies(c)));
 	};
 
 	// Each copy can have a different choice, so remove the one whose row was clicked
@@ -410,8 +411,8 @@ export const SetupPage = (props: Props) => {
 					:
 					<div>
 						{
-							// With a script already picked (eg from browsing), skip past choosing one
-							script ?
+							// With a script already picked (eg from browsing), skip past choosing one; the default still gets shown
+							script && (scriptPicked || buffet) ?
 								<Button type='primary' label={`Next: ${steps[ 2 ].title}`} trailingIcon={ChevronRight} onClick={() => setStep(buffet ? 'types' : 'bag')} />
 								:
 								<Button type='primary' label={buffet ? 'Next: Pool' : 'Next: Script'} trailingIcon={ChevronRight} onClick={() => setStep('script')} />
@@ -496,7 +497,7 @@ export const SetupPage = (props: Props) => {
 	const getOthers = () => (
 		<Expander label='Fabled and Loric' secondary={otherIDs.length > 0 ? `${otherIDs.length} chosen` : undefined} startOpen={otherIDs.length > 0}>
 			<Chips
-				options={CharacterLogic.getFabledAndLoric().map(c => ({ id: c.id, label: c.name, role: c.role }))}
+				options={CharacterLogic.getFabledAndLoric().map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 				selectedIDs={otherIDs}
 				onToggle={id => setOtherIDs(ids => Utility.toggle(ids, id))}
 			/>
@@ -540,7 +541,7 @@ export const SetupPage = (props: Props) => {
 				<Text type='dimmed'>Nobody has picked yet, so a bluff might end up in play. You can swap it once the picks are in.</Text>
 				<Expander label='Choose bluffs' secondary={bluffIDs.map(id => CharacterLogic.getName(id)).join(', ') || undefined}>
 					<Chips
-						options={candidates.map(c => ({ id: c.id, label: c.name, role: c.role }))}
+						options={candidates.map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 						selectedIDs={bluffIDs}
 						onToggle={id => setBluffIDs(ids => ids.includes(id) ? ids.filter(x => x !== id) : SetupLogic.addToBluffs(players, ids, id))}
 					/>
@@ -724,6 +725,19 @@ export const SetupPage = (props: Props) => {
 		);
 	};
 
+	// Bluffs are good characters that aren't in the bag; once they're all chosen, only those stay on show, so a swap starts by taking one out
+	const getBluffChips = () => {
+		const full = bluffIDs.length >= bluffCount;
+		const candidates = scriptCharacters.filter(c => bluffIDs.includes(c.id) || (!full && SetupLogic.bluffRoles.includes(c.role) && !bagIDs.includes(c.id)));
+		return (
+			<Chips
+				options={candidates.map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
+				selectedIDs={bluffIDs}
+				onToggle={id => setBluffIDs(ids => ids.includes(id) ? SetupLogic.removeOne(ids, id) : SetupLogic.addToBluffs(players, ids, id))}
+			/>
+		);
+	};
+
 	const getBagStep = () => {
 		if (!script) {
 			return <div {...stylex.props(styles.centred)}><Callout>Choose a script first.</Callout></div>;
@@ -734,20 +748,10 @@ export const SetupPage = (props: Props) => {
 				<div {...stylex.props(styles.column)}>
 					<div {...stylex.props(styles.groupHeading)}>
 						<Text type='h3'>Characters</Text>
-						{
-							bluffCount > 0 ?
-								<Segmented
-									label='Add to'
-									options={[ { id: 'bag', label: 'Add to bag' }, { id: 'bluffs', label: 'Add to bluffs' } ]}
-									selectedID={pot}
-									onChange={id => setPot(id as 'bag' | 'bluffs')}
-								/>
-								: null
-						}
 					</div>
 					{
 						bagRoles.map(r => {
-							const list = SetupLogic.getAddableCharacters(scriptCharacters, r, bagIDs, bluffIDs, addTo === 'bag' ? getMaxCopies : () => 1);
+							const list = SetupLogic.getAddableCharacters(scriptCharacters, r, bagIDs, bluffIDs, getMaxCopies);
 							if (list.length === 0) {
 								return null;
 							}
@@ -822,7 +826,7 @@ export const SetupPage = (props: Props) => {
 																{selected && !choice ? <Text type='dimmed'>The previous choice is no longer available. Choose again.</Text> : null}
 																{options.length === 0 ? <Text type='dimmed'>No eligible characters on this script.</Text> : null}
 																<Chips
-																	options={options.map(c => ({ id: c.id, label: c.name, role: c.role }))}
+																	options={options.map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 																	selectedIDs={choice ? [ selected ] : []}
 																	onToggle={id => setBagChoices(choices => bagIDs.map((_, n) => n === index
 																		? { ...choices[n], [effect.id]: selected === id ? '' : id }
@@ -861,13 +865,16 @@ export const SetupPage = (props: Props) => {
 					}
 					{
 						bluffCount > 0 ?
-							<section {...stylex.props(styles.group)}>
-								<div {...stylex.props(styles.groupHeading)}>
-									<Text type='label'>Bluffs: {bluffIDs.length} of {bluffCount}</Text>
-									{getDots(bluffIDs.length, bluffCount, null)}
-								</div>
-								{SetupLogic.getSelectedCharacters(scriptCharacters, bluffIDs).map(c => getRow(c, 'included', () => setBluffIDs(ids => SetupLogic.removeOne(ids, c.id))))}
-							</section>
+							<>
+								<Divider />
+								<section {...stylex.props(styles.group)}>
+									<div {...stylex.props(styles.groupHeading)}>
+										<Text type='label'>Bluffs: {bluffIDs.length} of {bluffCount}</Text>
+										{getDots(bluffIDs.length, bluffCount, null)}
+									</div>
+									{getBluffChips()}
+								</section>
+							</>
 							: null
 					}
 					<Divider />

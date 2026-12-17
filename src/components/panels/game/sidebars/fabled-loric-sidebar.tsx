@@ -35,7 +35,7 @@ export const FabledLoricSidebar = (props: Props) => {
 			<Divider />
 			<Text>Add a Fabled or Loric</Text>
 			<Chips
-				options={CharacterLogic.getFabledAndLoric().map(c => ({ id: c.id, label: c.name, role: c.role }))}
+				options={CharacterLogic.getFabledAndLoric().map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 				selectedIDs={props.game.otherCharacters.map(c => c.id)}
 				onToggle={toggleOther}
 			/>

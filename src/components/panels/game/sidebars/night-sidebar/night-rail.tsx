@@ -2,6 +2,9 @@ import * as stylex from '@stylexjs/stylex';
 import { Check, type LucideIcon } from 'lucide-react';
 import { font, palette, radius, space } from '../../../../../tokens.stylex';
 import { useEffect, useRef } from 'react';
+import type { AlignmentType } from '../../../../../enums/alignment-type';
+import type { Character } from '../../../../../models/character';
+import { CharacterArt } from '../../../character-art';
 import { ColourLogic } from '../../../../../logic/colour-logic';
 import type { RoleType } from '../../../../../enums/role-type';
 
@@ -9,6 +12,9 @@ export interface RailItem {
 	id: string;
 	// The waking character's monogram, or an icon for steps that aren't a character (dusk, dawn, minion info)
 	monogram: string | null;
+	// The waking character, and the side the woken players are on, for the artwork if it's turned on
+	character?: Character | null;
+	alignment?: AlignmentType | null;
 	icon: LucideIcon | null;
 	role: RoleType | null;
 	title: string;
@@ -175,7 +181,7 @@ export const NightRail = (props: Props) => {
 							{...stylex.props(styles.chip, selected && styles.chipSelected)}
 							style={{ backgroundColor: ColourLogic.tint(colour, item.role ? 22 : 0), boxShadow: `inset 0 0 0 2.5px ${colour}` }}
 						>
-							{Icon ? <Icon size={20} /> : item.monogram}
+							{Icon ? <Icon size={20} /> : (item.character ? <CharacterArt character={item.character} alignment={item.alignment} fallback={item.monogram} /> : item.monogram)}
 							{item.complete ? <span {...stylex.props(styles.tick)}><Check size={12} strokeWidth={3} /></span> : null}
 						</span>
 						<span aria-hidden='true' {...stylex.props(styles.title)}>{item.title}</span>

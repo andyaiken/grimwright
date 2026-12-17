@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { AlignmentType } from '../../../../enums/alignment-type.ts';
 import type { Character } from '../../../../models/character.ts';
+import { CharacterArt } from '../../character-art.tsx';
 import { ColourLogic } from '../../../../logic/colour-logic.ts';
 import { RoleType } from '../../../../enums/role-type.ts';
 
@@ -148,7 +149,7 @@ export const CharacterCard = (props: Props) => {
 			}}
 		>
 			<div {...stylex.props(styles.disc, standard ? styles.discStandard : styles.discCompact)} style={{ borderColor: colour, backgroundColor: mix(20) }}>
-				{blind ? '?' : props.monogram}
+				{blind ? '?' : <CharacterArt character={c} alignment={props.alignment} fallback={props.monogram} />}
 			</div>
 			<div {...stylex.props(styles.role)} style={{ color: colour }}>{c.role}</div>
 			{

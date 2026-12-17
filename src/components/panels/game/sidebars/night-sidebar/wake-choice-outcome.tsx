@@ -33,7 +33,7 @@ export const WakeChoiceOutcome = (props: { game: Game, wake: Wake, index: number
 
 	const { outcome, modifier, inOrder } = choice;
 	const labels = NightLogic.getOutcomeLabels(outcome.action, modifier);
-	const options = NightLogic.getOutcomeTargets(props.game, outcome.action).map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null }));
+	const options = NightLogic.getOutcomeTargets(props.game, outcome.action).map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null, character: p.character, alignment: p.alignment }));
 	const selected = selectedIDs.filter(id => options.some(option => option.id === id));
 	const valid = NightLogic.isOutcomeSelectionValid(modifier, selected, inOrder);
 	const selfID = outcome.orSelf ? props.wake.playerID : null;

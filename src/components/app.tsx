@@ -54,6 +54,8 @@ export const App = () => {
 	// 'auto' follows the iPad's appearance
 	const [ appearance, setAppearance ] = usePersistentState<Appearance>('grimwright-appearance', 'auto');
 	const [ storedSettings, setSettings ] = usePersistentState<Settings>('grimwright-settings', defaultSettings);
+	// Hidden features turned on from Settings with a code word
+	const [ featureFlags, setFeatureFlags ] = usePersistentState<string[]>('grimwright-feature-flags', []);
 	// Settings saved before a setting existed get its default
 	const settings = { ...defaultSettings, ...storedSettings };
 	// Every change to the game goes through here, so it can be undone
@@ -178,7 +180,7 @@ export const App = () => {
 
 	const currentPage = pages.find(p => p.key === page);
 	return (
-		<SettingsContext.Provider value={{ settings, appearance, onSettingsChange: setSettings, onAppearanceChange: setAppearance }}>
+		<SettingsContext.Provider value={{ settings, appearance, onSettingsChange: setSettings, onAppearanceChange: setAppearance, featureFlags, onFeatureFlagsChange: setFeatureFlags }}>
 			<div {...stylex.props(styles.root, (appearance === 'light') && lightTheme, (appearance === 'dark') && darkTheme)}>
 				{currentPage ? currentPage.content : null}
 				{history.toast ? <Toast key={history.toast.id} text={history.toast.text} onUndo={undo} onDismiss={history.dismissToast} /> : null}

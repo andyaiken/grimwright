@@ -1,5 +1,6 @@
 import { AlignmentType } from '../../../../enums/alignment-type';
 import { Button } from '../../../controls/button';
+import type { Character } from '../../../../models/character';
 import { Chips } from '../../../controls/chips';
 import { Expander } from '../../../controls/expander';
 import type { Game } from '../../../../models/game';
@@ -27,7 +28,7 @@ export const TravellerSidebar = (props: Props) => {
 	const otherTravellers = travellers.others;
 	const after = PhaseLogic.getTravellerSeat(props.game, afterPlayerID);
 
-	const toOptions = (ids: { id: string, name: string }[]) => ids.map(c => ({ id: c.id, label: c.name, role: RoleType.Traveller }));
+	const toOptions = (characters: Character[]) => characters.map(c => ({ id: c.id, label: c.name, role: RoleType.Traveller, character: c }));
 	const onToggleCharacter = (id: string) => setCharacterID(current => current === id ? null : id);
 
 	return (
@@ -55,7 +56,7 @@ export const TravellerSidebar = (props: Props) => {
 			/>
 			<Text>Sits clockwise after</Text>
 			<Chips
-				options={props.game.players.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null }))}
+				options={props.game.players.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name, role: p.character?.role ?? null, character: p.character, alignment: p.alignment }))}
 				selectedIDs={after ? [ after.id ] : []}
 				onToggle={setAfterPlayerID}
 			/>

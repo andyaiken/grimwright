@@ -182,6 +182,9 @@ export const NightSidebar = (props: Props) => {
 		return {
 			id: w.key,
 			monogram: w.character ? (monograms.get(w.character.id) ?? w.character.name.slice(0, 2)) : null,
+			character: w.character,
+			// The artwork for the woken players' side; the character's own if they're on different sides
+			alignment: NightLogic.getWakeAlignment(w),
 			icon: w.character ? null : (icons[ w.title ] ?? Users),
 			role: w.character?.role ?? null,
 			title: w.title,

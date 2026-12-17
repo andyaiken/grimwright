@@ -8,6 +8,9 @@ export interface SettingsContextValue {
 	appearance: Appearance;
 	onSettingsChange: (settings: Settings) => void;
 	onAppearanceChange: (appearance: Appearance) => void;
+	// The IDs of the feature flags turned on with a code word
+	featureFlags: string[];
+	onFeatureFlagsChange: (ids: string[]) => void;
 }
 
 // Settings reach every screen without being passed down through each component
@@ -15,7 +18,12 @@ export const SettingsContext = createContext<SettingsContextValue>({
 	settings: defaultSettings,
 	appearance: 'auto',
 	onSettingsChange: () => null,
-	onAppearanceChange: () => null
+	onAppearanceChange: () => null,
+	featureFlags: [],
+	onFeatureFlagsChange: () => null
 });
 
 export const useSettings = () => useContext(SettingsContext);
+
+// Whether a feature flag is on, eg useFeatureFlag('some-flag') ? <NewThing /> : null
+export const useFeatureFlag = (id: string) => useContext(SettingsContext).featureFlags.includes(id);

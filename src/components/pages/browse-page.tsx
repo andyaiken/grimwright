@@ -24,6 +24,7 @@ import { SearchBox } from '../controls/search-box';
 import { Segmented } from '../controls/segmented';
 import { Text } from '../controls/text';
 import { Utility } from '../../utils/utility';
+import { useFeatureFlag } from '../../context/settings-context';
 
 interface Props {
 	homebrew: Script[];
@@ -126,6 +127,7 @@ const styles = stylex.create({
 });
 
 export const BrowsePage = (props: Props) => {
+	const artwork = useFeatureFlag('artwork');
 	const [ section, setSection ] = useState<'scripts' | 'characters'>('scripts');
 	const [ selectedID, setSelectedID ] = useState<string | null>(null);
 	const [ selectedCharacterID, setSelectedCharacterID ] = useState<string | null>(null);
@@ -236,7 +238,7 @@ export const BrowsePage = (props: Props) => {
 	// Loaded on first use, so the PDF code isn't part of starting the app
 	const onExportPDF = async (s: Script) => {
 		const { ScriptPDFLogic } = await import('../../logic/script-pdf-logic');
-		const file = ScriptPDFLogic.getExport(s);
+		const file = await ScriptPDFLogic.getExport(s, { artwork: artwork });
 		await Utility.share(file.filename, file.bytes, 'application/pdf');
 	};
 

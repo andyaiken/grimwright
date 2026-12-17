@@ -5,6 +5,7 @@ import { palette, radius, space } from '../../../../tokens.stylex.ts';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { Button } from '../../../controls/button.tsx';
 import type { Character } from '../../../../models/character.ts';
+import { CharacterArt } from '../../character-art.tsx';
 import { CharacterLogic } from '../../../../logic/character-logic.ts';
 import { ClockMechanism } from '../../clock-mechanism/clock-mechanism.tsx';
 import { ColourLogic } from '../../../../logic/colour-logic.ts';
@@ -301,6 +302,8 @@ export const GrimoirePanel = (props: Props) => {
 					key: key,
 					monogram: owner ? getMonogram(owner.id, owner.name) : CharacterLogic.getMonogram(pm.player.name),
 					role: owner?.role ?? null,
+					character: owner,
+					alignment: pm.player.alignment,
 					label: DescriptionLogic.getReminderLabel(pm.modifier)
 				};
 			});
@@ -314,7 +317,7 @@ export const GrimoirePanel = (props: Props) => {
 		}));
 		const believed = GrimoireViewLogic.getBelieved(props.game, player);
 		if (believed) {
-			reminders.push({ movable: false, key: 'believed', monogram: getMonogram(believed.id, believed.name), role: believed.role, label: `Thinks ${believed.name}` });
+			reminders.push({ movable: false, key: 'believed', monogram: getMonogram(believed.id, believed.name), role: believed.role, character: believed, label: `Thinks ${believed.name}` });
 		}
 
 		const dayState = DayLogic.getSeatState(props.game, props.dayAction ?? null, player);
@@ -325,7 +328,7 @@ export const GrimoirePanel = (props: Props) => {
 			name: player.name,
 			// In the buffet modes, a seat shows the type it was dealt until its player picks a character
 			character: player.character
-				? { name: player.character.name, role: player.character.role }
+				? { name: player.character.name, role: player.character.role, image: CharacterLogic.getImage(player.character, player.alignment) }
 				: player.dealtRole ? { name: player.dealtRole, role: player.dealtRole, dealt: true } : null,
 			dead: player.state !== PlayerState.Alive,
 			ghostVote: player.state === PlayerState.DeadWithGhostVote,
@@ -381,7 +384,7 @@ export const GrimoirePanel = (props: Props) => {
 						backgroundColor: ColourLogic.tint(ColourLogic.roleColour(character.role), 18),
 						boxShadow: `inset 0 0 0 2px ${ColourLogic.roleColour(character.role)}`
 					};
-					const monogram = getMonogram(character.id, character.name);
+					const monogram = <CharacterArt character={character} fallback={getMonogram(character.id, character.name)} />;
 					return props.onCornerClick ?
 						<button
 							key={character.id}

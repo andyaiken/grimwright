@@ -23,7 +23,7 @@ const styles = stylex.create({
 		minHeight: size.control,
 		padding: space.xs,
 		backgroundColor: palette.backgroundDark,
-		borderRadius: radius.medium
+		borderRadius: radius.large
 	},
 	title: {
 		margin: 0,

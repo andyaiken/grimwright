@@ -1,4 +1,4 @@
-// A small PDF writer: text in the standard Helvetica fonts, filled circles, lines and rectangles.
+// A small PDF writer: text in the standard Helvetica fonts, filled circles, lines, rectangles and images.
 // Enough for a printable script sheet, with nothing to download or install.
 // Coordinates are in points (1/72 inch) from the top left of the page.
 
@@ -6,6 +6,14 @@ export type PDFFont = 'regular' | 'bold' | 'oblique';
 
 // A colour as '#rrggbb'
 export type PDFColour = string;
+
+// A picture ready to embed: its pixels as RGB and its transparency as greyscale, each Flate (zlib) compressed
+export interface PDFImage {
+	width: number;
+	height: number;
+	rgb: Uint8Array;
+	alpha: Uint8Array;
+}
 
 const fontNames: Record<PDFFont, string> = {
 	regular: 'Helvetica',
@@ -51,6 +59,8 @@ export class PDFWriter {
 	readonly width: number;
 	readonly height: number;
 	private pages: string[][] = [];
+	// Each image is held once, however many times it's drawn, and named Im1, Im2 ...
+	private images = new Map<string, { name: string, image: PDFImage }>();
 
 	constructor(width: number, height: number) {
 		this.width = width;
@@ -124,6 +134,59 @@ export class PDFWriter {
 		}
 	};
 
+	// Makes an image available to draw by its key
+	addImage = (key: string, image: PDFImage) => {
+		if (!this.images.has(key)) {
+			this.images.set(key, { name: `Im${this.images.size + 1}`, image: image });
+		}
+	};
+
+	hasImage = (key: string) => this.images.has(key);
+
+	// An image added with addImage, stretched to the box; does nothing for an unknown key
+	image = (key: string, x: number, y: number, width: number, height: number) => {
+		const entry = this.images.get(key);
+		if (entry) {
+			this.ops.push(`q ${num(width)} 0 0 ${num(height)} ${num(x)} ${num(this.height - y - height)} cm /${entry.name} Do Q`);
+		}
+	};
+
+	// Fetches a picture (any format the browser can show) and gets it ready to embed at size x size pixels;
+	// null if it can't be fetched or drawn, eg offline, so the caller can draw something else
+	static loadImage = async (url: string, size: number): Promise<PDFImage | null> => {
+		try {
+			const response = await fetch(url);
+			if (!response.ok) {
+				return null;
+			}
+			const bitmap = await createImageBitmap(await response.blob());
+			const canvas = document.createElement('canvas');
+			canvas.width = size;
+			canvas.height = size;
+			const context = canvas.getContext('2d');
+			if (!context) {
+				return null;
+			}
+			// Fitted into the square, keeping its shape
+			const scale = Math.min(size / bitmap.width, size / bitmap.height);
+			const w = bitmap.width * scale;
+			const h = bitmap.height * scale;
+			context.drawImage(bitmap, (size - w) / 2, (size - h) / 2, w, h);
+			const pixels = context.getImageData(0, 0, size, size).data;
+			const rgb = new Uint8Array(size * size * 3);
+			const alpha = new Uint8Array(size * size);
+			for (let n = 0; n < size * size; ++n) {
+				rgb[ n * 3 ] = pixels[ n * 4 ];
+				rgb[ (n * 3) + 1 ] = pixels[ (n * 4) + 1 ];
+				rgb[ (n * 3) + 2 ] = pixels[ (n * 4) + 2 ];
+				alpha[ n ] = pixels[ (n * 4) + 3 ];
+			}
+			return { width: size, height: size, rgb: await deflate(rgb), alpha: await deflate(alpha) };
+		} catch {
+			return null;
+		}
+	};
+
 	// The finished file
 	toBytes = (title: string): Uint8Array<ArrayBuffer> => {
 		const objects: string[] = [];
@@ -137,10 +200,20 @@ export class PDFWriter {
 		const fonts = (Object.keys(fontNames) as PDFFont[])
 			.map(f => `/${this.fontKey(f)} ${add(`<< /Type /Font /Subtype /Type1 /BaseFont /${fontNames[ f ]} /Encoding /WinAnsiEncoding >>`)} 0 R`)
 			.join(' ');
+		// Each image's transparency is a separate greyscale image (its soft mask)
+		const images = Array.from(this.images.values())
+			.map(({ name, image }) => {
+				const size = `/Width ${image.width} /Height ${image.height} /BitsPerComponent 8 /Filter /FlateDecode`;
+				const mask = add(`<< /Type /XObject /Subtype /Image ${size} /ColorSpace /DeviceGray /Length ${image.alpha.length} >>\nstream\n${toBinary(image.alpha)}\nendstream`);
+				const ref = add(`<< /Type /XObject /Subtype /Image ${size} /ColorSpace /DeviceRGB /SMask ${mask} 0 R /Length ${image.rgb.length} >>\nstream\n${toBinary(image.rgb)}\nendstream`);
+				return `/${name} ${ref} 0 R`;
+			})
+			.join(' ');
+		const resources = images ? `/Font << ${fonts} >> /XObject << ${images} >>` : `/Font << ${fonts} >>`;
 		const pageRefs = this.pages.map(ops => {
 			const content = ops.join('\n');
 			const stream = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
-			return add(`<< /Type /Page /Parent ${pagesRoot} 0 R /MediaBox [0 0 ${num(this.width)} ${num(this.height)}] /Resources << /Font << ${fonts} >> >> /Contents ${stream} 0 R >>`);
+			return add(`<< /Type /Page /Parent ${pagesRoot} 0 R /MediaBox [0 0 ${num(this.width)} ${num(this.height)}] /Resources << ${resources} >> /Contents ${stream} 0 R >>`);
 		});
 		const info = add(`<< /Title (${encode(title)}) /Producer (Grimwright) >>`);
 		objects[ catalog - 1 ] = `<< /Type /Catalog /Pages ${pagesRoot} 0 R >>`;
@@ -171,6 +244,21 @@ export class PDFWriter {
 
 	private stroke = (colour: PDFColour) => `${rgb(colour)} RG`;
 }
+
+// Bytes as a string of one character per byte, the form the file is built in
+const toBinary = (bytes: Uint8Array) => {
+	let out = '';
+	for (let n = 0; n < bytes.length; n += 0x8000) {
+		out += String.fromCharCode(...bytes.subarray(n, n + 0x8000));
+	}
+	return out;
+};
+
+// zlib-wrapped deflate, which is what PDF's FlateDecode expects
+const deflate = async (bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> => {
+	const stream = new Blob([ bytes ]).stream().pipeThrough(new CompressionStream('deflate'));
+	return new Uint8Array(await new Response(stream).arrayBuffer());
+};
 
 const num = (value: number) => (Math.round(value * 100) / 100).toString();
 

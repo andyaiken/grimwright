@@ -13,6 +13,7 @@ import { PhaseType } from '../../../enums/phase-type';
 import { Popover } from '../../controls/popover';
 import { Toolbar } from '../../controls/toolbar';
 import { Utility } from '../../../utils/utility';
+import { useFeatureFlag } from '../../../context/settings-context';
 
 export type GameSidebarPanel = 'script' | 'history' | 'shortcuts' | 'notes' | 'bluffs' | 'fabled' | 'traveller' | 'settings';
 
@@ -91,6 +92,7 @@ const styles = stylex.create({
 
 // The phase, and the tools needed now and then: the script, history, notes, privacy and the menu
 export const TopBar = (props: Props) => {
+	const artwork = useFeatureFlag('artwork');
 	const [ menuOpen, setMenuOpen ] = useState(false);
 	// The menu's share options are a page of their own, so the menu fits on the smallest screen
 	const [ menuPage, setMenuPage ] = useState<'main' | 'characters' | 'share'>('main');
@@ -132,13 +134,13 @@ export const TopBar = (props: Props) => {
 	// Both are loaded on first use, so their code isn't part of starting the app
 	const shareGrimoire = async () => {
 		const { GrimoireImageLogic } = await import('../../../logic/grimoire-image-logic');
-		const file = await GrimoireImageLogic.getExport(props.game);
+		const file = await GrimoireImageLogic.getExport(props.game, { artwork: artwork });
 		await Utility.share(file.filename, file.blob, 'image/png');
 	};
 
 	const shareScript = async () => {
 		const { ScriptPDFLogic } = await import('../../../logic/script-pdf-logic');
-		const file = ScriptPDFLogic.getExport(props.game.script);
+		const file = await ScriptPDFLogic.getExport(props.game.script, { artwork: artwork });
 		await Utility.share(file.filename, file.bytes, 'application/pdf');
 	};
 

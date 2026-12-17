@@ -208,7 +208,7 @@ export const DraftPanel = (props: Props) => {
 												<>
 													<Text type='dimmed'>Always offered. Deselect one to stop rigging it.</Text>
 													<Chips
-														options={seat.pinnedIDs.map(id => ({ id: id, label: CharacterLogic.getName(id), role: CharacterLogic.getCharacter(id).role }))}
+														options={seat.pinnedIDs.map(id => CharacterLogic.getCharacter(id)).map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 														selectedIDs={seat.pinnedIDs}
 														onToggle={id => props.onChange(DraftLogic.setPinned(game, player.id, seat.pinnedIDs.filter(x => x !== id)))}
 													/>

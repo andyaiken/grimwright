@@ -15,6 +15,9 @@ const sources = [
 	'https://release.botc.app/resources/data'
 ];
 
+// Where the official character icons are kept, as <edition>/<id><suffix>.webp
+const imageSource = 'https://release.botc.app/resources/characters';
+
 // The last data fetched, so the app opens offline (and without waiting) once it has been fetched once
 const cacheKey = 'grimwright-official-data';
 
@@ -187,6 +190,7 @@ export class OfficialDataLogic {
 			c.name = role?.name ?? OfficialDataLogic.getFallbackName(c);
 			c.ability = role?.ability ?? '';
 			c.jinxes = (jinxes.get(c.id) ?? []).map((j): Jinx => Factory.createJinx({ characterID: j.id, text: j.reason }));
+			c.images = role ? OfficialDataLogic.getImages(c, role.edition) : undefined;
 		});
 
 		// Each edition's characters, in the same order as the character data (so by role, then as listed)
@@ -205,6 +209,18 @@ export class OfficialDataLogic {
 			}))
 			.filter(s => s.characterIDs.length > 0);
 		officialScripts.splice(0, officialScripts.length, ...scripts);
+	};
+
+	// The icons' names aren't in the data, but follow from the character's type: Fabled and Loric have one,
+	// Travellers have a neutral, a good and an evil one, and everyone else a good and an evil one
+	static getImages = (character: Character, edition: string) => {
+		if (!edition) {
+			return undefined;
+		}
+		const suffixes = [ RoleType.Fabled, RoleType.Loric ].includes(character.role)
+			? [ '' ]
+			: character.role === RoleType.Traveller ? [ '', '_g', '_e' ] : [ '_g', '_e' ];
+		return suffixes.map(s => `${imageSource}/${edition}/${character.id}${s}.webp`);
 	};
 
 	// Only used if the official data doesn't list one of our characters: 'fortuneteller' becomes 'Fortuneteller'

@@ -26,6 +26,9 @@ export interface Character {
 	isHomebrew?: boolean;
 	// A homebrew character's almanac page; official characters link to the wiki by name
 	almanac?: string;
+	// For official characters, the URLs of their icons, filled in from the official data (see OfficialDataLogic):
+	// good then evil for most, one for Fabled and Loric, and neutral, good then evil for Travellers
+	images?: string[];
 	// For homebrew characters: the night order entry each wakes after, or null if it doesn't wake that night
 	nightOrder?: { firstNight: string | null, otherNights: string | null };
 	// Rules for the modes where players pick their own characters; missing if none apply
