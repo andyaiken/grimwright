@@ -3,6 +3,7 @@ import type { Character } from '../models/character';
 import { CharacterLogic } from './character-logic';
 import { Factory } from './factory';
 import { OfficialDataLogic } from './official-data-logic';
+import { OrdenLogic } from './orden-logic';
 import { RoleType } from '../enums/role-type';
 import type { Script } from '../models/script';
 import { ScriptSource } from '../enums/script-source';
@@ -60,9 +61,10 @@ export class ScriptLogic {
 		}
 	};
 
-	// The official scripts (from the official character data) and the third-party scripts, both loaded when the app starts
+	// The official scripts (from the official character data) and the third-party scripts, both loaded when the app starts,
+	// and the Orden scripts while their feature flag is on
 	static getBuiltInScripts = (): Script[] => {
-		return [ ...OfficialDataLogic.getScripts(), ...ThirdPartyDataLogic.getScripts() ];
+		return [ ...OfficialDataLogic.getScripts(), ...ThirdPartyDataLogic.getScripts(), ...OrdenLogic.getScripts() ];
 	};
 
 	static getScripts = (homebrew: Script[]): Script[] => {

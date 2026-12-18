@@ -243,7 +243,10 @@ export class NightLogic {
 	static getEvilInfoWakes = (game: Game, night: number, which: 'minions' | 'demon'): Wake[] => {
 		const role = which === 'minions' ? RoleType.Minion : RoleType.Demon;
 		const alive = game.players.filter(p => p.state === PlayerState.Alive);
-		const players = alive.filter(p => p.character?.role === role);
+		// Anyone who only believes they are a Minion (eg the Devil) wakes with the real Minions, as if they were one
+		const believesMinion = (p: Player) => (which === 'minions') && (p.character?.role !== RoleType.Minion)
+			&& (CharacterLogic.getCharacters().find(c => c.id === NightLogic.getBelievedCharacterID(game, p))?.role === RoleType.Minion);
+		const players = alive.filter(p => (p.character?.role === role) || believesMinion(p));
 		const reconsidered = NightLogic.getReconsideredStep(game, night);
 		const small = game.players.length < 7;
 		if (small && !reconsidered) {

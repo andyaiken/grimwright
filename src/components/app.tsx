@@ -14,6 +14,7 @@ import { GameMode } from '../enums/game-mode';
 import { GamePage } from './pages/game-page';
 import { HelpPage } from './pages/help-page';
 import { LandingPage } from './pages/landing-page';
+import { OrdenLogic } from '../logic/orden-logic';
 import type { Script } from '../models/script';
 import { ScriptLogic } from '../logic/script-logic';
 import { SetupPage } from './pages/setup-page';
@@ -59,6 +60,8 @@ export const App = () => {
 	const [ storedSettings, setSettings ] = usePersistentState<Settings>('grimwright-settings', defaultSettings);
 	// Hidden features turned on from Settings with a code word
 	const [ featureFlags, setFeatureFlags ] = usePersistentState<string[]>('grimwright-feature-flags', []);
+	// Set before anything renders, so the Orden characters and scripts are there exactly while their flag is on
+	OrdenLogic.setEnabled(featureFlags.includes(OrdenLogic.flagID));
 	// Settings saved before a setting existed get its default
 	const settings = { ...defaultSettings, ...storedSettings };
 	// Every change to the game goes through here, so it can be undone

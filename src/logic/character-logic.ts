@@ -3,6 +3,7 @@ import type { Character } from '../models/character';
 import { EffectType } from '../enums/effect-type';
 import { ModifierType } from '../enums/modifier-type';
 import { NightOrder } from '../data/night-order';
+import { OrdenLogic } from './orden-logic';
 import { RoleType } from '../enums/role-type';
 
 import { Demons } from '../data/characters/demons';
@@ -29,17 +30,20 @@ export class CharacterLogic {
 		return homebrew;
 	};
 
+	// Official, then Orden (while its feature flag is on), then homebrew
 	static getCharacters = () => {
-		return [ ...CharacterLogic.getOfficialCharacters(), ...homebrew ];
+		return [ ...CharacterLogic.getOfficialCharacters(), ...OrdenLogic.getCharacters(), ...homebrew ];
 	};
 
-	// Who wakes on the first night or on other nights, in order: the official order, with each homebrew character
+	// Who wakes on the first night or on other nights, in order: the official order, with the Orden characters (while
+	// their feature flag is on) after Demon info on the first night and first on other nights, then each homebrew character
 	// placed after the entry it names (one whose entry is missing goes just before dawn)
 	static getNightOrder = (firstNight: boolean): string[] => {
 		const markers = new Set([ '_minion_info', '_demon_info', '_dawn' ]);
 		const known = new Set(CharacterLogic.getOfficialCharacters().map(c => c.id));
 		const order = (firstNight ? NightOrder.firstNight : NightOrder.otherNights)
 			.filter(id => known.has(id) || markers.has(id));
+		order.splice(firstNight ? order.indexOf('_demon_info') + 1 : 0, 0, ...OrdenLogic.getNightOrder(firstNight));
 
 		let pending = homebrew.filter(c => !!(firstNight ? c.nightOrder?.firstNight : c.nightOrder?.otherNights));
 
@@ -77,7 +81,7 @@ export class CharacterLogic {
 		return CharacterLogic.getName(entry);
 	};
 
-	// Where to read about a character: the wiki page for an official one, the given page for a homebrew one.
+	// Where to read about a character: the wiki page for an official one, the given page for a homebrew or Orden one.
 	// Only web links are returned, so a pasted 'javascript:' URL can't run anything.
 	// An official character's artwork, for their own alignment unless another is given (eg a Townsfolk turned evil);
 	// a Traveller with no alignment given gets the neutral one. Null for homebrew characters, which have none
@@ -94,7 +98,7 @@ export class CharacterLogic {
 	};
 
 	static getAlmanacLink = (character: Character): string | null => {
-		if (character.isHomebrew) {
+		if (character.isHomebrew || (character.almanac !== undefined)) {
 			const url = character.almanac?.trim() ?? '';
 			return /^https?:\/\//i.test(url) ? url : null;
 		}

@@ -20,6 +20,12 @@ export const featureFlags: FeatureFlag[] = [
 		name: 'Character artwork',
 		description: 'Official characters show their artwork instead of a monogram',
 		hash: '0cd6536679b4c2'
+	},
+	{
+		id: 'drawsteel',
+		name: 'Draw Steel',
+		description: 'Adds the Draw Steel characters and their two scripts',
+		hash: '0f875e8958cdfb'
 	}
 ];
 
