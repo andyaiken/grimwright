@@ -3,6 +3,7 @@ import { font, palette, radius, size, space } from '../../tokens.stylex';
 import { Button } from './button';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ToastSlot } from './toast';
 
 interface Props {
 	title: string;
@@ -34,8 +35,12 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap'
 	},
 	middle: {
+		position: 'relative',
 		flex: '1 1 auto',
-		minWidth: 0
+		minWidth: 0,
+		alignSelf: 'stretch',
+		display: 'flex',
+		alignItems: 'center'
 	},
 	actions: {
 		flexShrink: 0,
@@ -56,7 +61,10 @@ export const PageHeader = (props: Props) => {
 					<div />
 			}
 			<h1 {...stylex.props(styles.title)}>{props.title}</h1>
-			<div {...stylex.props(styles.middle)}>{props.children}</div>
+			<div {...stylex.props(styles.middle)}>
+				{props.children}
+				<ToastSlot />
+			</div>
 			{props.actions ? <div {...stylex.props(styles.actions)}>{props.actions}</div> : null}
 		</header>
 	);

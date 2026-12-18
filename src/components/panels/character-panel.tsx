@@ -6,6 +6,7 @@ import { CharacterArt } from './character-art';
 import { CharacterLogic } from '../../logic/character-logic';
 import { ColourLogic } from '../../logic/colour-logic';
 import { ModifierPanel } from './modifier/modifier-panel';
+import type { ReactNode } from 'react';
 import { ShowPlayerPanel } from './reveal/show-player-panel';
 import { Spacer } from '../controls/spacer';
 import { Text } from '../controls/text';
@@ -17,6 +18,8 @@ interface Props {
 	wakes?: boolean;
 	// Which side's artwork to show, if not the character's own, eg a player's Townsfolk turned evil
 	alignment?: AlignmentType | null;
+	// A control that acts on this card, eg removing it, shown in the card's top corner
+	action?: ReactNode;
 }
 
 // A card tinted with the role's colour: enough to tell roles apart at a glance, without a wall of colour
@@ -77,6 +80,12 @@ const styles = stylex.create({
 		flex: '0 0 auto',
 		width: '72px',
 		height: '72px'
+	},
+	action: {
+		flex: '0 0 auto',
+		alignSelf: 'flex-start',
+		marginTop: `calc(-1 * ${space.md})`,
+		marginRight: `calc(-1 * ${space.md})`
 	}
 });
 
@@ -114,6 +123,7 @@ export const CharacterPanel = (props: Props) => {
 						<div aria-hidden='true' {...stylex.props(styles.art)}><CharacterArt character={c} alignment={props.alignment} fallback={null} /></div>
 						: null
 				}
+				{props.action ? <div {...stylex.props(styles.action)}>{props.action}</div> : null}
 			</div>
 			<div {...stylex.props(styles.ability)}>{c.ability}</div>
 			{

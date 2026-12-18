@@ -191,6 +191,25 @@ export class PhaseLogic {
 		return PhaseLogic.addLog({ ...game, otherCharacters: [ ...game.otherCharacters, Utility.copy(character) ] }, `${character.name} added`);
 	};
 
+	// Adds or removes one of the Demon's bluffs, eg when the ST changes them partway through
+	static toggleBluff = (game: Game, characterID: string): Game => {
+		const existing = game.bluffs.find(c => c.id === characterID);
+		if (existing) {
+			return PhaseLogic.addLog({ ...game, bluffs: game.bluffs.filter(c => c.id !== characterID) }, `${existing.name} removed from the bluffs`);
+		}
+
+		const character = PhaseLogic.getBluffOptions(game).find(c => c.id === characterID) ?? CharacterLogic.getCharacter(characterID);
+		return PhaseLogic.addLog({ ...game, bluffs: [ ...game.bluffs, Utility.copy(character) ] }, `${character.name} added to the bluffs`);
+	};
+
+	// The script's good characters that could be bluffs: those nobody holds, plus any that are already bluffs
+	static getBluffOptions = (game: Game) => {
+		const inPlay = game.players.map(p => p.character?.id);
+		return ScriptLogic.getCharacters(game.script)
+			.filter(c => [ RoleType.Townsfolk, RoleType.Outsider ].includes(c.role))
+			.filter(c => !inPlay.includes(c.id) || game.bluffs.some(b => b.id === c.id));
+	};
+
 	// Travellers not already in play: those on the script, then the rest
 	static getAvailableTravellers = (game: Game) => {
 		const inPlay = game.players.map(p => p.character?.id);

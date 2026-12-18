@@ -1,9 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 import { type LoadingItem, LoadingLogic } from '../logic/loading-logic';
-import { type ReactNode, useSyncExternalStore } from 'react';
+import { type ReactNode, useState, useSyncExternalStore } from 'react';
 import { type Seat, SeatRing } from './panels/seat-ring';
 import { font, palette, space } from '../tokens.stylex';
 import { Button } from './controls/button';
+import { OfficialDataFilesButton } from './panels/official-data-files-button';
 import { RefreshCw } from 'lucide-react';
 
 interface Props {
@@ -37,6 +38,13 @@ const styles = stylex.create({
 	},
 	dimmed: {
 		color: palette.textDimmed
+	},
+	error: {
+		color: palette.textError
+	},
+	actions: {
+		display: 'flex',
+		gap: space.sm
 	}
 });
 
@@ -61,6 +69,12 @@ const getSeat = (item: LoadingItem): Seat => ({
 // the first time, it needs the official data, and offers a retry if that can't be fetched.
 export const LoadingScreen = (props: Props) => {
 	const state = useSyncExternalStore(LoadingLogic.subscribe, LoadingLogic.getState);
+	const [ importError, setImportError ] = useState<string | null>(null);
+
+	const importFiles = (files: File[]) => {
+		setImportError(null);
+		LoadingLogic.importFiles(files).catch(e => setImportError(e instanceof Error ? e.message : String(e)));
+	};
 
 	if (state.phase === 'ready') {
 		return props.children;
@@ -80,9 +94,13 @@ export const LoadingScreen = (props: Props) => {
 				state.phase === 'error' ?
 					<>
 						<div role='alert' {...stylex.props(styles.message)}>
-							Grimwright couldn't get the official character data it needs to start, including the night order. Check your connection and try again. Once loaded, the data is cached for offline use.
+							Grimwright couldn't get the official character data it needs to start, including the night order. Check your connection and try again, or load the data files (roles.json, nightsheet.json and jinxes.json) from this iPad. Once loaded, the data is cached for offline use.
 						</div>
-						<Button type='primary' label='Try Again' icon={RefreshCw} onClick={LoadingLogic.retry} />
+						<div {...stylex.props(styles.actions)}>
+							<Button type='primary' label='Try Again' icon={RefreshCw} onClick={LoadingLogic.retry} />
+							<OfficialDataFilesButton onPick={importFiles} />
+						</div>
+						{importError ? <div role='alert' {...stylex.props(styles.message, styles.error)}>{importError}</div> : null}
 					</>
 					:
 					<div role='status' {...stylex.props(styles.message, styles.dimmed)}>

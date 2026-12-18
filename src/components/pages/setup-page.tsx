@@ -29,6 +29,7 @@ import { RoleType } from '../../enums/role-type';
 import { RuleListPanel } from '../panels/script/rule-list-panel';
 import type { Script } from '../../models/script';
 import { ScriptLogic } from '../../logic/script-logic';
+import { ScriptPanel } from '../panels/script/script-panel';
 import { SearchBox } from '../controls/search-box';
 import { Segmented } from '../controls/segmented';
 import { Spacer } from '../controls/spacer';
@@ -132,6 +133,37 @@ const styles = stylex.create({
 	stepButtons: {
 		display: 'flex',
 		gap: space.sm
+	},
+	// The script step: the scripts on the left, and the chosen script's sheet beside them; each scrolls on its own
+	scriptStep: {
+		height: '100%',
+		maxWidth: '1240px',
+		margin: '0 auto',
+		display: 'grid',
+		gridTemplateColumns: {
+			'default': 'minmax(0, 1fr) minmax(340px, 440px)',
+			'@media (max-width: 1000px)': 'minmax(0, 1fr)'
+		},
+		gap: space.xl
+	},
+	scriptChooser: {
+		minHeight: 0,
+		overflowY: 'auto',
+		display: 'flex',
+		flexDirection: 'column',
+		gap: space.lg
+	},
+	scriptPreview: {
+		minHeight: 0,
+		overflowY: 'auto',
+		display: {
+			'default': 'flex',
+			'@media (max-width: 1000px)': 'none'
+		},
+		flexDirection: 'column',
+		padding: space.xl,
+		borderRadius: radius.medium,
+		backgroundColor: palette.backgroundDark
 	},
 	playerCount: {
 		display: 'flex',
@@ -294,9 +326,9 @@ export const SetupPage = (props: Props) => {
 		setBagIDs([]);
 		setBagChoices([]);
 		setBluffIDs([]);
+		// It stays on this step, so the chosen script's sheet can be read before moving on
 		if (s) {
 			setOtherIDs(ids => ScriptLogic.addSuggestedOtherCharacters(s, ids));
-			setStep(buffet ? 'types' : 'bag');
 		}
 	};
 
@@ -442,56 +474,64 @@ export const SetupPage = (props: Props) => {
 		</section>
 	));
 
-	const getScriptStep = () => (
-		<div {...stylex.props(styles.centred)}>
-			{
-				fixed ?
-					<Callout>Re-racking keeps the {buffet ? 'pool' : 'script'}: {script?.name}.</Callout>
-					:
-					<>
-						<Text type='h2'>{buffet ? 'Which characters can players pick from?' : 'Which script?'}</Text>
-						{
-							buffet ?
-								<ListPicker
-									layout='grid'
-									options={[ { id: ScriptLogic.allCharactersID, label: <ListPickerLabel title='All characters' subtitle='Every official and homebrew character' /> } ]}
-									selectedID={script ? script.id : null}
-									onChange={onSelectScript}
-								/>
-								: null
-						}
-						<SearchBox value={search} label='Search scripts' placeholder='Search scripts' onChange={setSearch} />
-						{
-							(scriptGroups.length === 0) && (fullScriptGroups.length === 0) ?
-								<Text type='dimmed'>
-									{
-										search.trim()
-											? `No scripts match “${search.trim()}”`
-											: SetupLogic.canOfferFullScripts(players) ? 'There are no scripts for 5 or 6 players yet.' : 'There are no scripts for this many players yet.'
-									}
-								</Text>
-								: null
-						}
-						{getScriptGroups(scriptGroups, 'suited')}
-						{
-							SetupLogic.canOfferFullScripts(players) ?
-								<Toggle
-									label='Show full scripts'
-									description='Scripts written for 7 or more players can be used in a smaller game too'
-									checked={showFullScripts}
-									onChange={onShowFullScripts}
-								/>
-								: null
-						}
-						{getScriptGroups(fullScriptGroups, 'full')}
-						<div {...stylex.props(styles.stepButtons)}>
-							<Button type='quiet' icon={ChevronLeft} label='Back: Players' onClick={() => setStep('players')} />
-							{script ? <Button type='primary' icon={ChevronRight} label={`Next: ${steps[ 2 ].title}`} onClick={() => setStep(buffet ? 'types' : 'bag')} /> : null}
-						</div>
-					</>
-			}
-		</div>
-	);
+	const getScriptStep = () => fixed
+		? (
+			<div {...stylex.props(styles.centred)}>
+				<Callout>Re-racking keeps the {buffet ? 'pool' : 'script'}: {script?.name}.</Callout>
+			</div>
+		)
+		: (
+			<div {...stylex.props(styles.scriptStep)}>
+				<div {...stylex.props(styles.scriptChooser)}>
+					<Text type='h2'>{buffet ? 'Which characters can players pick from?' : 'Which script?'}</Text>
+					{
+						buffet ?
+							<ListPicker
+								layout='grid'
+								options={[ { id: ScriptLogic.allCharactersID, label: <ListPickerLabel title='All characters' subtitle='Every official and homebrew character' /> } ]}
+								selectedID={script ? script.id : null}
+								onChange={onSelectScript}
+							/>
+							: null
+					}
+					<SearchBox value={search} label='Search scripts' placeholder='Search scripts' onChange={setSearch} />
+					{
+						(scriptGroups.length === 0) && (fullScriptGroups.length === 0) ?
+							<Text type='dimmed'>
+								{
+									search.trim()
+										? `No scripts match “${search.trim()}”`
+										: SetupLogic.canOfferFullScripts(players) ? 'There are no scripts for 5 or 6 players yet.' : 'There are no scripts for this many players yet.'
+								}
+							</Text>
+							: null
+					}
+					{getScriptGroups(scriptGroups, 'suited')}
+					{
+						SetupLogic.canOfferFullScripts(players) ?
+							<Toggle
+								label='Show full scripts'
+								description='Scripts written for 7 or more players can be used in a smaller game too'
+								checked={showFullScripts}
+								onChange={onShowFullScripts}
+							/>
+							: null
+					}
+					{getScriptGroups(fullScriptGroups, 'full')}
+					<div {...stylex.props(styles.stepButtons)}>
+						<Button type='quiet' icon={ChevronLeft} label='Back: Players' onClick={() => setStep('players')} />
+						{script ? <Button type='primary' icon={ChevronRight} label={`Next: ${steps[ 2 ].title}`} onClick={() => setStep(buffet ? 'types' : 'bag')} /> : null}
+					</div>
+				</div>
+				{
+					script ?
+						<aside aria-label='Chosen script' {...stylex.props(styles.scriptPreview)}>
+							<ScriptPanel script={script} characters={[ ...scriptCharacters, ...ScriptLogic.getOtherCharacters(script) ]} jinxCharacters={scriptCharacters} />
+						</aside>
+						: null
+				}
+			</div>
+		);
 
 	// Most games use no Fabled or Loric, so they're tucked away; a re-rack that carries some over starts open
 	const getOthers = () => (

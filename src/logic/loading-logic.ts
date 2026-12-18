@@ -98,6 +98,15 @@ export class LoadingLogic {
 		LoadingLogic.fetchAll();
 	};
 
+	// Uses official data files the Storyteller picked, when it can't be fetched; throws if the files aren't usable
+	static importFiles = async (files: File[]) => {
+		await OfficialDataLogic.importFiles(files);
+		officialDone = true;
+		officialFailed = false;
+		setState({ phase: 'loading', items: state.items.map(i => i.required ? { ...i, state: 'loaded' } : i) });
+		LoadingLogic.evaluate();
+	};
+
 	static fetchAll = () => {
 		timedOut = false;
 		if (timer !== null) {

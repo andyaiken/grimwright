@@ -19,6 +19,7 @@ import { ScriptLogic } from '../logic/script-logic';
 import { SetupPage } from './pages/setup-page';
 import { ThirdPartyDataLogic } from '../logic/third-party-data-logic';
 import { Toast } from './controls/toast';
+import { ToastSlotContext } from '../context/toast-slot-context';
 import { usePersistentState } from '../hooks/use-persistent-state';
 import { useUndoable } from '../hooks/use-undoable';
 
@@ -43,6 +44,8 @@ export const App = () => {
 	const [ page, setPageState ] = useState<string>('landing');
 	// Where Help goes back to
 	const [ helpReturn, setHelpReturn ] = useState<string>('landing');
+	// The top bar's space for the toast, while there's one on screen
+	const [ toastSlot, setToastSlot ] = useState<HTMLElement | null>(null);
 	const [ setupInfo, setSetupInfo ] = useState<SetupStart | null>(null);
 	const [ game, setGame ] = usePersistentState<Game | null>('grimwright-game', null);
 	// The players from the last game that ended, so they can play again without typing their names in
@@ -182,8 +185,10 @@ export const App = () => {
 	return (
 		<SettingsContext.Provider value={{ settings, appearance, onSettingsChange: setSettings, onAppearanceChange: setAppearance, featureFlags, onFeatureFlagsChange: setFeatureFlags }}>
 			<div {...stylex.props(styles.root, (appearance === 'light') && lightTheme, (appearance === 'dark') && darkTheme)}>
-				{currentPage ? currentPage.content : null}
-				{history.toast ? <Toast key={history.toast.id} text={history.toast.text} onUndo={undo} onDismiss={history.dismissToast} /> : null}
+				<ToastSlotContext.Provider value={setToastSlot}>
+					{currentPage ? currentPage.content : null}
+				</ToastSlotContext.Provider>
+				{history.toast ? <Toast key={history.toast.id} text={history.toast.text} slot={toastSlot} onUndo={undo} onDismiss={history.dismissToast} /> : null}
 			</div>
 		</SettingsContext.Provider>
 	);

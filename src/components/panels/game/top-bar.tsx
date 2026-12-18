@@ -11,6 +11,7 @@ import { HistoryLogic } from '../../../logic/history-logic';
 import { PhaseLogic } from '../../../logic/phase-logic';
 import { PhaseType } from '../../../enums/phase-type';
 import { Popover } from '../../controls/popover';
+import { ToastSlot } from '../../controls/toast';
 import { Toolbar } from '../../controls/toolbar';
 import { Utility } from '../../../utils/utility';
 import { useFeatureFlag } from '../../../context/settings-context';
@@ -55,6 +56,15 @@ const styles = stylex.create({
 		backgroundColor: palette.backgroundDark,
 		borderRadius: radius.medium
 	},
+	// The phase, and the toast when there is one
+	titleArea: {
+		position: 'relative',
+		flex: '1 1 auto',
+		minWidth: 0,
+		display: 'flex',
+		alignItems: 'center',
+		alignSelf: 'stretch'
+	},
 	phase: {
 		display: 'flex',
 		flexDirection: 'row',
@@ -64,8 +74,7 @@ const styles = stylex.create({
 		minHeight: size.control,
 		padding: `${space.xs} ${space.lg}`,
 		borderRadius: radius.pill,
-		backgroundColor: palette.controlFace,
-		marginRight: 'auto'
+		backgroundColor: palette.controlFace
 	},
 	phaseName: {
 		fontSize: font.lg,
@@ -153,12 +162,15 @@ export const TopBar = (props: Props) => {
 					:
 					<>
 						<Button type='quiet' icon={ChevronLeft} iconOnly={true} label='Home (the game is saved)' onClick={props.onHome} />
-						<div {...stylex.props(styles.phase)}>
-							{props.game.phase.type === PhaseType.Night ? <Moon size={22} aria-hidden='true' /> : (props.game.phase.type === PhaseType.Day ? <Sun size={22} aria-hidden='true' /> : (props.game.phase.type === PhaseType.Finished ? <Flag size={22} aria-hidden='true' /> : <ClipboardList size={22} aria-hidden='true' />))}
-							<div>
-								<div {...stylex.props(styles.phaseName)}>{PhaseLogic.getLabel(props.game.phase)}</div>
-								<div {...stylex.props(styles.phaseDetail)}>{props.game.script.name} · {GameLogic.getPlayerSummary(props.game)}</div>
+						<div {...stylex.props(styles.titleArea)}>
+							<div {...stylex.props(styles.phase)}>
+								{props.game.phase.type === PhaseType.Night ? <Moon size={22} aria-hidden='true' /> : (props.game.phase.type === PhaseType.Day ? <Sun size={22} aria-hidden='true' /> : (props.game.phase.type === PhaseType.Finished ? <Flag size={22} aria-hidden='true' /> : <ClipboardList size={22} aria-hidden='true' />))}
+								<div>
+									<div {...stylex.props(styles.phaseName)}>{PhaseLogic.getLabel(props.game.phase)}</div>
+									<div {...stylex.props(styles.phaseDetail)}>{props.game.script.name} · {GameLogic.getPlayerSummary(props.game)}</div>
+								</div>
 							</div>
+							<ToastSlot />
 						</div>
 						<Toolbar label='Game tools'>
 							<Button type='quiet' icon={BookOpen} label='Script' onClick={() => openPanel('script')} />

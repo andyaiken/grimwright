@@ -1,8 +1,14 @@
 # Grimwright
 
-Grimwright is a web app for Storytellers running in-person games of [Blood on the Clocktower](https://www.bloodontheclocktower.com) from a tablet. It also lets you build homebrew scripts and characters, with guidance as you go.
+Storytelling *Blood on the Clocktower* is a juggling act. You hold the whole game in your head and give each player exactly what they should know, and all the while you have to keep the room believing in the town. Grimwright takes the bookkeeping off your hands.
 
-It is a single-page app, made for an iPad in landscape. Add it to the Home Screen and it runs full screen and works offline.
+Lay out the town on a seat circle with reminders, lenses and Apple Pencil ink. Step through the night in order: at every wake, Grimwright works out the true answer from the grimoire, shows its reasoning, and puts a clear full-screen reveal in front of the player. In the day it runs nominations, votes and the timer. Undo, redo and a full game history mean a slip is never a disaster.
+
+It never plays the game for you. Grimwright suggests, and you decide, because sometimes the best story means bending the rules.
+
+When the game ends, replay it phase by phase, share the grimoire, or export the script as a PDF. Between games, browse the official editions and community scripts, or build your own homebrew characters and scripts with guidance as you go.
+
+Grimwright is a single-page app, made for an iPad in landscape. Add it to the Home Screen and it runs full screen and works offline. Nothing leaves your device.
 
 **Use it:** <https://andyaiken.github.io/grimwright/>
 

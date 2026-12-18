@@ -23,12 +23,12 @@ export const FabledLoricSidebar = (props: Props) => {
 		<Spacer>
 			{
 				props.game.otherCharacters.map(c => (
-					<Spacer key={c.id}>
-						<Center>
-							<CharacterPanel character={c} />
-						</Center>
-						<Button type='quiet' icon={X} iconOnly={true} label='Remove' onClick={() => toggleOther(c.id)} />
-					</Spacer>
+					<Center key={c.id}>
+						<CharacterPanel
+							character={c}
+							action={<Button type='quiet' icon={X} iconOnly={true} label={`Remove ${c.name}`} onClick={() => toggleOther(c.id)} />}
+						/>
+					</Center>
 				))
 			}
 			{props.game.otherCharacters.length === 0 ? <Text type='dimmed'>None</Text> : null}
