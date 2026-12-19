@@ -1,8 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 import { ArrowLeftRight, Bell, ClipboardCheck, Diamond, Moon, MoonStar, Plus, Settings2, UserRound, X } from 'lucide-react';
+import { AbilityHints } from './ability-hints.tsx';
 import { AbilityStyle } from '../../../enums/ability-style';
 import { AlertList } from './alert-list.tsx';
 import { Button } from '../../controls/button';
+import { Callout } from '../../controls/callout';
 import type { Character } from '../../../models/character';
 import { CharacterLogic } from '../../../logic/character-logic';
 import { CharacterPanel } from '../character-panel';
@@ -43,6 +45,9 @@ type Tab = 'character' | 'first' | 'other' | 'reminders' | 'alerts' | 'setup' | 
 interface EditorProps {
 	character: Character;
 	uses: string[];
+	// The homebrew scripts this character isn't on yet
+	scripts: { id: string, name: string }[];
+	onAddToScript: (scriptID: string) => void;
 	onChange: (character: Character) => void;
 	onDelete: () => void;
 	onDone: () => void;
@@ -95,14 +100,15 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 				return (
 					<>
 						<Field label='Name'>
-							<TextBox value={c.name} placeholder='Character name' maxLength={HomebrewCharacterLogic.nameLength} onChange={name => update({ ...c, name: name })} />
+							<TextBox value={c.name} placeholder='Character name' maxLength={HomebrewCharacterLogic.nameLength} selectOnFocus={c.name === 'New Character'} onChange={name => update({ ...c, name: name })} />
 						</Field>
 						<Field label='Role'>
-							<Segmented options={Object.values(RoleType).map(r => ({ id: r, label: r }))} selectedID={c.role} onChange={id => update({ ...c, role: id as RoleType })} />
+							<Segmented overflow='menu' label='Role' options={Object.values(RoleType).map(r => ({ id: r, label: r }))} selectedID={c.role} onChange={id => update({ ...c, role: id as RoleType })} />
 						</Field>
 						<Field label='Ability'>
 							<Multiline value={c.ability} placeholder='What the character does' minRows={2} onChange={ability => update({ ...c, ability: ability.slice(0, HomebrewCharacterLogic.abilityLength) })} />
 						</Field>
+						<AbilityHints character={c} onFix={ability => update({ ...c, ability: ability.slice(0, HomebrewCharacterLogic.abilityLength) })} onSetStyle={style => update(HomebrewEditorLogic.setAbilityStyle(c, style))} />
 						<Field label='Ability style' hint='How the ability is used, shown beside the character and on Sushi Buffet draft cards with Tor'>
 							<PickerButton
 								label={c.abilityStyle ?? 'Not set'}
@@ -117,6 +123,13 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 						</Field>
 						<Field label='Used on'>
 							<Text type='dimmed'>{props.uses.length > 0 ? `${props.uses.join(', ')}; take it off to delete it.` : 'No scripts yet'}</Text>
+							{
+								props.scripts.length > 0 ?
+									<div>
+										<PickerButton icon={Plus} label='Add To A Script' title='Add to a script' options={props.scripts.map(s => ({ id: s.id, label: s.name }))} selectedID={null} onChange={props.onAddToScript} />
+									</div>
+									: null
+							}
 						</Field>
 					</>
 				);
@@ -174,12 +187,19 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 		{ id: 'checks', label: 'Script checks', icon: ClipboardCheck, note: String(c.advice?.length || '') }
 	];
 
+	// Things added but left blank, which would otherwise show up empty on the character and in games
+	const count = (n: number, one: string, many: string) => n === 0 ? [] : [ n === 1 ? one : `${n} ${many}` ];
+	const unfinished = [
+		...count(HomebrewCharacterLogic.getReminders(c).filter(r => r.label.trim() === '').length, 'a reminder has no name', 'reminders have no name'),
+		...count(HomebrewEditorLogic.getAlerts(c).filter(a => a.text.trim() === '').length, 'an alert has no text', 'alerts have no text'),
+		...count(c.jinxes.filter(j => j.text.trim() === '').length, 'a jinx has no text', 'jinxes have no text'),
+		...count((c.advice ?? []).filter(a => a.text.trim() === '').length, 'a piece of advice has no text', 'pieces of advice have no text')
+	];
+
 	return (
 		<EditorLayout
 			kind='Homebrew character'
 			title={c.name || 'Unnamed character'}
-			backLabel='Back'
-			onBack={props.onDone}
 			actions={
 				<>
 					<ConfirmButton key={c.id} label='Delete' confirmLabel='Delete Character' disabled={props.uses.length > 0} onConfirm={props.onDelete} />
@@ -193,6 +213,7 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 			preview={<CharacterPanel character={c} />}
 		>
 			<Text type='h2'>{sections.find(s => s.id === tab)?.label}</Text>
+			{unfinished.length > 0 ? <Callout type='warning'>Still to finish: {unfinished.join('; ')}. Fill it in or remove it, or it shows up blank.</Callout> : null}
 			{getContent()}
 		</EditorLayout>
 	);

@@ -389,7 +389,7 @@ export const GamePage = (props: Props) => {
 			case 'fabled':
 				return <FabledLoricSidebar game={game} onChange={props.onChange} />;
 			case 'traveller':
-				return <TravellerSidebar game={game} onChange={props.onChange} />;
+				return <TravellerSidebar game={game} onChange={props.onChange} onShowToPlayer={id => setRevealBuilder({ playerID: id })} />;
 			case 'settings':
 				return <SettingsPanel />;
 			default:

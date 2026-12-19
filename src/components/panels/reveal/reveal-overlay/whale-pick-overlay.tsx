@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { Check, Hand } from 'lucide-react';
+import { Check, Hand, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../controls/button.tsx';
 import { CharacterCard } from './character-card.tsx';
@@ -8,6 +8,8 @@ import { ColourLogic } from '../../../../logic/colour-logic.ts';
 import type { Game } from '../../../../models/game.ts';
 import { GameLogic } from '../../../../logic/game-logic.ts';
 import { GrimoireViewLogic } from '../../../../logic/grimoire-view-logic.ts';
+import { HandBackCover } from './hand-back-cover.tsx';
+import { HoldButton } from '../../../controls/hold-button.tsx';
 import { RoleType } from '../../../../enums/role-type.ts';
 import { SetupLogic } from '../../../../logic/setup-logic.ts';
 import { darkTheme } from '../../../../themes.ts';
@@ -121,28 +123,52 @@ const styles = stylex.create({
 	unchosen: {
 		opacity: 0.45
 	},
+	// Says how many cards there are, as only the first few fit on the screen
+	count: {
+		flexShrink: 0,
+		marginTop: '-20px',
+		textAlign: 'center',
+		fontSize: '18px',
+		color: palette.textDimmed
+	},
 	actions: {
 		flexShrink: 0,
 		display: 'flex',
 		justifyContent: 'center'
 	},
-	hint: {
+	footer: {
 		flexShrink: 0,
+		display: 'grid',
+		gridTemplateColumns: '1fr auto 1fr',
+		alignItems: 'end',
+		gap: '24px',
 		paddingTop: '24px',
+		minHeight: '56px'
+	},
+	// Small and dim, in the corner: it's for the Storyteller, not the player holding the iPad
+	close: {
+		justifySelf: 'end',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '12px',
+		fontSize: '13px',
+		color: palette.textDimmed
+	},
+	hint: {
 		textAlign: 'center',
 		fontSize: '15px',
 		color: palette.textDimmed
 	}
 });
 
-type Stage = 'choose' | 'after';
+type Stage = 'before' | 'choose' | 'after';
 
 // Whale Buffet: the player is told the type their seat was dealt and picks any character of it from a row of cards, then hands the iPad back.
-// The Storyteller has to tap to close the last screen, so the next player never sees this one's pick.
+// The Storyteller has to press and hold to close the last screen, so the next player never sees this one's pick.
 export const WhalePickOverlay = (props: Props) => {
 	const player = GameLogic.findPlayer(props.game, props.playerID);
 	const role = player?.dealtRole ?? null;
-	const [ stage, setStage ] = useState<Stage>('choose');
+	const [ stage, setStage ] = useState<Stage>('before');
 	// A player asked to reconsider has no pick, so this only starts filled when the Storyteller reopens a seat that has one
 	const [ chosenID, setChosenID ] = useState<string | null>(player?.character?.id ?? null);
 	const monograms = useMemo(() => GrimoireViewLogic.getMonograms(props.game), [ props.game ]);
@@ -181,6 +207,7 @@ export const WhalePickOverlay = (props: Props) => {
 	const getChoose = () => (
 		<div {...stylex.props(styles.choose)}>
 			<div {...stylex.props(styles.title)}>You are {role === RoleType.Outsider ? 'an' : 'a'} <span style={{ color: role ? ColourLogic.roleColour(role) : undefined }}>{role ?? 'character'}</span></div>
+			{options.length > 4 ? <div {...stylex.props(styles.count)}>{options.length} to choose from: swipe sideways to see them all</div> : null}
 			<div role='listbox' aria-label='Characters' aria-orientation='horizontal' {...stylex.props(styles.list)}>
 				{
 					options.map(c => {
@@ -207,11 +234,12 @@ export const WhalePickOverlay = (props: Props) => {
 	);
 
 	const hints: Record<Stage, string> = {
-		choose: 'Scroll left and right for more characters, then tap one and confirm it',
-		after: 'Tap to close'
+		before: `${player?.name ?? 'Player'}: tap to see your choices`,
+		choose: 'Tap a character, then confirm it',
+		after: ''
 	};
 
-	const tappable = stage !== 'choose';
+	const tappable = stage === 'before';
 
 	return (
 		<div
@@ -220,14 +248,28 @@ export const WhalePickOverlay = (props: Props) => {
 			aria-label={`${player?.name ?? 'Player'} picks a character`}
 			{...stylex.props(darkTheme, styles.overlay, tappable && styles.tappable)}
 			onClick={() => {
-				if (stage === 'after') {
-					props.onClose();
+				if (stage === 'before') {
+					setStage('choose');
 				}
 			}}
 		>
+			{stage === 'before' ? getCover(`Pass the iPad to ${player?.name ?? 'the player'}`) : null}
 			{stage === 'choose' ? getChoose() : null}
-			{stage === 'after' ? getCover('Pass the iPad back to the Storyteller') : null}
-			<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>
+			{stage === 'after' ? <HandBackCover onClose={props.onClose} /> : null}
+			<div {...stylex.props(styles.footer)} onClick={e => e.stopPropagation()}>
+				<span />
+				<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>
+				{
+					// Until the pick is in, the Storyteller can take the iPad back with a press and hold
+					stage === 'after' ?
+						<span />
+						:
+						<div {...stylex.props(styles.close)}>
+							<span>Storyteller: hold to close</span>
+							<HoldButton icon={X} label='Hold To Close' size='small' onHold={props.onClose} />
+						</div>
+				}
+			</div>
 		</div>
 	);
 };

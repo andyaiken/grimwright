@@ -195,8 +195,8 @@ export const DraftPanel = (props: Props) => {
 								<Text>{player.name} picked the {picked.name}.</Text>
 								<div {...stylex.props(styles.buttons)}>
 									<Button type='primary' icon={Check} label='Accept' description={`Accept the ${picked.name}`} onClick={() => props.onChange(DraftLogic.accept(game, player.id))} />
-									<Button type='quiet' icon={RotateCcw} iconOnly={true} label='Redraft' onClick={() => props.onChange(DraftLogic.redraft(game, player.id))} />
-									<Button type='quiet' icon={SkipForward} iconOnly={true} label='Skip' onClick={() => props.onChange(DraftLogic.setSkipped(game, player.id, true))} />
+									<Button type='quiet' icon={RotateCcw} label='Redraft' onClick={() => props.onChange(DraftLogic.redraft(game, player.id))} />
+									<Button type='quiet' icon={SkipForward} label='Skip' onClick={() => props.onChange(DraftLogic.setSkipped(game, player.id, true))} />
 								</div>
 							</>
 							:
@@ -206,7 +206,7 @@ export const DraftPanel = (props: Props) => {
 										(
 											seat.pinnedIDs.length > 0 ?
 												<>
-													<Text type='dimmed'>Always offered. Deselect one to stop rigging it.</Text>
+													<Text type='dimmed'>Always offered. Tap one to stop rigging it.</Text>
 													<Chips
 														options={seat.pinnedIDs.map(id => CharacterLogic.getCharacter(id)).map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 														selectedIDs={seat.pinnedIDs}
@@ -225,8 +225,8 @@ export const DraftPanel = (props: Props) => {
 											<PickerButton
 												type='quiet'
 												icon={Pin}
-												iconOnly={true}
-												label='Rig the offer'
+												label='Rig'
+												description='Rig the offer'
 												title={`Always offer ${player.name}`}
 												layout='compact-grid'
 												options={candidates.filter(c => !seat.pinnedIDs.includes(c.id)).map(c => ({ id: c.id, label: c.name }))}
@@ -236,7 +236,7 @@ export const DraftPanel = (props: Props) => {
 											/>
 											: null
 									}
-									<Button type='quiet' icon={SkipForward} iconOnly={true} label='Skip' onClick={() => props.onChange(DraftLogic.setSkipped(game, player.id, true))} />
+									<Button type='quiet' icon={SkipForward} label='Skip' onClick={() => props.onChange(DraftLogic.setSkipped(game, player.id, true))} />
 								</div>
 								{
 									exhaustedID === player.id ?
@@ -325,7 +325,7 @@ export const DraftPanel = (props: Props) => {
 									{hidden.name}: {reserved ? `a ${hidden.role} slot is held for it. ` : ''}
 									Choose a player who drafted one of the {believed}; they believe they are what they drafted.
 								</Text>
-								{candidates.length === 0 ? <Text type='dimmed'>No one can be the {hidden.name} yet.</Text> : null}
+								{candidates.length === 0 ? <Text type='dimmed'>Nobody can be the {hidden.name} yet.</Text> : null}
 								<Chips
 									options={candidates.map(p => ({ id: p.id, label: p.name, secondary: p.character?.name }))}
 									selectedIDs={[]}

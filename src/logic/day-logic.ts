@@ -31,9 +31,25 @@ export class DayLogic {
 	};
 
 	// An execution needs votes from at least half the living players; an exile needs half of all players
+	// Anyone executed today still counts, so the day's votes keep the number they were held against
 	static getVotesNeeded = (game: Game, isExile: boolean) => {
-		const count = isExile ? game.players.length : game.players.filter(p => p.state === PlayerState.Alive).length;
+		const count = isExile ? game.players.length : DayLogic.getVotingAliveCount(game);
 		return Math.ceil(count / 2);
+	};
+
+	// The living players, with anyone executed today: who was alive when today's votes were held
+	static getVotingAliveCount = (game: Game) => {
+		const day = DayLogic.getDay(game);
+		const executedIDs = day ? DayLogic.getExecutedPlayerIDs(day) : [];
+		return game.players.filter(p => (p.state === PlayerState.Alive) || executedIDs.includes(p.id)).length;
+	};
+
+	// Who died in the night before today, to announce at dawn
+	static getNightDeaths = (game: Game) => {
+		if (game.phase.type !== PhaseType.Day) {
+			return [];
+		}
+		return game.players.filter(p => (p.state !== PlayerState.Alive) && (p.death?.phase.type === PhaseType.Night) && (p.death.phase.number === game.phase.number));
 	};
 
 	// Who can still vote in an execution: every living player, and each dead player who hasn't spent their ghost vote
@@ -93,6 +109,26 @@ export class DayLogic {
 
 		const player = game.players.find(p => p.id === top[ 0 ].nomineeID);
 		return player ? { player: player, votes: highest } : null;
+	};
+
+	// Whether the votes left today could still tie or beat whoever is on the block; null if they could beat them, or nobody is on it.
+	// Living players can vote every time, so only spent ghost votes bring the number down
+	static getBlockNote = (game: Game, day: Day): string | null => {
+		const block = DayLogic.getOnTheBlock(game, day);
+		if (!block) {
+			return null;
+		}
+
+		const available = DayLogic.getVotesAvailable(game).total;
+		const modifiers = DayLogic.getVoteModifiers(game).length > 0 ? ', before vote modifiers' : '';
+		const votes = `${available} ${available === 1 ? 'vote is' : 'votes are'}`;
+		if (available < block.votes) {
+			return `Only ${votes} left${modifiers}, so nobody can tie with or beat ${block.player.name}.`;
+		}
+		if (available === block.votes) {
+			return `Only ${votes} left${modifiers}: another nomination could tie with ${block.player.name}, but not beat them.`;
+		}
+		return null;
 	};
 
 	// Whether a nomination has the votes it needs, and what else stands in its way: for an execution, another nomination with as many votes or more
@@ -233,7 +269,7 @@ export class DayLogic {
 
 		let updated = DayLogic.setDay(game, { ...day, executedPlayerIDs: [ ...DayLogic.getExecutedPlayerIDs(day), playerID ] });
 		updated = PhaseLogic.addLog(updated, `${player.name} is executed`);
-		updated = PhaseLogic.setPlayerState(updated, playerID, PlayerState.DeadWithGhostVote);
+		updated = PhaseLogic.setPlayerState(updated, playerID, PlayerState.DeadWithGhostVote, true);
 		return PhaseLogic.setCauseOfDeath(updated, playerID, 'Executed');
 	};
 
@@ -375,7 +411,7 @@ export class DayLogic {
 
 		let updated = DayLogic.setDay(game, { ...day, exiledPlayerIDs: [ ...DayLogic.getExiledPlayerIDs(day), playerID ] });
 		updated = PhaseLogic.addLog(updated, `${player.name} is exiled`);
-		updated = PhaseLogic.setPlayerState(updated, playerID, PlayerState.DeadWithGhostVote);
+		updated = PhaseLogic.setPlayerState(updated, playerID, PlayerState.DeadWithGhostVote, true);
 		return PhaseLogic.setCauseOfDeath(updated, playerID, 'Exiled');
 	};
 }

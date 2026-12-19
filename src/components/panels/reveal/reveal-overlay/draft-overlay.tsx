@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { Check, Hand, Shuffle } from 'lucide-react';
+import { Check, Hand, Shuffle, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../controls/button.tsx';
 import { CharacterCard } from './character-card.tsx';
@@ -8,6 +8,8 @@ import { DraftLogic } from '../../../../logic/draft-logic.ts';
 import type { Game } from '../../../../models/game.ts';
 import { GameLogic } from '../../../../logic/game-logic.ts';
 import { GrimoireViewLogic } from '../../../../logic/grimoire-view-logic.ts';
+import { HandBackCover } from './hand-back-cover.tsx';
+import { HoldButton } from '../../../controls/hold-button.tsx';
 import { darkTheme } from '../../../../themes.ts';
 import { palette } from '../../../../tokens.stylex.ts';
 
@@ -95,9 +97,25 @@ const styles = stylex.create({
 		justifyContent: 'center',
 		gap: '16px'
 	},
-	hint: {
+	footer: {
 		flexShrink: 0,
+		display: 'grid',
+		gridTemplateColumns: '1fr auto 1fr',
+		alignItems: 'end',
+		gap: '24px',
 		paddingTop: '24px',
+		minHeight: '56px'
+	},
+	// Small and dim, in the corner: it's for the Storyteller, not the player holding the iPad
+	close: {
+		justifySelf: 'end',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '12px',
+		fontSize: '13px',
+		color: palette.textDimmed
+	},
+	hint: {
 		textAlign: 'center',
 		fontSize: '15px',
 		color: palette.textDimmed
@@ -118,13 +136,13 @@ const styles = stylex.create({
 });
 
 // Sushi Buffet: a player chooses their character from the offer, then hands the iPad back.
-// The Storyteller has to tap to close the last screen, so the next player never sees this one's pick.
+// The Storyteller has to press and hold to close the last screen, so the next player never sees this one's pick.
 export const DraftOverlay = (props: Props) => {
 	const player = GameLogic.findPlayer(props.game, props.playerID);
 	const seat = DraftLogic.getSeat(props.game, props.playerID);
 	const offer = seat ? DraftLogic.getOpenOffer(seat) : null;
 	const mulliganSize = seat ? DraftLogic.getMulliganSize(props.game, seat) : null;
-	const [ stage, setStage ] = useState<'choose' | 'after'>('choose');
+	const [ stage, setStage ] = useState<'before' | 'choose' | 'after'>('before');
 	const [ chosenID, setChosenID ] = useState<string | null>(null);
 	const monograms = useMemo(() => GrimoireViewLogic.getMonograms(props.game), [ props.game ]);
 
@@ -198,11 +216,12 @@ export const DraftOverlay = (props: Props) => {
 	};
 
 	const hints = {
-		choose: 'Choose a character, then confirm it',
-		after: 'Tap to close'
+		before: `${player?.name ?? 'Player'}: tap to see your choices`,
+		choose: 'Tap a character, then confirm it',
+		after: ''
 	};
 
-	const tappable = stage !== 'choose';
+	const tappable = stage === 'before';
 
 	return (
 		<div
@@ -211,14 +230,28 @@ export const DraftOverlay = (props: Props) => {
 			aria-label={`${player?.name ?? 'Player'} chooses a character`}
 			{...stylex.props(darkTheme, styles.overlay, tappable && styles.tappable)}
 			onClick={() => {
-				if (stage === 'after') {
-					props.onClose();
+				if (stage === 'before') {
+					setStage('choose');
 				}
 			}}
 		>
+			{stage === 'before' ? <div {...stylex.props(styles.content)}>{getCover(`Pass the iPad to ${player?.name ?? 'the player'}`)}</div> : null}
 			{stage === 'choose' ? getChoose() : null}
-			{stage === 'after' ? <div {...stylex.props(styles.content)}>{getCover('Pass the iPad back to the Storyteller')}</div> : null}
-			<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>
+			{stage === 'after' ? <HandBackCover onClose={props.onClose} /> : null}
+			<div {...stylex.props(styles.footer)} onClick={e => e.stopPropagation()}>
+				<span />
+				<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>
+				{
+					// Until the pick is in, the Storyteller can take the iPad back with a press and hold
+					stage === 'after' ?
+						<span />
+						:
+						<div {...stylex.props(styles.close)}>
+							<span>Storyteller: hold to close</span>
+							<HoldButton icon={X} label='Hold To Close' size='small' onHold={props.onClose} />
+						</div>
+				}
+			</div>
 		</div>
 	);
 };

@@ -660,6 +660,24 @@ export class ScriptCheckLogic {
 
 	// What games on the script will be like, for the Storyteller to bear in mind
 	private static getExpectations = (context: Context): ScriptFinding[] => {
+		// Jinxes change how pairs of characters work, so the Storyteller needs to know them before running the script
+		const jinxes = CharacterLogic.getJinxes(context.listed);
+		const pairs = jinxes
+			.map(j => `${j.character.name} and ${j.other.name}`)
+			.filter((pair, n, all) => all.indexOf(pair) === n);
+		const jinxed: ScriptFinding = {
+			id: 'expect-jinxes',
+			kind: 'expect',
+			title: pairs.length === 1 ? 'A jinx is in play' : `${pairs.length} jinxes are in play`,
+			text: `These pairs work differently together: ${pairs.join('; ')}. The script sheet has the rules.`,
+			characterIDs: [],
+			suggestionIDs: []
+		};
+
+		return [ ...(pairs.length > 0 ? [ jinxed ] : []), ...ScriptCheckLogic.getTraitExpectations(context) ];
+	};
+
+	private static getTraitExpectations = (context: Context): ScriptFinding[] => {
 		return expectations.flatMap(e => {
 			const characters = ScriptCheckLogic.withTraits(context.core, [ e.trait ]);
 			if (characters.length < e.min) {

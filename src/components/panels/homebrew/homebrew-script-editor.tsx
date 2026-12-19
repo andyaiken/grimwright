@@ -17,6 +17,7 @@ import { ScriptCheckPanel } from '../script/script-check-panel';
 import { ScriptLogic } from '../../../logic/script-logic';
 import { ScriptPanel } from '../script/script-panel';
 import { ScriptType } from '../../../enums/script-type';
+import { SearchBox } from '../../controls/search-box';
 import { Segmented } from '../../controls/segmented';
 import { Text } from '../../controls/text';
 import { TextBox } from '../../controls/textbox';
@@ -51,6 +52,7 @@ const styles = stylex.create({
 
 export const HomebrewScriptEditor = (props: Props) => {
 	const [ tab, setTab ] = useState<Tab>('details');
+	const [ search, setSearch ] = useState<string>('');
 	const s = props.script;
 	const update = props.onChange;
 	const on = ScriptLogic.getCharacters(s);
@@ -62,7 +64,7 @@ export const HomebrewScriptEditor = (props: Props) => {
 		return (
 			<>
 				<Field label='Name'>
-					<TextBox value={s.name} placeholder='Script name' maxLength={50} onChange={name => update({ ...s, name: name })} />
+					<TextBox value={s.name} placeholder='Script name' maxLength={50} selectOnFocus={s.name === 'New Script'} onChange={name => update({ ...s, name: name })} />
 				</Field>
 				<Field label='Type' hint='Sets the suggested number of each kind of character'>
 					<div>
@@ -108,7 +110,9 @@ export const HomebrewScriptEditor = (props: Props) => {
 	};
 
 	const getCharacters = () => {
-		const available = ScriptLogic.getAddableCharacters(s);
+		const query = search.trim().toLowerCase();
+		const addable = ScriptLogic.getAddableCharacters(s);
+		const available = query === '' ? addable : addable.filter(c => c.name.toLowerCase().includes(query) || c.ability.toLowerCase().includes(query));
 		return (
 			<>
 				<Text type='h3'>On this script</Text>
@@ -121,20 +125,22 @@ export const HomebrewScriptEditor = (props: Props) => {
 					action='included'
 					onClick={(c: Character) => update(ScriptLogic.removeCharacter(s, c.id))}
 				/>
+				<Text type='h3'>Add characters</Text>
+				<SearchBox value={search} placeholder='Search by name or ability' label='Search characters to add' onChange={setSearch} />
+				{available.length === 0 ? <Text type='dimmed'>{query === '' ? 'Every character is on the script.' : `No characters match “${search.trim()}”.`}</Text> : null}
+				<CharacterListPanel
+					characters={available}
+					roles={ScriptLogic.scriptRoles}
+					action='add'
+					onClick={(c: Character) => update(ScriptLogic.addCharacter(s, c.id))}
+					monogramScope={[ ...on, ...addable ]}
+				/>
 				<Text type='h3'>Fabled and Loric</Text>
 				<Text type='dimmed'>Added to the game when this script is chosen</Text>
 				<Chips
 					options={CharacterLogic.getFabledAndLoric().map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 					selectedIDs={s.otherCharacterIDs ?? []}
 					onToggle={id => update(ScriptLogic.toggleOtherCharacter(s, id))}
-				/>
-				<Text type='h3'>Add characters</Text>
-				<CharacterListPanel
-					characters={available}
-					roles={ScriptLogic.scriptRoles}
-					action='add'
-					onClick={(c: Character) => update(ScriptLogic.addCharacter(s, c.id))}
-					monogramScope={[ ...on, ...available ]}
 				/>
 			</>
 		);
@@ -164,8 +170,6 @@ export const HomebrewScriptEditor = (props: Props) => {
 		<EditorLayout
 			kind='Homebrew script'
 			title={s.name || 'Unnamed script'}
-			backLabel='Back'
-			onBack={props.onDone}
 			actions={
 				<>
 					<ConfirmButton key={s.id} label='Delete' confirmLabel='Delete Script' onConfirm={props.onDelete} />

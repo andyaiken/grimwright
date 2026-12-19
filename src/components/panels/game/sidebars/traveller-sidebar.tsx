@@ -1,5 +1,6 @@
 import { AlignmentType } from '../../../../enums/alignment-type';
 import { Button } from '../../../controls/button';
+import { Callout } from '../../../controls/callout';
 import type { Character } from '../../../../models/character';
 import { Chips } from '../../../controls/chips';
 import { Expander } from '../../../controls/expander';
@@ -15,6 +16,8 @@ import { useState } from 'react';
 interface Props {
 	game: Game;
 	onChange: (game: Game) => void;
+	// Opens the screen for showing a player something, ready for this player
+	onShowToPlayer: (playerID: string) => void;
 }
 
 export const TravellerSidebar = (props: Props) => {
@@ -22,6 +25,9 @@ export const TravellerSidebar = (props: Props) => {
 	const [ characterID, setCharacterID ] = useState<string | null>(null);
 	const [ alignment, setAlignment ] = useState<AlignmentType>(AlignmentType.Good);
 	const [ afterPlayerID, setAfterPlayerID ] = useState<string | null>(null);
+	// The Traveller just added, so the Storyteller can be offered the next step: showing them who they are
+	const [ addedID, setAddedID ] = useState<string | null>(null);
+	const added = props.game.players.find(p => p.id === addedID) ?? null;
 
 	const travellers = PhaseLogic.getAvailableTravellers(props.game);
 	const scriptTravellers = travellers.onScript;
@@ -33,6 +39,16 @@ export const TravellerSidebar = (props: Props) => {
 
 	return (
 		<Spacer>
+			{
+				added ?
+					<Callout type='information'>
+						<Spacer>
+							<Text>{added.name} has joined as the {added.character?.name} ({added.alignment}). They don't know who they are yet.</Text>
+							<Button label={`Show ${added.name} Their Character`} onClick={() => props.onShowToPlayer(added.id)} />
+						</Spacer>
+					</Callout>
+					: null
+			}
 			<Text>Player name</Text>
 			<TextBox value={name} placeholder='Traveller' onChange={setName} />
 			<Text>Traveller</Text>
@@ -68,12 +84,14 @@ export const TravellerSidebar = (props: Props) => {
 					if (!characterID) {
 						return;
 					}
-					props.onChange(PhaseLogic.addTraveller(props.game, {
+					const updated = PhaseLogic.addTraveller(props.game, {
 						name: name.trim() || 'Traveller',
 						characterID: characterID,
 						alignment: alignment,
 						afterPlayerID: after?.id ?? null
-					}));
+					});
+					props.onChange(updated);
+					setAddedID(updated.players.find(p => !props.game.players.some(old => old.id === p.id))?.id ?? null);
 					setName('');
 					setCharacterID(null);
 					setAlignment(AlignmentType.Good);

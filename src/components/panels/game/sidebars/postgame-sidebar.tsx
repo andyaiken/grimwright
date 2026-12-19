@@ -214,7 +214,7 @@ export const PostgameSidebar = (props: Props) => {
 			<div {...stylex.props(styles.footer)}>
 				<Button icon={RotateCcw} block={true} label={props.game.result ? `Back To ${PhaseLogic.getLabel(props.game.result.endedIn)}` : 'Back To The Game'} onClick={() => props.onChange(DebriefLogic.resumeGame(props.game))} />
 				<Button icon={Repeat} block={true} label='Play Again With These Players' onClick={props.onPlayAgain} />
-				<ConfirmButton type='primary' block={true} label='End Game' confirmLabel='End The Game' message='This closes the game and goes back to the home screen. It can be undone.' onConfirm={props.onEndGame} />
+				<ConfirmButton type='primary' block={true} label='Close Game' confirmLabel='Close The Game' message='This closes the game and goes back to the home screen. It can be undone.' onConfirm={props.onEndGame} />
 			</div>
 		</div>
 	);

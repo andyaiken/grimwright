@@ -189,6 +189,7 @@ export const TopBar = (props: Props) => {
 											<div {...stylex.props(styles.menuItem)}>
 												<Button type='quiet' icon={Drama} trailingIcon={ChevronRight} label='Characters' block={true} alignStart={true} onClick={() => setMenuPage('characters')} />
 											</div>
+											{menuItem('traveller', UserPlus)}
 											<div {...stylex.props(styles.menuItem)}>
 												<Button
 													type='quiet'
@@ -228,7 +229,7 @@ export const TopBar = (props: Props) => {
 												(props.game.phase.type === PhaseType.Night) || (props.game.phase.type === PhaseType.Day) ?
 													<ConfirmButton block={true} label='Finish Game' confirmLabel='Finish Game' message='This stops the game so you can step back through it with the table. It can be undone.' onConfirm={() => { setMenuOpen(false); props.onFinishGame(); }} />
 													:
-													<ConfirmButton block={true} label='End Game' confirmLabel='End The Game' onConfirm={props.onEndGame} />
+													<ConfirmButton block={true} label='Close Game' confirmLabel='Close The Game' onConfirm={props.onEndGame} />
 											}
 										</div>
 										: null
@@ -242,7 +243,6 @@ export const TopBar = (props: Props) => {
 											<Divider />
 											{menuItem('bluffs', VenetianMask)}
 											{menuItem('fabled', Sparkles)}
-											{menuItem('traveller', UserPlus)}
 										</div>
 										: null
 								}

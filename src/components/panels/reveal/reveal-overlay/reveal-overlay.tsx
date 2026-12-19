@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { Check, Hand } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import type { Reveal, RevealItem } from '../../../../models/reveal.ts';
 import { blackTheme, darkTheme } from '../../../../themes.ts';
 import { useMemo, useState } from 'react';
@@ -13,6 +13,8 @@ import type { Game } from '../../../../models/game.ts';
 import { GameLogic } from '../../../../logic/game-logic.ts';
 import { GrimoirePanel } from '../../game/grimoire/grimoire-panel.tsx';
 import { GrimoireViewLogic } from '../../../../logic/grimoire-view-logic.ts';
+import { HandBackCover } from './hand-back-cover.tsx';
+import { HoldButton } from '../../../controls/hold-button.tsx';
 import { NightLogic } from '../../../../logic/night-logic.ts';
 import { RevealLogic } from '../../../../logic/reveal-logic.ts';
 import { RevealMap } from './reveal-map.tsx';
@@ -40,9 +42,6 @@ const styles = stylex.create({
 		padding: '40px',
 		overflowY: 'auto',
 		userSelect: 'none'
-	},
-	tappable: {
-		cursor: 'pointer'
 	},
 	content: {
 		margin: 'auto',
@@ -158,26 +157,28 @@ const styles = stylex.create({
 		overflow: 'hidden',
 		pointerEvents: 'none'
 	},
-	hint: {
+	footer: {
 		flexShrink: 0,
+		display: 'grid',
+		gridTemplateColumns: '1fr auto 1fr',
+		alignItems: 'end',
+		gap: '24px',
 		paddingTop: '24px',
+		minHeight: '56px'
+	},
+	// Small and dim, in the corner: it's for the Storyteller, not the player looking at the screen
+	close: {
+		justifySelf: 'end',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '12px',
+		fontSize: '13px',
+		color: palette.textDimmed
+	},
+	hint: {
 		textAlign: 'center',
 		fontSize: '15px',
 		color: palette.textDimmed
-	},
-	// The hand-back cover, after a player confirms an answer
-	cover: {
-		display: 'flex',
-		flexDirection: 'column',
-		alignItems: 'center',
-		gap: '28px',
-		color: '#ffffff',
-		textAlign: 'center'
-	},
-	coverText: {
-		fontSize: '52px',
-		fontWeight: '700',
-		lineHeight: 1.15
 	},
 	// A character or yes / no the player can tap; the chosen one is outlined and the others fade
 	option: {
@@ -258,29 +259,14 @@ export const RevealOverlay = (props: Props) => {
 		return ids.length < max ? Utility.toggle(ids, id) : ids;
 	};
 
-	const onTap = () => {
-		if (asking) {
-			// Only Confirm moves on, so a stray tap doesn't lose the answer
-			return;
-		}
-		props.onClose();
-	};
-
-	const getCover = (text: string) => (
-		<div {...stylex.props(styles.cover)}>
-			<Hand size={72} aria-hidden='true' />
-			<div {...stylex.props(styles.coverText)}>{text}</div>
-		</div>
-	);
-
 	const askingHints: Record<string, string> = {
 		choose_players: 'Tap a seat, then confirm',
 		choose_characters: 'Tap a character, then confirm',
 		choose_yes_no: 'Tap yes or no, then confirm'
 	};
 	const hints = {
-		reveal: asking ? (askingHints[ answer.content.type ] ?? 'Answer, then confirm') : 'Tap anywhere to close',
-		after: 'Tap to close'
+		reveal: asking ? (askingHints[ answer.content.type ] ?? 'Answer, then confirm') : '',
+		after: ''
 	};
 
 	const monograms = useMemo(() => GrimoireViewLogic.getMonograms(props.game), [ props.game ]);
@@ -464,10 +450,9 @@ export const RevealOverlay = (props: Props) => {
 			role='dialog'
 			aria-modal='true'
 			aria-label='Shown to player'
-			{...stylex.props(darkTheme, styles.overlay, !asking && styles.tappable)}
-			onClick={onTap}
+			{...stylex.props(darkTheme, styles.overlay)}
 		>
-			{stage === 'after' ? <div {...stylex.props(styles.content)}>{getCover('Hand the iPad back to the Storyteller')}</div> : null}
+			{stage === 'after' ? <HandBackCover onClose={props.onClose} /> : null}
 			{
 				stage === 'reveal' ?
 					<div {...stylex.props(styles.content)}>
@@ -485,7 +470,19 @@ export const RevealOverlay = (props: Props) => {
 					</div>
 					: null
 			}
-			<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>
+			<div {...stylex.props(styles.footer)}>
+				<span />
+				<div {...stylex.props(styles.hint)}>{hints[ stage ]}</div>
+				{
+					// Nothing a player taps closes a reveal: only the Storyteller's press and hold, so the grimoire can't come up by accident
+					stage === 'reveal' ?
+						<div {...stylex.props(styles.close)}>
+							<span>Storyteller: hold to close</span>
+							<HoldButton icon={X} label='Hold To Close' size='small' onHold={props.onClose} />
+						</div>
+						: <span />
+				}
+			</div>
 		</div>
 	);
 };

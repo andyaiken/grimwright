@@ -17,6 +17,7 @@ import type { Nomination } from '../../../../../models/day.ts';
 import { Spacer } from '../../../../controls/spacer.tsx';
 import { Stepper } from '../../../../controls/stepper.tsx';
 import { Text } from '../../../../controls/text.tsx';
+import { WinLogic } from '../../../../../logic/win-logic.ts';
 
 interface Props {
 	game: Game;
@@ -86,6 +87,7 @@ export const DaySidebar = (props: Props) => {
 	const hasTravellers = DayLogic.hasTravellers(props.game);
 	const available = DayLogic.getVotesAvailable(props.game);
 	const voteModifiers = DayLogic.getVoteModifiers(props.game);
+	const endgame = WinLogic.getEndgameNote(props.game);
 	const exiledIDs = DayLogic.getExiledPlayerIDs(day);
 	const exiled = DayLogic.getExiledPlayers(props.game, day);
 	const getName = (id: string) => DayLogic.getPlayerName(props.game, id);
@@ -205,7 +207,7 @@ export const DaySidebar = (props: Props) => {
 							].map(a => <Callout key={a} type='warning'><Text>{a}</Text></Callout>)
 							: null
 					}
-					<Callout type='information'>{first ? `Starting with ${first.name}, tap` : 'Tap'} the seat of everyone with a hand up; tap again to lower it. A dead player's hand uses their ghost vote.{voteModifiers.length > 0 ? ' Use - and + to adjust the total for vote modifiers.' : ''}</Callout>
+					<Callout type='information'>{first ? `Starting with ${first.name}, tap` : 'Tap'} the seat of everyone with a hand up; tap again to lower it. {nomination.isExile ? 'Everyone can vote on an exile, dead or alive, and it doesn\'t use a ghost vote.' : 'A dead player\'s hand uses their ghost vote.'}{voteModifiers.length > 0 ? ' Use - and + to adjust the total for vote modifiers.' : ''}</Callout>
 					<div {...stylex.props(styles.count)}>
 						<Stepper label='Votes' value={nomination.votes} onChange={votes => props.onChange(DayLogic.setVotes(props.game, nomination.id, votes))} />
 						<Text type='dimmed'>{countText}</Text>
@@ -221,13 +223,26 @@ export const DaySidebar = (props: Props) => {
 		);
 	};
 
-	return (
-		<div {...stylex.props(styles.daySidebar)}>
-			<Text type='h2'>Day {day.number}</Text>
-			<Group>
-				<DayTimer timer={props.timer} onTimerChange={props.onTimerChange} />
-			</Group>
-			<Text>{DayLogic.getVotesNeeded(props.game, false)} votes needed to execute ({GameLogic.getAlivePlayers(props.game).length} alive)</Text>
+	// While an exile is called or voted on, the numbers above are the exile's, not an execution's
+	const exileOpen = (props.action?.type === 'nominate' && props.action.isExile) || day.nominations.some(n => (n.id === openID) && n.isExile);
+	const nightDeaths = DayLogic.getNightDeaths(props.game);
+	const executedToday = DayLogic.getExecutedPlayers(props.game, day);
+
+	const getExileNumbers = () => (
+		<>
+			<Text>{DayLogic.getVotesNeeded(props.game, true)} votes needed to exile (half of all {props.game.players.length} players)</Text>
+			<Text type='dimmed'>Everyone can vote, dead or alive; ghost votes aren't used</Text>
+		</>
+	);
+
+	const getExecutionNumbers = () => (
+		<>
+			{
+				executedToday.length > 0 ?
+					<Text>{executedToday.map(p => p.name).join(', ')} {executedToday.length === 1 ? 'was' : 'were'} executed, so the day's executions are done. {DayLogic.getVotesNeeded(props.game, false)} votes were needed.</Text>
+					:
+					<Text>{DayLogic.getVotesNeeded(props.game, false)} votes needed to execute ({GameLogic.getAlivePlayers(props.game).length} alive)</Text>
+			}
 			<Text type='dimmed'>{available.total} {available.total === 1 ? 'vote' : 'votes'} available{available.ghosts > 0 ? `, including ${available.ghosts} ghost ${available.ghosts === 1 ? 'vote' : 'votes'}` : ''}{voteModifiers.length > 0 ? ', before vote modifiers:' : ''}</Text>
 			{
 				voteModifiers.length > 0 ?
@@ -236,9 +251,20 @@ export const DaySidebar = (props: Props) => {
 					</ul>
 					: null
 			}
+		</>
+	);
+
+	return (
+		<div {...stylex.props(styles.daySidebar)}>
+			<Text type='h2'>Day {day.number}</Text>
+			<Group>
+				<DayTimer timer={props.timer} onTimerChange={props.onTimerChange} />
+			</Group>
+			{endgame && (DayLogic.getExecutedPlayerIDs(day).length === 0) ? <Callout type='warning'><Text><strong>{endgame.title}.</strong> {endgame.text}</Text></Callout> : null}
+			<Text type='dimmed'>{nightDeaths.length > 0 ? `Died in the night: ${nightDeaths.map(p => p.name).join(', ')}` : 'Nobody died in the night'}</Text>
+			{exileOpen ? getExileNumbers() : getExecutionNumbers()}
+			{exiled.length > 0 ? <Text>{exiled.map(p => p.name).join(', ')} {exiled.length === 1 ? 'was' : 'were'} exiled today.</Text> : null}
 			<Divider />
-			{exiled.map(p => <Text key={p.id} type='h3'>{p.name} was exiled today</Text>)}
-			{exiled.length > 0 ? <Divider /> : null}
 			{
 				props.action?.type === 'nominate' ?
 					getNominating()

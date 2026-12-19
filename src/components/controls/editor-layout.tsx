@@ -17,8 +17,8 @@ interface Props {
 	// What's being edited, eg 'Homebrew script'
 	kind: string;
 	title: string;
-	backLabel: string;
-	onBack: () => void;
+	backLabel?: string;
+	onBack?: () => void;
 	// Delete, Done and the like, at the far right
 	actions: ReactNode;
 	navLabel: string;
@@ -180,7 +180,7 @@ export const EditorLayout = (props: Props) => {
 	return (
 		<div {...stylex.props(styles.page)}>
 			<header {...stylex.props(styles.header)}>
-				<Button type='quiet' icon={ChevronLeft} label={props.backLabel} onClick={props.onBack} />
+				{props.onBack ? <Button type='quiet' icon={ChevronLeft} label={props.backLabel ?? 'Back'} onClick={props.onBack} /> : null}
 				<div {...stylex.props(styles.titleBlock)}>
 					<div {...stylex.props(styles.kind)}>{props.kind}</div>
 					<h1 {...stylex.props(styles.title)}>{props.title}</h1>

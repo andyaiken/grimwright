@@ -111,14 +111,19 @@ export const PhasePanel = (props: Props) => {
 	const getFooter = () => {
 		if (phase === PhaseType.Setup) {
 			// Until every character is seated and every reminder placed, the setup steps say what's left
-			const ready = (props.game.bag.length === 0) && SetupLogic.isSetupComplete(props.game);
+			// The game can begin once everyone has a character; reminders still to place are pointed out, but don't hold it up
+			const seated = (props.game.bag.length === 0) && (SetupLogic.getUncastPlayers(props.game).length === 0);
+			const unplaced = SetupLogic.getUnplacedModifiers(props.game).length;
+			const uncast = SetupLogic.getUncastPlayers(props.game).length;
 			return (
 				<div {...stylex.props(styles.footer)}>
+					{!seated && (uncast > 0) ? <Callout type='information'>{uncast} {uncast === 1 ? 'player still needs' : 'players still need'} a character</Callout> : null}
+					{seated && (unplaced > 0) ? <Callout type='warning'>{unplaced} setup {unplaced === 1 ? 'reminder' : 'reminders'} still to place</Callout> : null}
 					<Button
-						type='primary'
+						type={seated && (unplaced === 0) ? 'primary' : 'default'}
 						block={true}
 						label='Begin Game'
-						disabled={!ready}
+						disabled={!seated}
 						onClick={() => {
 							props.onSetupSelectionChange(null);
 							props.onChange(SetupLogic.beginGame(props.game));
@@ -137,12 +142,15 @@ export const PhasePanel = (props: Props) => {
 		const day = DayLogic.getDay(props.game);
 		const executed = day ? DayLogic.getExecutedPlayers(props.game, day) : [];
 		const block = (day && (executed.length === 0)) ? DayLogic.getOnTheBlock(props.game, day) : null;
+		const exiledToday = day ? DayLogic.getExiledPlayers(props.game, day) : [];
+		const blockNote = day && block ? DayLogic.getBlockNote(props.game, day) : null;
 
 		return (
 			<div {...stylex.props(styles.footer)}>
 				{
 					phase === PhaseType.Day ?
 						<div {...stylex.props(styles.dayFooterAction)}>
+							{exiledToday.length > 0 ? <Callout type='information'>{exiledToday.map(p => p.name).join(', ')} {exiledToday.length === 1 ? 'was' : 'were'} exiled today</Callout> : null}
 							{
 								executed.length > 0 ?
 									<Callout type='information'>{executed.map(p => p.name).join(', ')} {executed.length === 1 ? 'was' : 'were'} executed today</Callout>
@@ -151,6 +159,7 @@ export const PhasePanel = (props: Props) => {
 										block ?
 											<>
 												<Callout type='warning'>On the block: {block.player.name} ({block.votes} votes)</Callout>
+												{blockNote ? <Callout type='information'>{blockNote}</Callout> : null}
 												{AlertLogic.getAlerts(props.game, [ 'execution' ], [ block.player.id ]).map(a => <Callout key={a} type='warning'>{a}</Callout>)}
 												<Button type={busy ? 'default' : 'primary'} label={`Execute ${block.player.name}`} onClick={() => props.onChange(DayLogic.execute(props.game, block.player.id))} />
 											</>

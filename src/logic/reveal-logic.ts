@@ -114,7 +114,8 @@ export class RevealLogic {
 
 	// Creates a reveal item of the given type, with default text
 	static createAdHocItem = (type: ShowPlayerType, game: Game, player: Player | null): RevealItem | null => {
-		const content = RevealLogic.createContent(type, game, player, false);
+		// A Traveller's character doesn't say which side they're on, so their alignment is shown with it
+		const content = RevealLogic.createContent(type, game, player, player?.character?.role === RoleType.Traveller);
 		if (!content) {
 			return null;
 		}

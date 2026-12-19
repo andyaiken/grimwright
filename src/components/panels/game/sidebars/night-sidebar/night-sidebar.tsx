@@ -297,7 +297,7 @@ export const NightSidebar = (props: Props) => {
 			</div>
 			{
 				wakes.length === 0 ?
-					<Callout type='information'>No-one is due to wake tonight.</Callout>
+					<Callout type='information'>Nobody is due to wake tonight.</Callout>
 					:
 					null
 			}

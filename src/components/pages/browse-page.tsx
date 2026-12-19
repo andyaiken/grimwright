@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
-import { BookOpen, ChevronLeft, Copy, FileText, Play, Plus, Share, Upload, UserRound } from 'lucide-react';
+import { BookOpen, ChevronLeft, Copy, FileText, Globe, Play, Plus, Share, Upload, UserRound } from 'lucide-react';
+import { type OnlineScript, OnlineScriptLogic } from '../../logic/online-script-logic';
 import { font, palette, space } from '../../tokens.stylex';
 import { useMemo, useRef, useState } from 'react';
 import { Button } from '../controls/button';
@@ -9,6 +10,7 @@ import type { Character } from '../../models/character';
 import { CharacterLogic } from '../../logic/character-logic';
 import { CharacterPanel } from '../panels/character-panel';
 import { Expander } from '../controls/expander';
+import { FindScriptPanel } from '../panels/script/find-script-panel';
 import type { Game } from '../../models/game';
 import { HomebrewCharacterEditor } from '../panels/homebrew/homebrew-character-editor';
 import { HomebrewCharacterLogic } from '../../logic/homebrew-character-logic';
@@ -25,6 +27,7 @@ import { ScriptPanel } from '../panels/script/script-panel';
 import { ScriptSource } from '../../enums/script-source';
 import { SearchBox } from '../controls/search-box';
 import { Segmented } from '../controls/segmented';
+import { Sheet } from '../controls/sheet';
 import { Text } from '../controls/text';
 import { Utility } from '../../utils/utility';
 import { useFeatureFlag } from '../../context/settings-context';
@@ -136,6 +139,8 @@ export const BrowsePage = (props: Props) => {
 	const [ selectedCharacterID, setSelectedCharacterID ] = useState<string | null>(null);
 	const [ editing, setEditing ] = useState<boolean>(false);
 	const [ importMessage, setImportMessage ] = useState<{ type: 'warning' | 'error', text: string } | null>(null);
+	// Searching botcscripts.com for a script to bring in
+	const [ finding, setFinding ] = useState<boolean>(false);
 	const fileInput = useRef<HTMLInputElement>(null);
 
 	const [ search, setSearch ] = useState('');
@@ -179,8 +184,16 @@ export const BrowsePage = (props: Props) => {
 	};
 
 	// A script file picked, or dropped onto the page from Files
-	const importFile = async (file: File) => {
-		const result = ScriptLogic.importJSON(file.name, await file.text());
+	const importFile = async (file: File) => importText(file.name, await file.text());
+
+	// A script picked from botcscripts.com comes in the same way as a file
+	const importOnline = (found: OnlineScript) => {
+		setFinding(false);
+		importText(found.name, OnlineScriptLogic.toJSON(found));
+	};
+
+	const importText = (name: string, text: string) => {
+		const result = ScriptLogic.importJSON(name, text);
 		if (result.characters.length > 0) {
 			props.onCharactersChange([ ...props.characters, ...result.characters ]);
 		}
@@ -253,7 +266,15 @@ export const BrowsePage = (props: Props) => {
 	}
 	if (editing && character?.isHomebrew) {
 		const uses = HomebrewCharacterLogic.getUses(character, props.homebrew, props.game);
-		return <HomebrewCharacterEditor character={character} uses={uses} onChange={u => props.onCharactersChange(HomebrewCharacterLogic.updateLibrary(props.characters, u))} onDelete={() => onDeleteCharacter(character.id)} onDone={() => setEditing(false)} />;
+		const addable = props.homebrew.filter(h => ![ ...h.characterIDs, ...(h.otherCharacterIDs ?? []) ].includes(character.id)).map(h => ({ id: h.id, name: h.name || 'Unnamed script' }));
+		// A Fabled or Loric joins those the script calls for; anyone else joins its characters
+		const addToScript = (id: string) => {
+			const target = props.homebrew.find(h => h.id === id);
+			if (target) {
+				onUpdate(ScriptLogic.scriptRoles.includes(character.role) ? ScriptLogic.addCharacter(target, character.id) : ScriptLogic.toggleOtherCharacter(target, character.id));
+			}
+		};
+		return <HomebrewCharacterEditor character={character} uses={uses} scripts={addable} onAddToScript={addToScript} onChange={u => props.onCharactersChange(HomebrewCharacterLogic.updateLibrary(props.characters, u))} onDelete={() => onDeleteCharacter(character.id)} onDone={() => setEditing(false)} />;
 	}
 
 	const scriptCharacters = script ? ScriptLogic.getCharacters(script) : [];
@@ -289,6 +310,7 @@ export const BrowsePage = (props: Props) => {
 				leading={{ label: '', icon: ChevronLeft, onClick: props.onCancel }}
 				actions={
 					<>
+						{section === 'scripts' ? <Button icon={Globe} label='Find Online' onClick={() => setFinding(true)} /> : null}
 						{section === 'scripts' ? <Button icon={Upload} label='Import' onClick={() => fileInput.current?.click()} /> : null}
 						<Button icon={Plus} label={section === 'scripts' ? 'New Script' : 'New Character'} onClick={section === 'scripts' ? () => onAdd(ScriptLogic.createHomebrew(), true) : onAddCharacter} />
 					</>
@@ -305,6 +327,7 @@ export const BrowsePage = (props: Props) => {
 					}}
 				/>
 			</PageHeader>
+			{finding ? <Sheet title='Find a script on botcscripts.com' onClose={() => setFinding(false)}><FindScriptPanel onPick={importOnline} /></Sheet> : null}
 			{section === 'scripts' ? <input ref={fileInput} type='file' accept='.json,application/json' hidden={true} onChange={e => void onImport(e)} /> : null}
 			<div {...stylex.props(styles.body)}>
 				<div {...stylex.props(styles.sidebar)}>

@@ -23,7 +23,7 @@ Grimwright is a single-page app, made for an iPad in landscape. Add it to the Ho
 - **The day:** nominations, votes and a day timer.
 - **After the game:** who won, and a phase-by-phase replay of the game. You can share a summary, a picture of the grimoire, or the script as a PDF.
 - **Safety nets:** undo and redo, warnings about win conditions and jinxes, and a full history of the game.
-- **Scripts and characters:** the official editions, a set of community scripts from [botcscripts.com](https://www.botcscripts.com), and your own homebrew scripts and characters. A script checker looks over a script as you build it: what's missing, what's unbalanced, and which characters would help.
+- **Scripts and characters:** the official editions, a set of community scripts from [botcscripts.com](https://www.botcscripts.com), and your own homebrew scripts and characters. A script checker looks over a script as you build it: what's missing, what's unbalanced, and which characters would help. Any script on botcscripts.com can be found by name and brought in.
 
 The in-app Help page covers everything in detail, with screenshots.
 

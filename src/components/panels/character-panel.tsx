@@ -6,6 +6,7 @@ import { CharacterArt } from './character-art';
 import { CharacterLogic } from '../../logic/character-logic';
 import { ColourLogic } from '../../logic/colour-logic';
 import { ModifierPanel } from './modifier/modifier-panel';
+import { ModifierType } from '../../enums/modifier-type';
 import type { ReactNode } from 'react';
 import { ShowPlayerPanel } from './reveal/show-player-panel';
 import { Spacer } from '../controls/spacer';
@@ -97,6 +98,9 @@ export const CharacterPanel = (props: Props) => {
 		return null;
 	}
 
+	const reminders = c.modifiers.filter(m => m.type === ModifierType.PlayerModifier);
+	const setup = c.modifiers.filter(m => m.type !== ModifierType.PlayerModifier);
+
 	const colour = ColourLogic.roleColour(c.role);
 	const tint = {
 		backgroundColor: ColourLogic.tint(colour, 8),
@@ -143,10 +147,19 @@ export const CharacterPanel = (props: Props) => {
 					: null
 			}
 			{
-				c.modifiers.length > 0 ?
+				// Reminders are the tokens the character puts in the grimoire; its other modifiers change setup
+				reminders.length > 0 ?
+					<Spacer>
+						<Text type='label'>Reminders</Text>
+						{reminders.map(m => <ModifierPanel key={m.id} modifier={m} />)}
+					</Spacer>
+					: null
+			}
+			{
+				setup.length > 0 ?
 					<Spacer>
 						<Text type='label'>Setup</Text>
-						{c.modifiers.map(m => <ModifierPanel key={m.id} modifier={m} />)}
+						{setup.map(m => <ModifierPanel key={m.id} modifier={m} />)}
 					</Spacer>
 					: null
 			}

@@ -188,7 +188,7 @@ export const WakePanel = (props: Props) => {
 			? [ describeContent(props.items[ questionIndex ]) ]
 			: (shown ? stage.map(i => describeContent(props.items[ i ])) : []);
 
-		const status = NightLogic.isSkipped(props.game, props.wake, stage) ? 'Not used' : (shown ? 'Shown' : (started ? 'Ignored' : 'Done'));
+		const status = NightLogic.isSkipped(props.game, props.wake, stage) ? 'Not used' : (shown ? 'Shown' : (started ? 'Skipped' : 'Done'));
 		return { label: label, secondary: [ status, ...values ].filter(x => x).join(' · ') };
 	};
 
@@ -242,7 +242,7 @@ export const WakePanel = (props: Props) => {
 							: hasAnythingToShow ?
 								<>
 									<Button type={started ? 'default' : 'primary'} label={shown ? 'Show Again' : 'Show'} onClick={() => props.onShow(stage)} />
-									<Button label={started && !shown ? 'Ignored' : 'Ignore'} disabled={started && !shown} onClick={() => props.onIgnore(stage)} />
+									<Button label={started && !shown ? 'Skipped' : 'Skip'} disabled={started && !shown} onClick={() => props.onIgnore(stage)} />
 								</>
 								: <Button label='Done' disabled={complete} onClick={() => props.onShow(stage)} />
 					}

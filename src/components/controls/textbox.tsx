@@ -7,6 +7,8 @@ interface Props {
 	maxLength?: number;
 	disabled?: boolean;
 	autoFocus?: boolean;
+	// Selects what's there when the box is tapped, so typing replaces it: for a stand-in name like 'New Script'
+	selectOnFocus?: boolean;
 	// Lets other controls find this one, eg to move focus to it
 	id?: string;
 	// The label on the on-screen keyboard's Return key, eg 'next'
@@ -55,6 +57,11 @@ export const TextBox = (props: Props) => {
 			disabled={props.disabled}
 			enterKeyHint={props.enterKeyHint}
 			onChange={event => props.onChange(event.target.value)}
+			onFocus={event => {
+				if (props.selectOnFocus) {
+					event.target.select();
+				}
+			}}
 			onKeyDown={event => {
 				// Ignore Return while an IME is composing text
 				if ((event.key === 'Enter') && !event.nativeEvent.isComposing && props.onEnter) {

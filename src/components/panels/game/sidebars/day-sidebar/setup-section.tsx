@@ -163,7 +163,7 @@ export const SetupSection = (props: Props) => {
 	}));
 
 	const next = steps[ steps.findIndex(s => s.id === step) + 1 ];
-	const nextButton = next ? <Button type={done[ step ] && !done.reminders ? 'primary' : 'default'} icon={ChevronRight} label={`Next: ${getTitle(next.id)}`} onClick={() => goTo(next.id)} /> : null;
+	const nextButton = next ? <Button type={done[ step ] && !done.reminders ? 'primary' : 'default'} label={`Next: ${getTitle(next.id)}`} trailingIcon={ChevronRight} onClick={() => goTo(next.id)} /> : null;
 
 	const getNames = () => {
 		const duplicates = SetupLogic.getDuplicateNames(props.game);
@@ -214,7 +214,7 @@ export const SetupSection = (props: Props) => {
 						<Callout key={character.id} type='warning'>
 							<Spacer>
 								<Text>{character.name} has been picked by {pickers.map(p => p.name).join(' and ')}: one or more of the extras might be drunk.</Text>
-								<Text type='dimmed'>Select the players who are drunk.</Text>
+								<Text type='dimmed'>Tap the players who are drunk.</Text>
 								<Chips
 									options={pickers.map(p => ({ id: p.id, label: p.name }))}
 									selectedIDs={pickers.filter(p => BuffetLogic.isStorytellerDrunk(props.game, p.id)).map(p => p.id)}
@@ -240,7 +240,7 @@ export const SetupSection = (props: Props) => {
 					reconsidered.length > 0 ?
 						<Spacer>
 							<Text type='h3'>Reconsidered</Text>
-							<Text type='dimmed'>Evil learns these characters on Night 1. Deselect one to keep it from them.</Text>
+							<Text type='dimmed'>Evil learns these characters on Night 1. Tap one to keep it from them.</Text>
 							<Chips
 								options={reconsidered.map(id => CharacterLogic.getCharacters().find(c => c.id === id)).filter(c => c !== undefined).map(c => ({ id: c.id, label: c.name, role: c.role, character: c }))}
 								selectedIDs={reconsidered}
@@ -286,8 +286,8 @@ export const SetupSection = (props: Props) => {
 												<Button
 													type='quiet'
 													icon={Undo2}
-													iconOnly={true}
-													label={`Ask ${player.name} to reconsider the ${player.character.name}`}
+													label='Redo'
+													description={`Ask ${player.name} to reconsider the ${player.character.name}`}
 													onClick={() => props.onChange(BuffetLogic.askToReconsider(props.game, player.id))}
 												/>
 											</>
@@ -296,16 +296,16 @@ export const SetupSection = (props: Props) => {
 												<Button
 													type='quiet'
 													icon={View}
-													iconOnly={true}
-													label={`Show ${player.name} their type and let them pick`}
+													label='Show'
+													description={`Show ${player.name} their type and let them pick`}
 													disabled={options.length === 0}
 													onClick={() => setShowingID(player.id)}
 												/>
 												<PickerButton
 													type='quiet'
 													icon={ListChecks}
-													iconOnly={true}
-													label={`Record ${player.name}'s pick`}
+													label='Record'
+													description={`Record ${player.name}'s pick`}
 													title={`${player.name} picks`}
 													layout='compact-grid'
 													options={options.map(c => {
@@ -358,7 +358,7 @@ export const SetupSection = (props: Props) => {
 				{
 					props.game.bag.length > 0 ?
 						<>
-							<Text>Select a character, then select a player seat.</Text>
+							<Text>Tap a character, then tap a player's seat.</Text>
 							<Button
 								label='Assign Remaining Characters Randomly'
 								onClick={() => {
@@ -482,7 +482,7 @@ export const SetupSection = (props: Props) => {
 					<div aria-hidden={pending.length === 0} {...stylex.props(styles.reminderRow, pending.length === 0 && styles.reminderRowDone)}>
 						<div {...stylex.props(styles.reminderInner)}>
 							<div {...stylex.props(styles.reminderContent)}>
-								<Text>Select a reminder, then select a player seat to assign or remove it.</Text>
+								<Text>Tap a reminder, then tap a player's seat to add or remove it.</Text>
 							</div>
 						</div>
 					</div>

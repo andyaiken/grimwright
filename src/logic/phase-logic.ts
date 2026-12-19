@@ -105,7 +105,8 @@ export class PhaseLogic {
 		return PhaseLogic.addLog({ ...game, players: players }, `${game.players[ index ].name} swaps seats with ${game.players[ target ].name}`);
 	};
 
-	static setPlayerState = (game: Game, playerID: string, state: PlayerState): Game => {
+	// quiet leaves the death out of the log, for when the caller has already logged what happened (eg an execution)
+	static setPlayerState = (game: Game, playerID: string, state: PlayerState, quiet: boolean = false): Game => {
 		const player = game.players.find(p => p.id === playerID);
 		if (!player || (player.state === state)) {
 			return game;
@@ -132,6 +133,9 @@ export class PhaseLogic {
 		};
 
 		if (wasAlive && !isAlive) {
+			if (quiet) {
+				return updated;
+			}
 			return PhaseLogic.addLog(updated, `${player.name} died`);
 		}
 		if (!wasAlive && isAlive) {

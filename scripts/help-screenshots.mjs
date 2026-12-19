@@ -92,8 +92,14 @@ const pageHelpers = () => {
 	// A card whose text includes this (eg a setup reminder), or a character card whose first line is exactly this name
 	const card = text => [ ...document.querySelectorAll('div[role=button]') ].find(d => d.innerText.includes(text));
 	const character = name => [ ...document.querySelectorAll('div[role=button]') ].find(d => d.innerText.split('\n').some(line => line.trim() === name));
+	// Anything shown to a player closes only when its button is held
 	const closeReveal = async () => {
-		document.querySelector('[role=dialog][aria-label="Shown to player"]')?.click();
+		const hold = document.querySelector('[role=dialog] button[aria-label="Hold To Close"]');
+		if (hold) {
+			hold.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 5, pointerType: 'touch' }));
+			await wait(1150);
+			hold.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 5, pointerType: 'touch' }));
+		}
 		await wait(250);
 	};
 	window.help = { wait, buttons, button, click, confirm, radio, section, seat, tapSeat, centre, pointer, card, character, closeReveal };
@@ -333,7 +339,10 @@ const main = async () => {
 		assert.equal(await groupBuilder.count(), 0);
 		await page.keyboard.press('Escape');
 		assert.equal(await groupReveal.isVisible(), true);
-		await groupReveal.click();
+		// A tap doesn't close a reveal; only holding its button does
+		await groupReveal.click({ position: { x: 100, y: 100 } });
+		assert.equal(await groupReveal.isVisible(), true);
+		await run(() => help.closeReveal());
 		assert.equal(await groupBuilder.isVisible(), true);
 		await page.keyboard.press('Escape');
 		assert.equal(await groupBuilder.count(), 0);
@@ -342,7 +351,10 @@ const main = async () => {
 		assert.equal(await revealTypes.getByRole('radio', { name: 'You Are' }).getAttribute('aria-checked'), 'true');
 		await groupBuilder.locator('footer').getByRole('button', { name: 'Show', exact: true }).click();
 		assert.equal(await groupReveal.getByText('You are', { exact: true }).count(), 1);
-		await groupReveal.click();
+		// A tap doesn't close a reveal; only holding its button does
+		await groupReveal.click({ position: { x: 100, y: 100 } });
+		assert.equal(await groupReveal.isVisible(), true);
+		await run(() => help.closeReveal());
 		assert.equal(await groupBuilder.isVisible(), true);
 		await page.mouse.click(5, 5);
 		assert.equal(await groupBuilder.count(), 0);
@@ -545,14 +557,21 @@ const main = async () => {
 		// Cora is asked to reconsider, and picks again; then the warning about a character picked twice is brought into view
 		await page.getByRole('button', { name: /^Ask Cora to reconsider/ }).click();
 		await page.getByRole('button', { name: 'Record Cora\'s pick' }).click();
-		await page.getByRole('dialog', { name: 'Cora picks' }).getByRole('radio').nth(1).click();
+		// Types are dealt at random, and a type with one character (eg the Demon) has no second choice
+		const coraOptions = page.getByRole('dialog', { name: 'Cora picks' }).getByRole('radio');
+		await coraOptions.first().waitFor();
+		await coraOptions.nth((await coraOptions.count()) > 1 ? 1 : 0).click();
 		await page.getByText('might be drunk').first().scrollIntoViewIfNeeded();
 		await shot('buffet-picks');
 		// The last player, who hasn't picked, is shown their type, then chooses from the row of cards; Escape closes it without a pick
 		{
 			const [ last ] = TABLE[ TABLE.length - 1 ];
 			await page.getByRole('button', { name: `Show ${last} their type and let them pick` }).click();
-			await page.getByRole('dialog').getByRole('option').nth(1).click();
+			// The hand-over cover needs a tap
+			await page.getByRole('dialog').click({ position: { x: 590, y: 300 } });
+			const whaleOptions = page.getByRole('dialog').getByRole('option');
+			await whaleOptions.first().waitFor();
+			await whaleOptions.nth((await whaleOptions.count()) > 1 ? 1 : 0).click();
 			await shot('whale-pick');
 			await page.keyboard.press('Escape');
 		}
@@ -577,6 +596,9 @@ const main = async () => {
 		await run(async () => {
 			await help.radio('Draft');
 			await help.click('Show To Ada');
+			// The hand-over cover needs a tap
+			document.querySelector('[role=dialog]').click();
+			await help.wait(250);
 			document.querySelector('[role=dialog] button[aria-pressed]').click();
 			await help.wait(250);
 		});
@@ -584,9 +606,8 @@ const main = async () => {
 		await run(async () => {
 			help.buttons().find(b => b.textContent.trim().startsWith('Confirm The')).click();
 			await help.wait(250);
-			// The pass-back cover needs a tap to close
-			document.querySelector('[role=dialog]').click();
-			await help.wait(250);
+			// The pass-back cover needs its button held to close
+			await help.closeReveal();
 		});
 		await shot('draft-panel');
 		await run(() => help.click('Home (the game is saved)'));

@@ -520,7 +520,7 @@ export const SetupPage = (props: Props) => {
 					{getScriptGroups(fullScriptGroups, 'full')}
 					<div {...stylex.props(styles.stepButtons)}>
 						<Button type='quiet' icon={ChevronLeft} label='Back: Players' onClick={() => setStep('players')} />
-						{script ? <Button type='primary' icon={ChevronRight} label={`Next: ${steps[ 2 ].title}`} onClick={() => setStep(buffet ? 'types' : 'bag')} /> : null}
+						{script ? <Button type='primary' label={`Next: ${steps[ 2 ].title}`} trailingIcon={ChevronRight} onClick={() => setStep(buffet ? 'types' : 'bag')} /> : null}
 					</div>
 				</div>
 				{

@@ -60,6 +60,23 @@ export class WinLogic {
 		return null;
 	};
 
+	// A reminder for the last days of a game, when one wrong execution (or none) can lose it for good; null at any other time.
+	// 'Usually', because characters can change it (eg a Demon who doesn't kill, or the Mayor)
+	static getEndgameNote = (game: Game): { title: string, text: string } | null => {
+		if ((game.phase.type !== PhaseType.Day) || (WinLogic.getSuggestedResult(game) !== null)) {
+			return null;
+		}
+
+		const alive = game.players.filter(p => (p.state === PlayerState.Alive) && (p.character?.role !== RoleType.Traveller)).length;
+		if (alive === 3) {
+			return { title: 'Final three', text: 'Evil usually wins unless the Demon is executed today.' };
+		}
+		if (alive === 4) {
+			return { title: 'Final four', text: 'If anyone but the Demon is executed today, evil usually wins tonight. With no execution, tomorrow is the final three.' };
+		}
+		return null;
+	};
+
 	// Every win condition from characters in play, whether or not it applies yet
 	static getWinConditions = (game: Game): WinCondition[] => {
 		const conditions: WinCondition[] = [];

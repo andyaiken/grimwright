@@ -23,7 +23,7 @@ export const OfficialDataFilesButton = (props: Props) => {
 
 	return (
 		<>
-			<Button type={props.type} icon={FolderOpen} label='Load from Files' onClick={() => fileInput.current?.click()} />
+			<Button type={props.type} icon={FolderOpen} label='Load From Files' onClick={() => fileInput.current?.click()} />
 			<input ref={fileInput} type='file' accept='.json,application/json' multiple={true} hidden={true} onChange={onChange} />
 		</>
 	);

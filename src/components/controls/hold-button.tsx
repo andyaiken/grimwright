@@ -9,6 +9,8 @@ interface Props {
 	icon: LucideIcon;
 	// How long it must be held, in milliseconds
 	duration?: number;
+	// Small is for a corner of a screen someone else is holding, where it mustn't draw the eye
+	size?: 'standard' | 'small';
 	onHold: () => void;
 }
 
@@ -40,6 +42,10 @@ const styles = stylex.create({
 			':focus-visible': `2px solid ${palette.controlBorderHighlight}`
 		},
 		outlineOffset: '4px'
+	},
+	small: {
+		width: '56px',
+		height: '56px'
 	},
 	// Fills clockwise from the top while the button is held
 	gauge: {
@@ -96,7 +102,7 @@ export const HoldButton = (props: Props) => {
 			type='button'
 			aria-label={props.label}
 			title={props.label}
-			{...stylex.props(styles.button)}
+			{...stylex.props(styles.button, props.size === 'small' && styles.small)}
 			onPointerDown={e => {
 				e.stopPropagation();
 				start();
@@ -130,7 +136,7 @@ export const HoldButton = (props: Props) => {
 					style={{ strokeDashoffset: holding ? 0 : 100, transition: holding ? `stroke-dashoffset ${duration}ms linear` : 'stroke-dashoffset 150ms ease-out' }}
 				/>
 			</svg>
-			<Icon size={36} aria-hidden='true' {...stylex.props(styles.icon)} />
+			<Icon size={props.size === 'small' ? 20 : 36} aria-hidden='true' {...stylex.props(styles.icon)} />
 		</button>
 	);
 };

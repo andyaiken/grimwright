@@ -1,12 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
-import { Eye, Hand, SkipForward } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Eye, Hand, SkipForward, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../controls/button.tsx';
 import { CharacterCard } from './character-card.tsx';
 import { CharacterLogic } from '../../../../logic/character-logic.ts';
 import type { Game } from '../../../../models/game.ts';
 import { GameLogic } from '../../../../logic/game-logic.ts';
 import { GrimoireViewLogic } from '../../../../logic/grimoire-view-logic.ts';
+import { HandBackCover } from './hand-back-cover.tsx';
+import { HoldButton } from '../../../controls/hold-button.tsx';
 import { SetupLogic } from '../../../../logic/setup-logic.ts';
 import { darkTheme } from '../../../../themes.ts';
 import { palette } from '../../../../tokens.stylex.ts';
@@ -16,9 +18,6 @@ interface Props {
 	onChange: (game: Game) => void;
 	onClose: () => void;
 }
-
-// How long the Storyteller holds the corner control to take the iPad back, so a player's stray tap can't open the grimoire
-const closeHoldMs = 800;
 
 const styles = stylex.create({
 	// Always dark, like the reveal overlay, so it never flashes a bright screen across a dark room
@@ -157,20 +156,12 @@ const styles = stylex.create({
 	},
 	// Small and dim, in the corner: it's for the Storyteller, not the player holding the iPad
 	close: {
-		appearance: 'none',
 		justifySelf: 'end',
-		margin: 0,
-		padding: '10px 14px',
-		borderWidth: '1px',
-		borderStyle: 'solid',
-		borderColor: 'rgba(255, 255, 255, 0.2)',
-		borderRadius: '999px',
-		backgroundColor: 'transparent',
-		color: palette.textDimmed,
-		font: 'inherit',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '12px',
 		fontSize: '13px',
-		cursor: 'pointer',
-		touchAction: 'none'
+		color: palette.textDimmed
 	}
 });
 
@@ -191,7 +182,6 @@ export const PassDrawOverlay = (props: Props) => {
 	const [ seen, setSeen ] = useState<boolean>(false);
 	// How many players have drawn since this opened: the first handoff is read by the Storyteller, the rest by the player who just drew
 	const [ drawnCount, setDrawnCount ] = useState<number>(0);
-	const closeTimer = useRef<number | null>(null);
 	const monograms = useMemo(() => GrimoireViewLogic.getMonograms(props.game), [ props.game ]);
 	const player = playerID ? GameLogic.findPlayer(props.game, playerID) : null;
 	const drawn = player ? SetupLogic.getDrawnCharacter(props.game, player) : null;
@@ -207,12 +197,6 @@ export const PassDrawOverlay = (props: Props) => {
 		return () => window.removeEventListener('keydown', onKey);
 	}, [ props ]);
 
-	useEffect(() => () => {
-		if (closeTimer.current !== null) {
-			window.clearTimeout(closeTimer.current);
-		}
-	}, []);
-
 	const goTo = (skipped: string[]) => {
 		const next = getNext(props.game, skipped);
 		setSkippedIDs(skipped);
@@ -227,17 +211,6 @@ export const PassDrawOverlay = (props: Props) => {
 			props.onChange(SetupLogic.drawCharacter(props.game, playerID));
 			setDrawnCount(drawnCount + 1);
 			setStage('look');
-		}
-	};
-
-	const startClose = () => {
-		closeTimer.current = window.setTimeout(props.onClose, closeHoldMs);
-	};
-
-	const cancelClose = () => {
-		if (closeTimer.current !== null) {
-			window.clearTimeout(closeTimer.current);
-			closeTimer.current = null;
 		}
 	};
 
@@ -303,7 +276,7 @@ export const PassDrawOverlay = (props: Props) => {
 			case 'look':
 				return getLook();
 			case 'done':
-				return getCover('Pass the iPad back to the Storyteller', SetupLogic.getDrawOrder(props.game).length === 0 ? [ 'Everyone has a character' ] : []);
+				return <HandBackCover note={SetupLogic.getDrawOrder(props.game).length === 0 ? 'Everyone has a character' : undefined} onClose={props.onClose} />;
 		}
 	};
 
@@ -311,10 +284,10 @@ export const PassDrawOverlay = (props: Props) => {
 		pass: '',
 		draw: 'Tap any token',
 		look: 'Your character shows only while you hold',
-		done: 'Tap to close'
+		done: ''
 	};
 
-	const tappable = (stage === 'pass') || (stage === 'done');
+	const tappable = stage === 'pass';
 
 	return (
 		<div
@@ -325,8 +298,6 @@ export const PassDrawOverlay = (props: Props) => {
 			onClick={() => {
 				if (stage === 'pass') {
 					setStage('draw');
-				} else if (stage === 'done') {
-					props.onClose();
 				}
 			}}
 		>
@@ -344,17 +315,10 @@ export const PassDrawOverlay = (props: Props) => {
 					stage === 'done' ?
 						<span />
 						:
-						<button
-							type='button'
-							{...stylex.props(styles.close)}
-							onPointerDown={startClose}
-							onPointerUp={cancelClose}
-							onPointerLeave={cancelClose}
-							onPointerCancel={cancelClose}
-							onContextMenu={e => e.preventDefault()}
-						>
-							Storyteller: hold to close
-						</button>
+						<div {...stylex.props(styles.close)}>
+							<span>Storyteller: hold to close</span>
+							<HoldButton icon={X} label='Hold To Close' size='small' onHold={props.onClose} />
+						</div>
 				}
 			</div>
 		</div>

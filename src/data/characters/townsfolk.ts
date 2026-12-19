@@ -90,6 +90,14 @@ export const Townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		abilityStyle: AbilityStyle.Day,
 		traits: [ ScriptTrait.Information ],
+		advice: [
+			Factory.createScriptAdvice({
+				id: 'amnesiac_advice_1',
+				condition: { type: 'with', characterIDs: [ 'vortox' ] },
+				severity: 'note',
+				text: 'With the Vortox in play, whatever the Amnesiac learns from their ability must be false, so choose an ability that still works that way.'
+			})
+		],
 		wakesFirstNight: [
 			Factory.createShowPlayerStorytellerAction({
 				id: 'amnesiac_first_1',
@@ -2033,6 +2041,14 @@ export const Townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		abilityStyle: AbilityStyle.EachNightStar,
 		traits: [ ScriptTrait.Information ],
+		advice: [
+			Factory.createScriptAdvice({
+				id: 'undertaker_advice_1',
+				condition: { type: 'at_least', traits: [ ScriptTrait.ExecutionSurvival ], count: 3 },
+				severity: 'note',
+				text: 'With so many ways to survive an execution, the Undertaker will often have nobody to learn about.'
+			})
+		],
 		wakesOtherNights: [
 			Factory.createShowPlayerCharacter({
 				id: 'undertaker_other_1',
