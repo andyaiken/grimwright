@@ -6,6 +6,7 @@ import type { BuffetRules, Character, Jinx } from '../models/character';
 import type { Day, Nomination } from '../models/day';
 import type { Effect, EffectBelievesTheyAre, EffectCanRegisterAs, EffectHasSecret, EffectHasTheAbilityOf, EffectHasVoteModified, EffectHasWinCondition, EffectIsDrunk, EffectIsMadAs, EffectIsPoisoned, EffectIsProtected, EffectIsWoken, EffectKeepsAbility } from '../models/effect';
 import type { Night, NightStepRecord } from '../models/night';
+import type { ScriptAdvice, ScriptAdviceCondition } from '../models/script-advice';
 import type { SeatingRequirement, SeatingRequirementInLine, SeatingRequirementNeighbours, SeatingRequirementNeighboursSameAlignment } from '../models/seating-requirement';
 import type { AbilityStyle } from '../enums/ability-style';
 import { AlignmentType } from '../enums/alignment-type';
@@ -22,6 +23,7 @@ import { PlayerState } from '../enums/player-state';
 import { RoleType } from '../enums/role-type';
 import type { Script } from '../models/script';
 import { ScriptSource } from '../enums/script-source';
+import type { ScriptTrait } from '../enums/script-trait';
 import { ScriptType } from '../enums/script-type';
 import { SeatingRequirementType } from '../enums/seating-requirement-type';
 import { ShowPlayerType } from '../enums/show-player-type';
@@ -42,7 +44,7 @@ export class Factory {
 		};
 	};
 
-	static createCharacter = (data: { id: string, name?: string, role?: RoleType, ability?: string, wakesFirstNight?: ShowPlayer[], wakesOtherNights?: ShowPlayer[], modifiers?: Modifier[], jinxes?: Jinx[], alerts?: Alert[], wakesAfterDeath?: boolean, isHomebrew?: boolean, nightOrder?: { firstNight: string | null, otherNights: string | null }, buffet?: BuffetRules, abilityStyle?: AbilityStyle }): Character => {
+	static createCharacter = (data: { id: string, name?: string, role?: RoleType, ability?: string, wakesFirstNight?: ShowPlayer[], wakesOtherNights?: ShowPlayer[], modifiers?: Modifier[], jinxes?: Jinx[], alerts?: Alert[], wakesAfterDeath?: boolean, isHomebrew?: boolean, nightOrder?: { firstNight: string | null, otherNights: string | null }, buffet?: BuffetRules, abilityStyle?: AbilityStyle, traits?: ScriptTrait[], advice?: ScriptAdvice[] }): Character => {
 		return {
 			id: data.id,
 			name: data.name || '',
@@ -56,7 +58,19 @@ export class Factory {
 			...(data.wakesAfterDeath ? { wakesAfterDeath: true } : {}),
 			...(data.buffet ? { buffet: data.buffet } : {}),
 			...(data.abilityStyle ? { abilityStyle: data.abilityStyle } : {}),
+			// A built-in character's traits are the ones it's given; a homebrew character's are worked out until its author chooses them
+			...(data.isHomebrew && !data.traits ? {} : { traits: data.traits ?? [] }),
+			...(data.advice && (data.advice.length > 0) ? { advice: data.advice } : {}),
 			...(data.isHomebrew ? { isHomebrew: true, nightOrder: data.nightOrder ?? { firstNight: null, otherNights: null } } : {})
+		};
+	};
+
+	static createScriptAdvice = (data: { id: string, condition: ScriptAdviceCondition, severity?: 'warning' | 'note', text: string }): ScriptAdvice => {
+		return {
+			id: data.id,
+			condition: data.condition,
+			severity: data.severity ?? 'note',
+			text: data.text
 		};
 	};
 

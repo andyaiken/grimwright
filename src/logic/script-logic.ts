@@ -358,6 +358,15 @@ export class ScriptLogic {
 		return { ...script, characterIDs: ScriptLogic.sortCharacterIDs([ ...script.characterIDs, characterID ]) };
 	};
 
+	// Adds a character the script checker suggested: a Fabled or Loric joins those the script calls for, and anyone else joins its characters
+	static addSuggestion = (script: Script, characterID: string): Script => {
+		const character = CharacterLogic.getCharacters().find(c => c.id === characterID);
+		if (!character || [ ...script.characterIDs, ...(script.otherCharacterIDs ?? []) ].includes(characterID)) {
+			return script;
+		}
+		return ScriptLogic.scriptRoles.includes(character.role) ? ScriptLogic.addCharacter(script, characterID) : ScriptLogic.toggleOtherCharacter(script, characterID);
+	};
+
 	static removeCharacter = (script: Script, characterID: string): Script => {
 		return { ...script, characterIDs: script.characterIDs.filter(id => id !== characterID) };
 	};

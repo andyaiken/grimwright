@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
-import { BookOpen, Plus, ScrollText, Users, X } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Plus, ScrollText, Users, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Button } from '../../controls/button';
 import type { Character } from '../../../models/character';
 import { CharacterListPanel } from '../script/character-list-panel';
@@ -11,6 +12,8 @@ import { Field } from './field';
 import { FieldRow } from './field-row';
 import { Multiline } from '../../controls/multiline';
 import type { Script } from '../../../models/script';
+import { ScriptCheckLogic } from '../../../logic/script-check-logic';
+import { ScriptCheckPanel } from '../script/script-check-panel';
 import { ScriptLogic } from '../../../logic/script-logic';
 import { ScriptPanel } from '../script/script-panel';
 import { ScriptType } from '../../../enums/script-type';
@@ -18,7 +21,6 @@ import { Segmented } from '../../controls/segmented';
 import { Text } from '../../controls/text';
 import { TextBox } from '../../controls/textbox';
 import { space } from '../../../tokens.stylex';
-import { useState } from 'react';
 
 interface Props {
 	script: Script;
@@ -27,7 +29,7 @@ interface Props {
 	onDone: () => void;
 }
 
-type Tab = 'details' | 'characters' | 'rules';
+type Tab = 'details' | 'characters' | 'rules' | 'check';
 
 const styles = stylex.create({
 	grow: {
@@ -53,6 +55,8 @@ export const HomebrewScriptEditor = (props: Props) => {
 	const update = props.onChange;
 	const on = ScriptLogic.getCharacters(s);
 	const others = ScriptLogic.getOtherCharacters(s);
+	// How many problems and warnings the checker has, shown beside its tab so they're noticed while editing
+	const concerns = useMemo(() => ScriptCheckLogic.countConcerns(ScriptCheckLogic.check(s)), [ s ]);
 
 	const getDetails = () => {
 		return (
@@ -136,10 +140,24 @@ export const HomebrewScriptEditor = (props: Props) => {
 		);
 	};
 
+	const getContent = () => {
+		switch (tab) {
+			case 'details':
+				return getDetails();
+			case 'characters':
+				return getCharacters();
+			case 'rules':
+				return getRules();
+			case 'check':
+				return <ScriptCheckPanel script={s} onAdd={id => update(ScriptLogic.addSuggestion(s, id))} />;
+		}
+	};
+
 	const sections: { id: Tab, label: string, icon: typeof BookOpen, note?: string }[] = [
 		{ id: 'details', label: 'Details', icon: BookOpen },
 		{ id: 'characters', label: 'Characters', icon: Users, note: String(on.length + others.length) },
-		{ id: 'rules', label: 'Rules', icon: ScrollText, note: String(ScriptLogic.getRules(s).length || '') }
+		{ id: 'rules', label: 'Rules', icon: ScrollText, note: String(ScriptLogic.getRules(s).length || '') },
+		{ id: 'check', label: 'Check', icon: ClipboardCheck, note: String(concerns || '') }
 	];
 
 	return (
@@ -161,7 +179,7 @@ export const HomebrewScriptEditor = (props: Props) => {
 			preview={<ScriptPanel script={s} characters={[ ...on, ...others ]} jinxCharacters={on} />}
 		>
 			<Text type='h2'>{sections.find(x => x.id === tab)?.label}</Text>
-			{tab === 'details' ? getDetails() : tab === 'characters' ? getCharacters() : getRules()}
+			{getContent()}
 		</EditorLayout>
 	);
 };

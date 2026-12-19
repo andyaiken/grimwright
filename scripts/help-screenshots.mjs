@@ -173,6 +173,14 @@ const main = async () => {
 			await page.fill(`#player-name-${i}`, TABLE[ i ][ 0 ]);
 		}
 		await page.locator('body').click({ position: { x: 5, y: 5 } });
+		// Drawing from the bag: the first player's tokens, before anyone has a character; Escape closes it without a draw
+		await run(async () => {
+			await help.radio('Assign Characters');
+			await help.click('Pass The iPad To Draw');
+		});
+		await page.getByRole('dialog', { name: 'Draw characters from the bag' }).click({ position: { x: 590, y: 300 } });
+		await shot('pass-draw');
+		await page.keyboard.press('Escape');
 		await run(async table => {
 			await help.radio('Assign Characters');
 			for (const [ name, character ] of table.slice(0, 5)) {
@@ -429,11 +437,11 @@ const main = async () => {
 			await help.click('Clear this phase\'s ink');
 			await help.click('New Nomination');
 			await help.tapSeat('Cora');
-			await help.tapSeat('Esme');
 		});
 		await shot('day-nominate');
 		await run(async () => {
-			await help.click('Start The Vote');
+			// Picking the nominee opens the vote
+			await help.tapSeat('Esme');
 			for (const name of [ 'Ada', 'Dev', 'Gwen', 'Finn' ]) {
 				await help.tapSeat(name);
 			}

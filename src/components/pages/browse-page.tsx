@@ -1,13 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 import { BookOpen, ChevronLeft, Copy, FileText, Play, Plus, Share, Upload, UserRound } from 'lucide-react';
 import { font, palette, space } from '../../tokens.stylex';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button } from '../controls/button';
 import { Callout } from '../controls/callout';
 import type { ChangeEvent } from 'react';
 import type { Character } from '../../models/character';
 import { CharacterLogic } from '../../logic/character-logic';
 import { CharacterPanel } from '../panels/character-panel';
+import { Expander } from '../controls/expander';
 import type { Game } from '../../models/game';
 import { HomebrewCharacterEditor } from '../panels/homebrew/homebrew-character-editor';
 import { HomebrewCharacterLogic } from '../../logic/homebrew-character-logic';
@@ -17,6 +18,8 @@ import { ListPicker } from '../controls/list-picker';
 import { ListPickerLabel } from '../controls/list-picker-label';
 import { PageHeader } from '../controls/page-header';
 import type { Script } from '../../models/script';
+import { ScriptCheckLogic } from '../../logic/script-check-logic';
+import { ScriptCheckPanel } from '../panels/script/script-check-panel';
 import { ScriptLogic } from '../../logic/script-logic';
 import { ScriptPanel } from '../panels/script/script-panel';
 import { ScriptSource } from '../../enums/script-source';
@@ -162,6 +165,8 @@ export const BrowsePage = (props: Props) => {
 			options: g.characters.map(c => ({ id: c.id, label: <ListPickerLabel title={c.name || 'Unnamed character'} subtitle={c.role} /> }))
 		}));
 	const script = section === 'scripts' ? ScriptLogic.findScript(props.homebrew, selectedID) : null;
+	// What the script checker makes of the script, in a few words; empty for a script with nobody to play
+	const checkSummary = useMemo(() => script ? ScriptCheckLogic.getSummary(ScriptCheckLogic.check(script)) : '', [ script ]);
 	const character = section === 'characters' ? allCharacters.find(c => c.id === selectedCharacterID) ?? null : null;
 
 	const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -338,6 +343,13 @@ export const BrowsePage = (props: Props) => {
 								</div>
 								<div {...stylex.props(styles.column)}>
 									{script ? <ScriptPanel script={script} characters={[ ...scriptCharacters, ...ScriptLogic.getOtherCharacters(script) ]} jinxCharacters={scriptCharacters} /> : null}
+									{
+										script && checkSummary ?
+											<Expander key={script.id} label='Script check' secondary={checkSummary}>
+												<ScriptCheckPanel script={script} />
+											</Expander>
+											: null
+									}
 									{character ? <><CharacterPanel character={character} /><JinxListPanel characters={[ character, ...jinxedCharacters ]} /></> : null}
 								</div>
 							</div>

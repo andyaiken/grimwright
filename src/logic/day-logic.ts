@@ -95,6 +95,29 @@ export class DayLogic {
 		return player ? { player: player, votes: highest } : null;
 	};
 
+	// Whether a nomination has the votes it needs, and what else stands in its way: for an execution, another nomination with as many votes or more
+	static getVoteStanding = (game: Game, day: Day, nomination: Nomination): { enough: boolean, text: string } => {
+		const needed = DayLogic.getVotesNeeded(game, nomination.isExile);
+		if (nomination.votes < needed) {
+			const short = needed - nomination.votes;
+			return { enough: false, text: `${short} more ${short === 1 ? 'vote' : 'votes'} needed` };
+		}
+		if (nomination.isExile) {
+			return { enough: true, text: 'Enough votes to exile' };
+		}
+
+		const others = day.nominations.filter(n => !n.isExile && (n.id !== nomination.id));
+		const highest = Math.max(0, ...others.map(n => n.votes));
+		const names = others.filter(n => n.votes === highest).map(n => DayLogic.getPlayerName(game, n.nomineeID)).join(' and ');
+		if (highest > nomination.votes) {
+			return { enough: false, text: `Enough votes to execute, but ${names} ${others.filter(n => n.votes === highest).length === 1 ? 'has' : 'have'} more` };
+		}
+		if (highest === nomination.votes) {
+			return { enough: false, text: `Enough votes to execute, but tied with ${names}` };
+		}
+		return { enough: true, text: 'Enough votes to execute' };
+	};
+
 	static isTied = (game: Game, day: Day) => {
 		const executions = day.nominations.filter(n => !n.isExile);
 		const highest = Math.max(0, ...executions.map(n => n.votes));
@@ -281,19 +304,19 @@ export class DayLogic {
 			return { game: DayLogic.toggleVoter(game, action.nominationID, playerID), action };
 		}
 
-		// Tapping a seat that's already picked un-picks it
-		if (action.nomineeID === playerID) {
-			return { game, action: { ...action, nomineeID: null } };
-		}
-		if ((action.nominatorID === playerID) && (action.nomineeID === null)) {
+		// Tapping the nominator again un-picks them
+		if (action.nominatorID === playerID) {
 			return { game, action: { ...action, nominatorID: null } };
 		}
 
 		if ((action.nominatorID === null) && DayLogic.canNominate(day, player, action.isExile)) {
 			return { game, action: { ...action, nominatorID: playerID } };
 		}
-		if ((action.nominatorID !== null) && (action.nomineeID === null) && DayLogic.canBeNominated(day, player, action.isExile)) {
-			return { game, action: { ...action, nomineeID: playerID } };
+		// The nominee completes the nomination, and its vote opens at once, so the next taps are hands
+		if ((action.nominatorID !== null) && DayLogic.canBeNominated(day, player, action.isExile)) {
+			const updated = DayLogic.addNomination(game, action.nominatorID, playerID, action.isExile);
+			const added = DayLogic.getDay(updated)?.nominations.slice(-1)[ 0 ];
+			return { game: updated, action: added ? { type: 'vote', nominationID: added.id } : null };
 		}
 
 		return { game, action };
@@ -318,13 +341,10 @@ export class DayLogic {
 			};
 		}
 
-		const picked = (player.id === action.nominatorID) || (player.id === action.nomineeID);
-		let available = picked;
-		if (action.nominatorID === null) {
-			available = DayLogic.canNominate(day, player, action.isExile);
-		} else if (action.nomineeID === null) {
-			available = picked || DayLogic.canBeNominated(day, player, action.isExile);
-		}
+		const picked = player.id === action.nominatorID;
+		const available = action.nominatorID === null
+			? DayLogic.canNominate(day, player, action.isExile)
+			: picked || DayLogic.canBeNominated(day, player, action.isExile);
 		return { available, picked, hand: false };
 	};
 
@@ -334,7 +354,7 @@ export class DayLogic {
 			return null;
 		}
 		if (action.type === 'nominate') {
-			return (action.nominatorID && action.nomineeID) ? { fromID: action.nominatorID, toID: action.nomineeID } : null;
+			return null;
 		}
 		const nomination = DayLogic.getDay(game)?.nominations.find(n => n.id === action.nominationID);
 		return nomination ? { fromID: nomination.nominatorID, toID: nomination.nomineeID } : null;

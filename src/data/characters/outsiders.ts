@@ -3,12 +3,14 @@ import { AlignmentType } from '../../enums/alignment-type';
 import type { Character } from '../../models/character';
 import { Factory } from '../../logic/factory';
 import { RoleType } from '../../enums/role-type';
+import { ScriptTrait } from '../../enums/script-trait';
 
 export const Outsiders: Character[] = [
 	Factory.createCharacter({
 		id: 'barber',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.CharacterChange ],
 		wakesAfterDeath: true,
 		alerts: [
 			Factory.createAlert({
@@ -83,6 +85,15 @@ export const Outsiders: Character[] = [
 		id: 'damsel',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.WinCondition ],
+		advice: [
+			Factory.createScriptAdvice({
+				id: 'damsel_advice_1',
+				condition: { type: 'without', characterIDs: [ 'huntsman' ] },
+				severity: 'note',
+				text: 'Without the Huntsman, the Damsel can only lose the game for good.'
+			})
+		],
 		modifiers: [
 			Factory.createPlayerModifier({
 				id: 'damsel_guess_used',
@@ -131,6 +142,7 @@ export const Outsiders: Character[] = [
 		id: 'drunk',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.Drunkenness ],
 		modifiers: [
 			Factory.createPlayerModifier({
 				id: 'drunk_setup',
@@ -177,6 +189,7 @@ export const Outsiders: Character[] = [
 		id: 'goon',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Drunkenness, ScriptTrait.NoNightDeath, ScriptTrait.ExtraEvil ],
 		buffet: { changesAlignment: true },
 		modifiers: [
 			Factory.createPlayerModifier({
@@ -197,6 +210,7 @@ export const Outsiders: Character[] = [
 		id: 'hatter',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.CharacterChange ],
 		wakesAfterDeath: true,
 		alerts: [
 			Factory.createAlert({
@@ -225,6 +239,7 @@ export const Outsiders: Character[] = [
 		id: 'heretic',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.WinCondition, ScriptTrait.Expert ],
 		buffet: { torExcluded: true },
 		modifiers: [
 			Factory.createPlayerModifier({
@@ -245,6 +260,7 @@ export const Outsiders: Character[] = [
 		id: 'hermit',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.OutsiderCount ],
 		modifiers: [
 			Factory.createBagModifier({
 				id: 'hermit_mod',
@@ -263,6 +279,7 @@ export const Outsiders: Character[] = [
 		id: 'klutz',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.WinCondition ],
 		alerts: [
 			Factory.createAlert({
 				id: 'klutz_dies',
@@ -357,6 +374,7 @@ export const Outsiders: Character[] = [
 		id: 'moonchild',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.ExtraNightDeath ],
 		alerts: [
 			Factory.createAlert({
 				id: 'moonchild_dies',
@@ -383,12 +401,14 @@ export const Outsiders: Character[] = [
 	Factory.createCharacter({
 		id: 'mutant',
 		role: RoleType.Outsider,
-		abilityStyle: AbilityStyle.Passive
+		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.Madness ]
 	}),
 	Factory.createCharacter({
 		id: 'ogre',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.FirstNight,
+		traits: [ ScriptTrait.ExtraEvil ],
 		buffet: { changesAlignment: true },
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
@@ -435,6 +455,7 @@ export const Outsiders: Character[] = [
 		id: 'politician',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.WinCondition ],
 		buffet: { changesAlignment: true },
 		modifiers: [
 			Factory.createPlayerModifier({
@@ -455,6 +476,7 @@ export const Outsiders: Character[] = [
 		id: 'puzzlemaster',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.OncePerGame,
+		traits: [ ScriptTrait.Drunkenness ],
 		modifiers: [
 			Factory.createPlayerModifier({
 				id: 'puzzlemaster_setup',
@@ -481,6 +503,7 @@ export const Outsiders: Character[] = [
 		id: 'recluse',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.Misregistration ],
 		modifiers: [
 			Factory.createPlayerModifier({
 				id: 'recluse_misregisters',
@@ -501,6 +524,7 @@ export const Outsiders: Character[] = [
 		id: 'saint',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.WinCondition ],
 		alerts: [
 			Factory.createAlert({
 				id: 'saint_executed',
@@ -541,6 +565,7 @@ export const Outsiders: Character[] = [
 		id: 'sweetheart',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.Drunkenness ],
 		wakesAfterDeath: true,
 		alerts: [
 			Factory.createAlert({
@@ -574,6 +599,7 @@ export const Outsiders: Character[] = [
 		id: 'tinker',
 		role: RoleType.Outsider,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.ExtraNightDeath ],
 		wakesOtherNights: [
 			Factory.createShowPlayerStorytellerAction({
 				id: 'tinker_other_1',

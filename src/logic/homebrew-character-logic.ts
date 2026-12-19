@@ -10,6 +10,7 @@ import type { Game } from '../models/game';
 import { ModifierType } from '../enums/modifier-type';
 import { RoleType } from '../enums/role-type';
 import type { Script } from '../models/script';
+import { ScriptCheckLogic } from './script-check-logic';
 import { ShowPlayerType } from '../enums/show-player-type';
 import { Utility } from '../utils/utility';
 
@@ -50,13 +51,16 @@ export class HomebrewCharacterLogic {
 	// An ID as the official format allows it; night order markers like '_demon_info' are left as they are
 	static tidyID = (id: string) => id.startsWith('_') ? id : id.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-	// Every place a character refers to a character by ID: itself, its jinxes, its alerts, where it wakes, and its bag changes
+	// Every place a character refers to a character by ID: itself, its jinxes, its alerts, its script advice, where it wakes, and its bag changes
 	static remapIDs = (character: Character, map: (id: string) => string): Character => {
 		return {
 			...character,
 			id: map(character.id),
 			jinxes: character.jinxes.map(j => ({ ...j, characterID: map(j.characterID) })),
 			alerts: character.alerts?.map(a => a.subject.type === 'character' ? { ...a, subject: { ...a.subject, characterID: map(a.subject.characterID) } } : a),
+			...(character.advice
+				? { advice: character.advice.map(a => 'characterIDs' in a.condition ? { ...a, condition: { ...a.condition, characterIDs: a.condition.characterIDs.map(map) } } : a) }
+				: {}),
 			nightOrder: character.nightOrder
 				? {
 					firstNight: character.nightOrder.firstNight === null ? null : map(character.nightOrder.firstNight),
@@ -401,7 +405,9 @@ export class HomebrewCharacterLogic {
 			alerts: isList(d.alerts) ? d.alerts : character.alerts,
 			nightOrder: d.nightOrder ?? character.nightOrder,
 			...((d.buffet && (typeof d.buffet === 'object')) ? { buffet: d.buffet } : {}),
-			...(Object.values(AbilityStyle).includes(d.abilityStyle as AbilityStyle) ? { abilityStyle: d.abilityStyle } : {})
+			...(Object.values(AbilityStyle).includes(d.abilityStyle as AbilityStyle) ? { abilityStyle: d.abilityStyle } : {}),
+			...(ScriptCheckLogic.readTraits(d.traits) ? { traits: ScriptCheckLogic.readTraits(d.traits) } : {}),
+			...(ScriptCheckLogic.readAdvice(d.advice)?.length ? { advice: ScriptCheckLogic.readAdvice(d.advice) } : {})
 		};
 	};
 

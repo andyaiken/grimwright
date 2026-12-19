@@ -16,6 +16,7 @@ import { GameLogic } from '../../../../../logic/game-logic.ts';
 import { GameMode } from '../../../../../enums/game-mode.ts';
 import { ListPickerLabel } from '../../../../controls/list-picker-label.tsx';
 import { ModifierPanel } from '../../../modifier/modifier-panel.tsx';
+import { PassDrawOverlay } from '../../../reveal/reveal-overlay/pass-draw-overlay.tsx';
 import { PhaseLogic } from '../../../../../logic/phase-logic.ts';
 import { PhaseType } from '../../../../../enums/phase-type.ts';
 import { PickerButton } from '../../../../controls/picker-button.tsx';
@@ -123,6 +124,8 @@ export const SetupSection = (props: Props) => {
 	const [ step, setStep ] = useState<Step>(() => steps.find(s => !done[ s.id ])?.id ?? 'reminders');
 	// Whale Buffet: the seat whose type and choices are on screen for its player
 	const [ showingID, setShowingID ] = useState<string | null>(null);
+	// Standard games: the bag is going round the table on the iPad
+	const [ passing, setPassing ] = useState<boolean>(false);
 
 	if (props.game.phase.type !== PhaseType.Setup) {
 		return null;
@@ -363,6 +366,14 @@ export const SetupSection = (props: Props) => {
 									props.onChange(SetupLogic.finishSeating(props.game, SeatingLogic.assignRandomly(props.game)));
 								}}
 							/>
+							<Button
+								label='Pass The iPad To Draw'
+								onClick={() => {
+									props.onSetupSelectionChange(null);
+									setPassing(true);
+								}}
+							/>
+							<Text type='dimmed'>Each player without a character draws one in turn, and only they see it.</Text>
 							{seatingGuided ? <Text type='dimmed'>Outlined seats keep the seating modifiers possible.</Text> : null}
 							<div {...stylex.props(styles.characters)}>
 								{props.game.bag.filter((c, n, all) => all.findIndex(x => x.id === c.id) === n).map(character => {
@@ -391,6 +402,7 @@ export const SetupSection = (props: Props) => {
 						:
 						<Callout type='information'>Every character has a seat.</Callout>
 				}
+				{passing ? createPortal(<PassDrawOverlay game={props.game} onChange={props.onChange} onClose={() => setPassing(false)} />, document.body) : null}
 			</>
 		);
 	};

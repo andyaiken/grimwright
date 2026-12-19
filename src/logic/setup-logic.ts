@@ -511,6 +511,37 @@ export class SetupLogic {
 		};
 	};
 
+	// Passing the iPad round: the seats still to draw a character from the bag, clockwise from the seat at the top of the grimoire
+	static getDrawOrder = (game: Game) => {
+		const start = game.topSeat ?? 0;
+		return game.players
+			.map((_, n) => game.players[ (start + n) % game.players.length ])
+			.filter(p => !p.character);
+	};
+
+	// A player draws from the bag. Whichever token they tap, their character comes from a seating of everyone still to draw
+	// that keeps the seating modifiers possible (eg the Marionette next to the Demon), so the draw can't break them
+	static drawCharacter = (game: Game, playerID: string): Game => {
+		const character = SeatingLogic.assignRandomly(game).players.find(p => p.id === playerID)?.character ?? null;
+		const player = game.players.find(p => p.id === playerID);
+		if (!character || !player || player.character) {
+			return game;
+		}
+		return SetupLogic.finishSeating(game, SetupLogic.assignCharacter(game, playerID, character.id));
+	};
+
+	// What a player is told they drew: their character, or for a hidden character (eg the Drunk), the one they believe they are
+	static getDrawnCharacter = (game: Game, player: Player): Character | null => {
+		if (!player.character) {
+			return null;
+		}
+		const believedID = player.character.modifiers
+			.flatMap(m => m.type === ModifierType.PlayerModifier ? m.data.effects : [])
+			.flatMap(e => (e.type === EffectType.BelievesTheyAre) && e.data.characterID ? [ e.data.characterID ] : [])[ 0 ] ?? null;
+		const believed = believedID ? [ ...ScriptLogic.getCharacters(game.script), ...CharacterLogic.getCharacters() ].find(c => c.id === believedID) : null;
+		return believed ?? player.character;
+	};
+
 	// Whether a modifier can go on this player; misregistering players (eg the Spy or Recluse) count as what they might register as
 	static isModifierEligible = (game: Game, owner: Player, modifier: PlayerModifier, player: Player) => {
 		if (modifier.data.type === 'self') {

@@ -3,12 +3,14 @@ import { AlignmentType } from '../../enums/alignment-type';
 import type { Character } from '../../models/character';
 import { Factory } from '../../logic/factory';
 import { RoleType } from '../../enums/role-type';
+import { ScriptTrait } from '../../enums/script-trait';
 
 export const Demons: Character[] = [
 	Factory.createCharacter({
 		id: 'alhadikhia',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.ExtraNightDeath, ScriptTrait.Resurrection ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'al_hadikhia_other_1',
@@ -47,6 +49,7 @@ export const Demons: Character[] = [
 		id: 'fanggu',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.OutsiderCount, ScriptTrait.ExtraEvil, ScriptTrait.CharacterChange ],
 		buffet: { changesAlignment: true },
 		alerts: [
 			Factory.createAlert({
@@ -96,6 +99,7 @@ export const Demons: Character[] = [
 		id: 'imp',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.CharacterChange ],
 		alerts: [
 			Factory.createAlert({
 				id: 'imp_starpass',
@@ -127,6 +131,7 @@ export const Demons: Character[] = [
 		id: 'kazali',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.OutsiderCount ],
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'kazali_first_1',
@@ -181,6 +186,7 @@ export const Demons: Character[] = [
 		id: 'legion',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Misregistration, ScriptTrait.NoNightDeath, ScriptTrait.ExtraEvil, ScriptTrait.Expert ],
 		buffet: { changesAlignment: true },
 		wakesOtherNights: [
 			Factory.createShowPlayerStorytellerAction({
@@ -235,6 +241,7 @@ export const Demons: Character[] = [
 		id: 'leviathan',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.WinCondition, ScriptTrait.Expert ],
 		alerts: [
 			Factory.createAlert({
 				id: 'leviathan_good',
@@ -310,6 +317,7 @@ export const Demons: Character[] = [
 		id: 'lilmonsta',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.NoNightDeath, ScriptTrait.Expert ],
 		wakesFirstNight: [
 			Factory.createShowPlayerStorytellerAction({
 				id: 'lil_monsta_first_1',
@@ -364,6 +372,7 @@ export const Demons: Character[] = [
 		id: 'lleech',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Poisoning, ScriptTrait.ExecutionSurvival ],
 		alerts: [
 			Factory.createAlert({
 				id: 'lleech_host',
@@ -423,6 +432,7 @@ export const Demons: Character[] = [
 		id: 'lordoftyphon',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.OutsiderCount, ScriptTrait.ExtraEvil ],
 		buffet: { changesAlignment: true },
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
@@ -472,6 +482,7 @@ export const Demons: Character[] = [
 		id: 'nodashii',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Poisoning ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'no_dashii_other_1',
@@ -530,6 +541,7 @@ export const Demons: Character[] = [
 		id: 'po',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.ExtraNightDeath, ScriptTrait.NoNightDeath ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'po_other_1',
@@ -560,6 +572,7 @@ export const Demons: Character[] = [
 		id: 'pukka',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Poisoning ],
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'pukka_first_1',
@@ -603,6 +616,7 @@ export const Demons: Character[] = [
 		id: 'riot',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.Expert ],
 		modifiers: [
 			Factory.createBagModifier({
 				id: 'riot_mod',
@@ -627,6 +641,7 @@ export const Demons: Character[] = [
 		id: 'shabaloth',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.ExtraNightDeath, ScriptTrait.Resurrection ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'shabaloth_other_1',
@@ -657,6 +672,7 @@ export const Demons: Character[] = [
 		id: 'vigormortis',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Poisoning, ScriptTrait.OutsiderCount ],
 		alerts: [
 			Factory.createAlert({
 				id: 'vigormortis_minion',
@@ -722,6 +738,15 @@ export const Demons: Character[] = [
 		id: 'vortox',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.FalseInformation, ScriptTrait.WinCondition ],
+		advice: [
+			Factory.createScriptAdvice({
+				id: 'vortox_advice_1',
+				condition: { type: 'fewer_than', traits: [ ScriptTrait.Information ], count: 6 },
+				severity: 'note',
+				text: 'The Vortox makes what Townsfolk learn false, so it does little unless plenty of them learn things.'
+			})
+		],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'vortox_other_1',
@@ -756,6 +781,7 @@ export const Demons: Character[] = [
 		id: 'yaggababble',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.PublicStatement,
+		traits: [ ScriptTrait.ExtraNightDeath, ScriptTrait.NoNightDeath ],
 		wakesFirstNight: [
 			Factory.createShowPlayerPrompt({
 				id: 'yaggababble_first_1',
@@ -797,6 +823,15 @@ export const Demons: Character[] = [
 		id: 'zombuul',
 		role: RoleType.Demon,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.NoNightDeath, ScriptTrait.ExecutionSurvival ],
+		advice: [
+			Factory.createScriptAdvice({
+				id: 'zombuul_advice_1',
+				condition: { type: 'fewer_than', traits: [ ScriptTrait.NoNightDeath ], count: 2 },
+				severity: 'note',
+				text: 'The Zombuul kills nobody after a day with no death, so it needs other reasons for a quiet night to hide behind.'
+			})
+		],
 		alerts: [
 			Factory.createAlert({
 				id: 'zombuul_dies',

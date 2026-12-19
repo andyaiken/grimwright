@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { Gavel, Hand, LockOpen, Megaphone, X } from 'lucide-react';
+import { CircleCheck, Gavel, LockOpen, Megaphone, X } from 'lucide-react';
 import { font, palette, space } from '../../../../../tokens.stylex.ts';
 import { AlertLogic } from '../../../../../logic/alert-logic.ts';
 import { Button } from '../../../../controls/button.tsx';
@@ -50,6 +50,18 @@ const styles = stylex.create({
 		alignItems: 'center',
 		gap: space.md
 	},
+	// Whether the vote has what it needs: green with a tick once it does
+	standing: {
+		display: 'flex',
+		alignItems: 'center',
+		gap: space.xs,
+		fontSize: font.md,
+		fontWeight: '600',
+		color: palette.textDimmed
+	},
+	standingEnough: {
+		color: palette.ok
+	},
 	voteModifiers: {
 		margin: 0,
 		paddingLeft: space.xl,
@@ -88,7 +100,7 @@ export const DaySidebar = (props: Props) => {
 
 		const prompt = action.nominatorID === null
 			? (action.isExile ? 'Tap the player calling for the exile.' : 'Tap the player who is nominating.')
-			: (action.nomineeID === null ? (action.isExile ? 'Tap the Traveller to exile.' : 'Tap the player being nominated.') : null);
+			: (action.isExile ? 'Tap the Traveller to exile; the vote opens at once. Tap the caller again to change them.' : 'Tap the player being nominated; the vote opens at once. Tap the nominator again to change them.');
 
 		return (
 			<Group>
@@ -96,34 +108,17 @@ export const DaySidebar = (props: Props) => {
 					<Text type='h3'>{action.isExile ? 'New exile call' : 'New nomination'}</Text>
 					{
 						action.nominatorID ?
-							<Text>{getName(action.nominatorID)} {action.isExile ? 'calls for the exile of' : 'nominates'} {action.nomineeID ? getName(action.nomineeID) : '…'}</Text>
+							<Text>{getName(action.nominatorID)} {action.isExile ? 'calls for the exile of' : 'nominates'} …</Text>
 							: null
 					}
-					{prompt ? <Callout type='information'>{prompt} Tap a picked seat again to change it.</Callout> : null}
+					<Callout type='information'>{prompt}</Callout>
 					{
-						// Abilities set off by who nominates whom, eg the Virgin's or the Witch's curse
-						!action.isExile ?
-							[
-								...(action.nominatorID ? AlertLogic.getAlerts(props.game, [ 'nominates' ], [ action.nominatorID ]) : []),
-								...(action.nomineeID ? AlertLogic.getAlerts(props.game, [ 'nominated' ], [ action.nomineeID ]) : [])
-							].map(a => <Callout key={a} type='warning'><Text>{a}</Text></Callout>)
+						// Abilities set off by who nominates, eg the Witch's curse; the nominee's show with the vote
+						!action.isExile && action.nominatorID ?
+							AlertLogic.getAlerts(props.game, [ 'nominates' ], [ action.nominatorID ]).map(a => <Callout key={a} type='warning'><Text>{a}</Text></Callout>)
 							: null
 					}
 					<div {...stylex.props(styles.buttons)}>
-						<Button
-							type='primary'
-							icon={Hand}
-							label='Start The Vote'
-							disabled={!action.nominatorID || !action.nomineeID}
-							onClick={() => {
-								if (action.nominatorID && action.nomineeID) {
-									const updated = DayLogic.addNomination(props.game, action.nominatorID, action.nomineeID, action.isExile);
-									const added = DayLogic.getDay(updated)?.nominations.slice(-1)[ 0 ];
-									props.onChange(updated);
-									props.onActionChange(added ? { type: 'vote', nominationID: added.id } : null);
-								}
-							}}
-						/>
 						<Button type='quiet' label='Cancel' onClick={() => props.onActionChange(null)} />
 					</div>
 				</Spacer>
@@ -136,6 +131,15 @@ export const DaySidebar = (props: Props) => {
 		const open = nomination.id === openID;
 		const hands = DayLogic.getVotingOrder(props.game, nomination).filter(p => nomination.voterIDs.includes(p.id));
 		const modified = nomination.votes !== nomination.voterIDs.length;
+		const standing = DayLogic.getVoteStanding(props.game, day, nomination);
+		const standingLine = (
+			<div role='status' {...stylex.props(styles.standing, standing.enough && styles.standingEnough)}>
+				{standing.enough ? <CircleCheck size={18} aria-hidden='true' /> : null}
+				{standing.text}
+			</div>
+		);
+		// The vote goes clockwise from the nominee, so the count starts with the first player after them who can vote
+		const first = DayLogic.getVoters(props.game, nomination)[ 0 ] ?? null;
 
 		const canExile = nomination.isExile && (nomination.votes >= needed) && !exiledIDs.includes(nomination.nomineeID);
 		const countText = `of ${needed} needed${modified ? ` (${nomination.voterIDs.length} hands, total adjusted)` : ''}`;
@@ -165,10 +169,11 @@ export const DaySidebar = (props: Props) => {
 				<Expander
 					key={nomination.id}
 					label={DayLogic.describeNomination(props.game, nomination)}
-					secondary={`${nomination.votes} of ${needed} votes`}
+					secondary={`${nomination.votes} of ${needed} votes${nomination.votes >= needed ? ' ✓' : ''}`}
 					startOpen={canExile}
 				>
 					<Spacer>
+						{standingLine}
 						{modified ? <Text type='dimmed'>{nomination.voterIDs.length} hands, total adjusted to {nomination.votes}</Text> : null}
 						<Text type='dimmed'>{handsText}</Text>
 						<div {...stylex.props(styles.buttons)}>
@@ -191,11 +196,21 @@ export const DaySidebar = (props: Props) => {
 						</Text>
 						{remove}
 					</div>
-					<Callout type='information'>Tap the seat of everyone with a hand up; tap again to lower it. A dead player's hand uses their ghost vote.{voteModifiers.length > 0 ? ' Use - and + to adjust the total for vote modifiers.' : ''}</Callout>
+					{
+						// Abilities set off by who nominates whom, eg the Virgin's or the Witch's curse
+						!nomination.isExile ?
+							[
+								...AlertLogic.getAlerts(props.game, [ 'nominates' ], [ nomination.nominatorID ]),
+								...AlertLogic.getAlerts(props.game, [ 'nominated' ], [ nomination.nomineeID ])
+							].map(a => <Callout key={a} type='warning'><Text>{a}</Text></Callout>)
+							: null
+					}
+					<Callout type='information'>{first ? `Starting with ${first.name}, tap` : 'Tap'} the seat of everyone with a hand up; tap again to lower it. A dead player's hand uses their ghost vote.{voteModifiers.length > 0 ? ' Use - and + to adjust the total for vote modifiers.' : ''}</Callout>
 					<div {...stylex.props(styles.count)}>
 						<Stepper label='Votes' value={nomination.votes} onChange={votes => props.onChange(DayLogic.setVotes(props.game, nomination.id, votes))} />
 						<Text type='dimmed'>{countText}</Text>
 					</div>
+					{standingLine}
 					<Text type='dimmed'>{handsText}</Text>
 					<div {...stylex.props(styles.buttons)}>
 						<Button type='primary' label='Close The Vote' onClick={() => props.onActionChange(null)} />
@@ -209,8 +224,9 @@ export const DaySidebar = (props: Props) => {
 	return (
 		<div {...stylex.props(styles.daySidebar)}>
 			<Text type='h2'>Day {day.number}</Text>
-			<DayTimer timer={props.timer} onTimerChange={props.onTimerChange} />
-			<Divider />
+			<Group>
+				<DayTimer timer={props.timer} onTimerChange={props.onTimerChange} />
+			</Group>
 			<Text>{DayLogic.getVotesNeeded(props.game, false)} votes needed to execute ({GameLogic.getAlivePlayers(props.game).length} alive)</Text>
 			<Text type='dimmed'>{available.total} {available.total === 1 ? 'vote' : 'votes'} available{available.ghosts > 0 ? `, including ${available.ghosts} ghost ${available.ghosts === 1 ? 'vote' : 'votes'}` : ''}{voteModifiers.length > 0 ? ', before vote modifiers:' : ''}</Text>
 			{
@@ -233,8 +249,8 @@ export const DaySidebar = (props: Props) => {
 							null
 							:
 							<div {...stylex.props(styles.buttons)}>
-								<Button icon={Gavel} label='New Nomination' onClick={() => props.onActionChange({ type: 'nominate', isExile: false, nominatorID: null, nomineeID: null })} />
-								{hasTravellers ? <Button icon={Megaphone} label='Call For Exile' onClick={() => props.onActionChange({ type: 'nominate', isExile: true, nominatorID: null, nomineeID: null })} /> : null}
+								<Button icon={Gavel} label='New Nomination' onClick={() => props.onActionChange({ type: 'nominate', isExile: false, nominatorID: null })} />
+								{hasTravellers ? <Button icon={Megaphone} label='Call For Exile' onClick={() => props.onActionChange({ type: 'nominate', isExile: true, nominatorID: null })} /> : null}
 							</div>
 					)
 			}

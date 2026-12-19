@@ -85,7 +85,7 @@ export const HelpContent: HelpSection[] = [
 				title: 'The bag',
 				summary: 'Tap a character on the left to put it in the bag; tap one on the right to take it out. Roles that are full dim their remaining characters.',
 				steps: [
-					'Switch to "Add to bluffs" to choose the Demon\'s three bluffs (good characters only). Teensyville games (5 or 6 players) have no bluffs.',
+					'Choose the Demon\'s three bluffs under Bluffs, at the bottom right: tap a character to add it, and again to remove it. Only good characters that aren\'t in the bag are offered. Teensyville games (5 or 6 players) have no bluffs.',
 					'"Fill The Rest Randomly" completes the bag and the bluffs without putting chosen out-of-play characters in the bag.',
 					'To use different numbers of each character type (eg for a script whose custom rules call for one Outsider), open "Adjust the counts", below Fabled and Loric. Changes go on top of characters like the Baron, and a re-rack keeps them.',
 					'Characters that change the bag, like the Baron, change the rows of dots and say why.',
@@ -103,10 +103,28 @@ export const HelpContent: HelpSection[] = [
 				steps: [
 					'Player Names: type each player\'s name in seat order, clockwise from seat 1. Return moves to the next seat.',
 					'Assign Characters: tap a character, then a seat, to seat that character; or assign the rest randomly. Outlined seats keep seating rules possible.',
+					'Or choose Pass The iPad To Draw, and the bag goes round the table: see Drawing from the bag.',
 					'Add Reminders: tap a setup reminder (like the Washerwoman\'s Townsfolk), then the seat it belongs on. Some reminders also ask for a character, or let you type a secret word.',
 					'Begin Game, at the bottom of the panel, is ready once every character is seated and any setup reminders are placed.'
 				],
 				screenshot: 'seating'
+			},
+			{
+				id: 'pass-draw',
+				title: 'Drawing from the bag',
+				summary: 'Pass The iPad To Draw, in Assign Characters, sends the bag round the table. Ask everyone to close their eyes. Each player without a character opens theirs in turn, taps a face-down token, then presses and holds to see their character. It shows only while they hold.',
+				steps: [
+					'The iPad goes clockwise from the seat at the top of the grimoire. Once a player knows their character, the screen names who to pass it to, and they close their eyes again. If someone is away from the table, tap their Isn\'t Here button and they come round again at the end.',
+					'A player sees their character\'s card. The Drunk, Lunatic and Marionette see the character they believe they are.',
+					'Seating rules are kept: whichever token a player taps, the Marionette still ends up beside the Demon.',
+					'To choose who gets a character, seat it by hand before you start: only players without a character draw.',
+					'After the last player, the screen says to pass the iPad back. Tap it to close.'
+				],
+				tips: [
+					'To take the iPad back part-way, hold Storyteller: hold to close, in the corner. Everyone who has drawn keeps their character, and the rest can draw later.',
+					'If a player forgets their character, show it to them again with a reveal from their seat.'
+				],
+				screenshot: 'pass-draw'
 			}
 		]
 	},
@@ -364,9 +382,10 @@ export const HelpContent: HelpSection[] = [
 			{
 				id: 'nominate',
 				title: 'Nominations',
-				summary: 'Tap New Nomination (or press N), then tap the nominator\'s seat and the nominee\'s seat. An arrow joins them; tap Start The Vote.',
+				summary: 'Tap New Nomination (or press N), then tap the nominator\'s seat and the nominee\'s seat. An arrow joins them and the vote opens at once, ready for hands.',
 				tips: [
-					'Seats that can\'t nominate or be nominated dim. Tap a picked seat again to change it.',
+					'Seats that can\'t nominate or be nominated dim. Tap the nominator again to change them. If the nominee is wrong, remove the nomination with its ✕ and start again.',
+					'An ability set off by the nomination, like the Virgin\'s, is flagged at the top of the vote.',
 					'With a Traveller in play, "Call For Exile" works the same way.'
 				],
 				screenshot: 'day-nominate'
@@ -376,8 +395,9 @@ export const HelpContent: HelpSection[] = [
 				title: 'Votes',
 				summary: 'While a vote is open, tap the seat of everyone with a hand up; tap again to lower it. Typing a seat number does the same.',
 				steps: [
+					'The vote goes clockwise from the nominee, and the panel names who to start with.',
 					'A dead player\'s hand uses their ghost vote; lowering it gives the vote back.',
-					'The panel counts hands against the number needed. Adjust the total for vote modifiers like the Bureaucrat.',
+					'The panel counts hands against the number needed, and turns green with a tick once there are enough; it also says if another nomination has as many or more. Adjust the total for vote modifiers like the Bureaucrat.',
 					'Close The Vote when it\'s done; Reopen The Vote to correct it.',
 					'Whoever has the most votes, over the threshold, is on the block; Execute them from the panel.',
 					'To execute someone else, or more than one player (eg under a script\'s custom rules), tap their seat and choose Execute at the bottom of their panel.'
@@ -459,7 +479,7 @@ export const HelpContent: HelpSection[] = [
 				title: 'The ⋯ menu',
 				summary: 'Things you need less often.',
 				steps: [
-					'Characters: Bluffs, Fabled And Loric, and Add A Traveller.',
+					'Characters: Bluffs, Fabled and Loric, and Add a Traveller.',
 					'Share: a game summary (every player, their character and how the game went), a picture of the grimoire, or the script as a PDF, to AirDrop, Messages or Files.',
 					'Keyboard Shortcuts, Settings and Help.',
 					'Re-Rack (a new game with the same players and script) and Finish Game, which stops the game so you can step back through it with the table, phase by phase, before ending it. Both ask first, and both can be undone.'
@@ -494,6 +514,7 @@ export const HelpContent: HelpSection[] = [
 					'The search box filters the list by script name, author or character: type a character to find every script with them in. Choosing a script for a new game has the same search.',
 					'Share sends the script as a file to AirDrop, Messages or Files. It works in other Clocktower tools too; its homebrew characters come back in full when it\'s imported into Grimwright.',
 					'Copy As Homebrew makes an editable copy. PDF shares the script sheet as a PDF, ready to print.',
+					'Script check, below the script sheet, says what games on the script will be like, and anything a Storyteller should know before running it.',
 					'Play This Script sets up a new game with it, ready to choose the number of players.'
 				],
 				screenshot: 'browse'
@@ -502,7 +523,15 @@ export const HelpContent: HelpSection[] = [
 				id: 'homebrew',
 				title: 'Homebrew scripts',
 				summary: 'New Script starts an empty homebrew script. Tap characters on the left to add them and ticked ones on the right to remove them; the counts are compared with what the script type suggests.',
+				steps: [
+					'Check looks the script over as you build it. The number beside it counts its problems and warnings.',
+					'Problems stop the script working: no Demon, too few characters to fill a game, or a character that needs another who isn\'t on the script.',
+					'Warnings and things worth knowing are about balance: how much good can learn and how much of it can be false, whether only one character can explain an odd Outsider count or a night with no death, and so on. They\'re advice, not rules: plenty of good scripts break them on purpose.',
+					'When a character would fix something, it\'s offered beneath; tap it to add it to the script.',
+					'What to expect describes the games the script makes, eg that players can change character.'
+				],
 				tips: [
+					'A Teensyville script is only checked for what it needs to work.',
 					'Fabled and Loric, on the Characters tab, are added to the game when the script is chosen. Script files list them with the other characters, and they\'re kept when you import or share one.',
 					'Custom rules are explained to the players at the start; choosing a script that has them adds the Bootlegger. Likewise, choosing a script with jinxes adds the Djinn.',
 					'Import reads a script file; you can also drop a file onto the page.',
@@ -541,6 +570,7 @@ export const HelpContent: HelpSection[] = [
 					'Alerts: moments the Storyteller should remember this character\'s ability, with an optional condition and message.',
 					'Setup: how it changes the bag, and where players must sit.',
 					'Jinxes: rules that change when it and another character are on the same script.',
+					'Script checks: what the character brings to a script (its traits), which the script checker uses to look for gaps. They\'re worked out from the rest of the character until you change one. Add advice for anything a script\'s author should be told when this character is on it: when another character is or isn\'t there too, or when too few or too many characters have a trait.',
 					'In each tab, tap an item (a step, a reminder, an alert) to edit it; tap it again to close it.'
 				],
 				tips: [

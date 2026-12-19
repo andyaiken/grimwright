@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
-import { ArrowLeftRight, Bell, Diamond, Moon, MoonStar, Plus, Settings2, UserRound, X } from 'lucide-react';
+import { ArrowLeftRight, Bell, ClipboardCheck, Diamond, Moon, MoonStar, Plus, Settings2, UserRound, X } from 'lucide-react';
 import { AbilityStyle } from '../../../enums/ability-style';
 import { AlertList } from './alert-list.tsx';
 import { Button } from '../../controls/button';
@@ -15,6 +15,7 @@ import { Multiline } from '../../controls/multiline';
 import { PickerButton } from '../../controls/picker-button';
 import { ReminderList } from './reminder-list.tsx';
 import { RoleType } from '../../../enums/role-type';
+import { ScriptCheckEditor } from './script-check-editor.tsx';
 import { Segmented } from '../../controls/segmented';
 import { SetupEditor } from './setup-editor.tsx';
 import { StepList } from './step-list';
@@ -37,7 +38,7 @@ const styles = stylex.create({
 	}
 });
 
-type Tab = 'character' | 'first' | 'other' | 'reminders' | 'alerts' | 'setup' | 'jinxes';
+type Tab = 'character' | 'first' | 'other' | 'reminders' | 'alerts' | 'setup' | 'jinxes' | 'checks';
 
 interface EditorProps {
 	character: Character;
@@ -129,6 +130,8 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 				return <AlertList character={c} onChange={update} />;
 			case 'setup':
 				return <SetupEditor character={c} onChange={update} />;
+			case 'checks':
+				return <ScriptCheckEditor character={c} onChange={update} />;
 			case 'jinxes':
 				return (
 					<>
@@ -167,7 +170,8 @@ export const HomebrewCharacterEditor = (props: EditorProps) => {
 		{ id: 'reminders', label: 'Reminders', icon: Diamond, note: String(HomebrewCharacterLogic.getReminders(c).length || '') },
 		{ id: 'alerts', label: 'Alerts', icon: Bell, note: String(HomebrewEditorLogic.getAlerts(c).length || '') },
 		{ id: 'setup', label: 'Setup', icon: Settings2 },
-		{ id: 'jinxes', label: 'Jinxes', icon: ArrowLeftRight, note: String(c.jinxes.length || '') }
+		{ id: 'jinxes', label: 'Jinxes', icon: ArrowLeftRight, note: String(c.jinxes.length || '') },
+		{ id: 'checks', label: 'Script checks', icon: ClipboardCheck, note: String(c.advice?.length || '') }
 	];
 
 	return (

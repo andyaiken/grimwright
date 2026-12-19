@@ -83,3 +83,8 @@ export const darkTheme = stylex.createTheme(palette, {
 	toast: darkColours.toast,
 	onToast: darkColours.onToast
 });
+
+// Laid over the dark theme where something sits on a reveal's black screen (eg the grimoire shown to the Spy), so it has no lighter edge
+export const blackTheme = stylex.createTheme(palette, {
+	background: '#000000'
+});

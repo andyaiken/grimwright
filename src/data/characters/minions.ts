@@ -3,12 +3,14 @@ import { AlignmentType } from '../../enums/alignment-type';
 import type { Character } from '../../models/character';
 import { Factory } from '../../logic/factory';
 import { RoleType } from '../../enums/role-type';
+import { ScriptTrait } from '../../enums/script-trait';
 
 export const Minions: Character[] = [
 	Factory.createCharacter({
 		id: 'assassin',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.OncePerGame,
+		traits: [ ScriptTrait.ExtraNightDeath ],
 		wakesOtherNights: [
 			Factory.createShowPlayerUseAbility({ id: 'assassin_other_use' }),
 			Factory.createShowPlayerChoosePlayers({
@@ -39,6 +41,7 @@ export const Minions: Character[] = [
 		id: 'baron',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.OutsiderCount ],
 		modifiers: [
 			Factory.createBagModifier({
 				id: 'baron-mod',
@@ -111,6 +114,7 @@ export const Minions: Character[] = [
 		id: 'cerenovus',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Madness ],
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'cerenovus_first_1',
@@ -177,6 +181,7 @@ export const Minions: Character[] = [
 		id: 'devilsadvocate',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.ExecutionSurvival ],
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'devils_advocate_first_1',
@@ -220,6 +225,7 @@ export const Minions: Character[] = [
 		id: 'eviltwin',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.WinCondition ],
 		alerts: [
 			Factory.createAlert({
 				id: 'eviltwin_twin',
@@ -287,6 +293,7 @@ export const Minions: Character[] = [
 		id: 'fearmonger',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.WinCondition ],
 		alerts: [
 			Factory.createAlert({
 				id: 'fearmonger_feared',
@@ -333,6 +340,7 @@ export const Minions: Character[] = [
 		id: 'goblin',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.PublicStatement,
+		traits: [ ScriptTrait.WinCondition ],
 		alerts: [
 			Factory.createAlert({
 				id: 'goblin_claim',
@@ -360,6 +368,7 @@ export const Minions: Character[] = [
 		id: 'godfather',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.FirstNight,
+		traits: [ ScriptTrait.OutsiderCount, ScriptTrait.ExtraNightDeath ],
 		alerts: [
 			Factory.createAlert({
 				id: 'godfather_outsider',
@@ -417,6 +426,7 @@ export const Minions: Character[] = [
 		id: 'harpy',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Madness ],
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'harpy_first_1',
@@ -525,6 +535,7 @@ export const Minions: Character[] = [
 		id: 'mastermind',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.WinCondition ],
 		alerts: [
 			Factory.createAlert({
 				id: 'mastermind_demon',
@@ -552,6 +563,7 @@ export const Minions: Character[] = [
 		id: 'mezepheles',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.FirstNight,
+		traits: [ ScriptTrait.ExtraEvil ],
 		buffet: { changesAlignment: true },
 		wakesFirstNight: [
 			Factory.createShowPlayerPrompt({
@@ -650,6 +662,7 @@ export const Minions: Character[] = [
 		id: 'pithag',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.ExtraNightDeath, ScriptTrait.CharacterChange ],
 		buffet: { banned: true },
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
@@ -672,6 +685,7 @@ export const Minions: Character[] = [
 		id: 'poisoner',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Poisoning ],
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'poisoner_first_1',
@@ -722,6 +736,7 @@ export const Minions: Character[] = [
 		id: 'scarletwoman',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.CharacterChange ],
 		alerts: [
 			Factory.createAlert({
 				id: 'scarletwoman_demon',
@@ -752,6 +767,7 @@ export const Minions: Character[] = [
 		id: 'spy',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Misregistration ],
 		wakesFirstNight: [
 			Factory.createShowPlayerGrimoire({
 				id: 'spy_first_1',
@@ -784,6 +800,7 @@ export const Minions: Character[] = [
 		id: 'summoner',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.OncePerGame,
+		traits: [ ScriptTrait.NoNightDeath, ScriptTrait.CharacterChange ],
 		buffet: { pickableBy: [ RoleType.Demon ] },
 		wakesFirstNight: [
 			Factory.createShowPlayerBluffsAre({
@@ -845,6 +862,7 @@ export const Minions: Character[] = [
 		id: 'vizier',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.ExecutionSurvival ],
 		modifiers: [
 			Factory.createPlayerModifier({
 				id: 'vizier_cannot_die',
@@ -865,6 +883,7 @@ export const Minions: Character[] = [
 		id: 'widow',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.FirstNight,
+		traits: [ ScriptTrait.Poisoning ],
 		wakesFirstNight: [
 			Factory.createShowPlayerGrimoire({
 				id: 'widow_first_1',
@@ -959,6 +978,7 @@ export const Minions: Character[] = [
 		id: 'wizard',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.OncePerGame,
+		traits: [ ScriptTrait.Expert ],
 		wakesFirstNight: [
 			Factory.createShowPlayerChooseYesNo({
 				id: 'wizard_first_1',
@@ -997,6 +1017,7 @@ export const Minions: Character[] = [
 		id: 'xaan',
 		role: RoleType.Minion,
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.Poisoning, ScriptTrait.OutsiderCount ],
 		wakesFirstNight: [
 			Factory.createShowPlayerStorytellerAction({
 				id: 'xaan_first_1',

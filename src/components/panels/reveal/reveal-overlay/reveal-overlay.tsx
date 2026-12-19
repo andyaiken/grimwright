@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 import { Check, Hand } from 'lucide-react';
 import type { Reveal, RevealItem } from '../../../../models/reveal.ts';
+import { blackTheme, darkTheme } from '../../../../themes.ts';
 import { useMemo, useState } from 'react';
 import { AlignmentType } from '../../../../enums/alignment-type.ts';
 import { Button } from '../../../controls/button.tsx';
@@ -18,7 +19,6 @@ import { RevealMap } from './reveal-map.tsx';
 import type { RoleType } from '../../../../enums/role-type.ts';
 import { ScriptLogic } from '../../../../logic/script-logic.ts';
 import { Utility } from '../../../../utils/utility.ts';
-import { darkTheme } from '../../../../themes.ts';
 import { palette } from '../../../../tokens.stylex.ts';
 
 interface Props {
@@ -444,7 +444,7 @@ export const RevealOverlay = (props: Props) => {
 				return <div {...stylex.props(styles.huge)}>{content.value ? 'Yes' : 'No'}</div>;
 			case 'grimoire':
 				return (
-					<div {...stylex.props(styles.grimoire)}>
+					<div {...stylex.props(blackTheme, styles.grimoire)}>
 						<GrimoirePanel
 							game={props.game}
 							selectedPlayerID={null}

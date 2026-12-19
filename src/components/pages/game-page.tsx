@@ -263,7 +263,7 @@ export const GamePage = (props: Props) => {
 			'?': () => setSidebarPanel('shortcuts'),
 			'n': () => {
 				if (live?.phase.type === PhaseType.Day) {
-					setDayAction({ type: 'nominate', isExile: false, nominatorID: null, nomineeID: null });
+					setDayAction({ type: 'nominate', isExile: false, nominatorID: null });
 					setSelectedPlayerID(null);
 				}
 			},

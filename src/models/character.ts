@@ -2,6 +2,8 @@ import type { AbilityStyle } from '../enums/ability-style';
 import type { Alert } from './alert';
 import type { Modifier } from './modifier';
 import type { RoleType } from '../enums/role-type';
+import type { ScriptAdvice } from './script-advice';
+import type { ScriptTrait } from '../enums/script-trait';
 import type { ShowPlayer } from './show-player';
 
 export interface Character {
@@ -35,6 +37,11 @@ export interface Character {
 	buffet?: BuffetRules;
 	// How the ability is used (eg Each Night*); missing for characters that don't have one (Fabled, Loric)
 	abilityStyle?: AbilityStyle;
+	// What the character brings to a script, for the script checker. Official characters always have these;
+	// a homebrew character's are worked out from its reminders and setup until its author chooses them (see ScriptCheckLogic.getTraits)
+	traits?: ScriptTrait[];
+	// Things a script's author should know when this character is on a script; missing if there are none
+	advice?: ScriptAdvice[];
 }
 
 export interface BuffetRules {

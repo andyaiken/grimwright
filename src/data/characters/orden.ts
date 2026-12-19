@@ -3,6 +3,7 @@ import { AlignmentType } from '../../enums/alignment-type';
 import type { Character } from '../../models/character';
 import { Factory } from '../../logic/factory';
 import { RoleType } from '../../enums/role-type';
+import { ScriptTrait } from '../../enums/script-trait';
 
 // The Orden characters (Draw Steel on the Clocktower), only there while the 'orden' feature flag is on (see OrdenLogic).
 // Unlike the official characters, their names and abilities are held here, as is their artwork
@@ -31,6 +32,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Each night*, choose a dead player. If they were evil when they died, you are poisoned until dusk the next day; then learn their character.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Information ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'beastheart_other_1',
@@ -66,6 +68,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Each night*, choose a player (different to last night); if they are not on your team, they are drunk until dusk the next day.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Drunkenness ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'censor_other_1',
@@ -162,6 +165,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'The first time you would be executed, the nominator dies instead.',
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.ExecutionSurvival ],
 		alerts: [
 			Factory.createAlert({
 				id: 'elementalist_executed',
@@ -200,6 +204,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Your neighbours cannot be made drunk or poisoned. The first time one of them would be killed in the night, they live.',
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.NoNightDeath ],
 		alerts: [
 			Factory.createAlert({
 				id: 'null_neighbour_dies',
@@ -231,6 +236,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Each night*, you learn if the player you nominated today is evil. If you did not nominate, the Storyteller chooses a player to be drunk until dusk the next day.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Information, ScriptTrait.Drunkenness ],
 		wakesOtherNights: [
 			Factory.createShowPlayerAlignment({
 				id: 'orc_other_1',
@@ -265,6 +271,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Each night*, ask the Storyteller a yes/no question; if you were mad about being a new role today (not yours), they answer truthfully.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Information, ScriptTrait.Madness ],
 		wakesOtherNights: [
 			Factory.createShowPlayerPrompt({
 				id: 'radenwight_other_1',
@@ -299,6 +306,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'If you die, you lose this role and gain the role of a dead Townsfolk, then come back to life; you retain your alignment.',
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.Resurrection, ScriptTrait.CharacterChange ],
 		wakesAfterDeath: true,
 		alerts: [
 			Factory.createAlert({
@@ -334,6 +342,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Each night*, learn how many players are drunk or poisoned, how many players changed character tonight, and how many changed alignment tonight.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Information ],
 		wakesOtherNights: [
 			Factory.createShowPlayerNumber({
 				id: 'shadow_other_1',
@@ -355,6 +364,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Each night*, choose two living players: if one dies tonight, the survivor may visit the Storyteller tomorrow to learn the dead player’s role and alignment.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Information ],
 		alerts: [
 			Factory.createAlert({
 				id: 'tactician_marked_dies',
@@ -390,6 +400,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'You learn two non-Demon roles; once per game, when you publicly claim one of them, you become that role; you retain your alignment.',
 		abilityStyle: AbilityStyle.PublicStatement,
+		traits: [ ScriptTrait.Information, ScriptTrait.CharacterChange ],
 		wakesFirstNight: [
 			Factory.createShowPlayerCharacter({
 				id: 'talent_first_1',
@@ -418,6 +429,7 @@ const townsfolk: Character[] = [
 		role: RoleType.Townsfolk,
 		ability: 'Each night, you learn two roles and are told how many of them are in play. [+1 Outsider]',
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Information, ScriptTrait.OutsiderCount ],
 		wakesFirstNight: [
 			Factory.createShowPlayerCharacter({
 				id: 'troubadour_first_1',
@@ -464,6 +476,7 @@ const outsiders: Character[] = [
 		role: RoleType.Outsider,
 		ability: 'You think you are a Minion, but you are not. The Demon knows who you are. [+1 Outsider, -1 Minion]',
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.OutsiderCount ],
 		// No wakes of their own: they wake as the Minion they believe they are, and get Minion info as if they were it
 		modifiers: [
 			Factory.createBagModifier({
@@ -557,6 +570,7 @@ const outsiders: Character[] = [
 		role: RoleType.Outsider,
 		ability: 'You cannot vote. You might register as evil & as a Minion or Demon, even if dead.',
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.Misregistration ],
 		modifiers: [
 			Factory.createPlayerModifier({
 				id: 'npc_cannot_vote',
@@ -591,6 +605,7 @@ const outsiders: Character[] = [
 		role: RoleType.Outsider,
 		ability: 'You know one player with a Townsfolk ability. If they die, you die at dusk the next day, even if drunk or poisoned.',
 		abilityStyle: AbilityStyle.FirstNight,
+		traits: [ ScriptTrait.Information ],
 		alerts: [
 			Factory.createAlert({
 				id: 'retainer_mentor_dies',
@@ -630,6 +645,7 @@ const outsiders: Character[] = [
 		role: RoleType.Outsider,
 		ability: 'Each time you are nominated, you change alignment.',
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.ExtraEvil ],
 		buffet: { changesAlignment: true },
 		alerts: [
 			Factory.createAlert({
@@ -661,6 +677,7 @@ const minions: Character[] = [
 		role: RoleType.Minion,
 		ability: 'Each night*, choose a player to be poisoned tonight and tomorrow day. Before the Demon acts, they learn which players are currently poisoned.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Poisoning ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'angulotl_other_1',
@@ -712,6 +729,7 @@ const minions: Character[] = [
 		role: RoleType.Minion,
 		ability: 'If there are five or more players alive when the Demon is executed for the first time, they survive but register as dead. [You are the only Minion]',
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.ExecutionSurvival ],
 		alerts: [
 			Factory.createAlert({
 				id: 'dusk_elf_demon_executed',
@@ -745,6 +763,7 @@ const minions: Character[] = [
 		role: RoleType.Minion,
 		ability: 'The first time you would be executed, your nearest living good neighbour becomes the target of the execution instead.',
 		abilityStyle: AbilityStyle.Triggered,
+		traits: [ ScriptTrait.ExecutionSurvival ],
 		alerts: [
 			Factory.createAlert({
 				id: 'lightbender_executed',
@@ -768,6 +787,7 @@ const minions: Character[] = [
 		role: RoleType.Minion,
 		ability: 'You have the ability of an in-play Townsfolk. The Townsfolk whose ability you have is poisoned.',
 		abilityStyle: AbilityStyle.Passive,
+		traits: [ ScriptTrait.Poisoning ],
 		alerts: [
 			Factory.createAlert({
 				id: 'rival_dies',
@@ -824,6 +844,7 @@ const demons: Character[] = [
 		role: RoleType.Demon,
 		ability: 'Each night, choose a player: they die, are poisoned, or become evil (your choice). You cannot kill on night 1, or recruit on consecutive nights. [No minions]',
 		abilityStyle: AbilityStyle.EachNight,
+		traits: [ ScriptTrait.Poisoning, ScriptTrait.NoNightDeath, ScriptTrait.ExtraEvil ],
 		buffet: { changesAlignment: true },
 		wakesFirstNight: [
 			Factory.createShowPlayerChoosePlayers({
@@ -929,6 +950,7 @@ const demons: Character[] = [
 		role: RoleType.Demon,
 		ability: 'Each night*, choose a player: they die. Once per game, you may bring a dead Minion back as a Minion of your choice.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Resurrection ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'blight_phage_other_1',
@@ -997,6 +1019,7 @@ const demons: Character[] = [
 		role: RoleType.Demon,
 		ability: 'Each night*, choose a player: they die. You can then choose to swap roles with an evil player (not a Traveller).',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.CharacterChange ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'hive_queen_other_1',
@@ -1029,6 +1052,7 @@ const demons: Character[] = [
 		role: RoleType.Demon,
 		ability: 'Each night*, choose two neighbouring players: the Storyteller chooses one of them to die, then the other is poisoned until dusk the next day.',
 		abilityStyle: AbilityStyle.EachNightStar,
+		traits: [ ScriptTrait.Poisoning ],
 		wakesOtherNights: [
 			Factory.createShowPlayerChoosePlayers({
 				id: 'tyburaki_other_1',
